@@ -41,9 +41,11 @@ class BrainstormState(BaseState):
     context_questions: List[str]
     product_context_summary: str
     product_manager_context_summary: str
-    data_sources: List[str]
     selected_agents: List[str]
     investigation_plan: str
+    data_sources: List[str]  # Available data sources for agent selection
+    revision_feedback: Optional[str]  # Natural language feedback from user
+    revision_count: int  # Track number of revisions
 
 
 class SupervisorState(BaseState):
@@ -114,6 +116,33 @@ class ApprovalDecision(BaseModel):
     feedback_summary: str = Field(description="Summary of human feedback")
     requested_changes: List[str] = Field(default=[], description="Specific changes requested")
     approval_confidence: float = Field(ge=0.0, le=1.0, description="Confidence in approval assessment")
+
+
+class UserFeedbackInterpretation(BaseModel):
+    """Structured output for interpreting natural language user feedback on investigation plans"""
+    approval_status: Literal["approved", "needs_revision"] = Field(
+        description="Whether the user approves the plan or wants changes"
+    )
+    specific_feedback: Optional[str] = Field(
+        None, 
+        description="Extracted specific feedback or requirements from user input"
+    )
+    agents_to_add: List[str] = Field(
+        default=[], 
+        description="Any additional agents/data sources user wants to include (hubspot, slack, jira, pendo)"
+    )
+    agents_to_remove: List[str] = Field(
+        default=[], 
+        description="Any agents/data sources user wants to exclude"
+    )
+    investigation_modifications: Optional[str] = Field(
+        None,
+        description="Specific modifications to the investigation strategy"
+    )
+    confidence_score: float = Field(
+        ge=0.0, le=1.0, 
+        description="Confidence in interpretation of user feedback"
+    )
 
 
 # ========== Structured Output Models - Supervisor ==========
