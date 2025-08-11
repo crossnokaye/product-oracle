@@ -114,11 +114,11 @@ def call_brainstorm_subgraph(state: OverallState, brainstorm_subgraph) -> Dict:
         dict: State updates to merge back into OverallState
     """
     
-    # Transform to BrainstormState
+    # Transform to BrainstormState with safe key access
     brainstorm_input = {
-        "messages": state["messages"],
+        "messages": state.get("messages", []),
         "context": state.get("context", {}),
-        "user_query": state["user_query"][0] if state["user_query"] else "",
+        "user_query": state.get("user_query", [""])[0] if state.get("user_query") else "",
         "context_questions": [],
         "product_context_summary": "product_context_summary.txt",
         "product_manager_context_summary": "product_manager_context_summary.txt",
@@ -132,10 +132,10 @@ def call_brainstorm_subgraph(state: OverallState, brainstorm_subgraph) -> Dict:
     
     # Transform back to OverallState keys
     return {
-        "messages": result["messages"],
-        "context": merge_context(state.get("context", {}), result["context"]),
-        "investigation_plan": [result["investigation_plan"]] if result["investigation_plan"] else state["investigation_plan"],
-        "selected_agents": result["selected_agents"]  # Capture for supervisor
+        "messages": result.get("messages", []),
+        "context": merge_context(state.get("context", {}), result.get("context", {})),
+        "investigation_plan": [result["investigation_plan"]] if result.get("investigation_plan") else state.get("investigation_plan", []),
+        "selected_agents": result.get("selected_agents", [])  # Capture for supervisor
     }
 
 
@@ -154,11 +154,11 @@ def call_supervisor_subgraph(state: OverallState, supervisor_subgraph) -> Dict:
     
     # Transform to SupervisorState
     supervisor_input = {
-        "messages": state["messages"],
+        "messages": state.get("messages", []),
         "context": state.get("context", {}),
-        "user_query": state["user_query"][0] if state["user_query"] else "",
-        "investigation_plan": state["investigation_plan"][0] if state["investigation_plan"] else "",
-        "selected_agents": state["selected_agents"],  # From brainstorm
+        "user_query": state.get("user_query", [""])[0] if state.get("user_query") else "",
+        "investigation_plan": state.get("investigation_plan", [""])[0] if state.get("investigation_plan") else "",
+        "selected_agents": state.get("selected_agents", []),  # From brainstorm
         "agent_summaries": [],
         "agent_call_history": []
     }
@@ -174,10 +174,10 @@ def call_supervisor_subgraph(state: OverallState, supervisor_subgraph) -> Dict:
     
     # Transform back to OverallState keys
     return {
-        "messages": result["messages"],
-        "context": merge_context(state.get("context", {}), result["context"]),
-        "agent_summaries": result["agent_summaries"],
-        "agent_call_history": result["agent_call_history"],
+        "messages": result.get("messages", []),
+        "context": merge_context(state.get("context", {}), result.get("context", {})),
+        "agent_summaries": result.get("agent_summaries", []),
+        "agent_call_history": result.get("agent_call_history", []),
         "investigation_complete": investigation_complete  # From structured output
     }
 
@@ -197,9 +197,9 @@ def call_agent_subgraph(agent_subgraph, state: SupervisorState) -> Dict:
     
     # Transform to AgentState
     agent_input = {
-        "messages": state["messages"],
+        "messages": state.get("messages", []),
         "context": state.get("context", {}),
-        "current_task": state["messages"][-1].content if state["messages"] else "",
+        "current_task": state.get("messages", [])[-1].content if state.get("messages", []) else "",
         "product_context_summary": "product_context_summary.txt",
         "product_manager_context_summary": "product_manager_context_summary.txt",
         "investigation_plan": state.get("investigation_plan", "")
@@ -218,10 +218,10 @@ def call_agent_subgraph(agent_subgraph, state: SupervisorState) -> Dict:
     
     # Transform back to SupervisorState keys
     return {
-        "messages": result["messages"],
-        "context": merge_context(state.get("context", {}), result["context"]),
-        "agent_summaries": state["agent_summaries"] + [summary],
-        "agent_call_history": state["agent_call_history"] + [f"Called {agent_subgraph.name}"]
+        "messages": result.get("messages", []),
+        "context": merge_context(state.get("context", {}), result.get("context", {})),
+        "agent_summaries": state.get("agent_summaries", []) + [summary],
+        "agent_call_history": state.get("agent_call_history", []) + [f"Called {agent_subgraph.name}"]
     }
 
 
@@ -261,11 +261,11 @@ def call_report_subgraph(state: OverallState, report_subgraph) -> Dict:
     
     # Transform to ReportState
     report_input = {
-        "messages": state["messages"],
+        "messages": state.get("messages", []),
         "context": state.get("context", {}),
-        "user_query": state["user_query"][0] if state["user_query"] else "",
+        "user_query": state.get("user_query", [""])[0] if state.get("user_query") else "",
         "investigation_plan": state.get("investigation_plan", []),  # List format for report
-        "selected_agents": state["selected_agents"],  # From brainstorm
+        "selected_agents": state.get("selected_agents", []),  # From brainstorm
         "agent_summaries": state.get("agent_summaries", []),  # From supervisor
         "intro": "",
         "agent_insights": "",
@@ -278,9 +278,9 @@ def call_report_subgraph(state: OverallState, report_subgraph) -> Dict:
     
     # Transform back to OverallState keys
     return {
-        "messages": result["messages"],
-        "context": merge_context(state.get("context", {}), result["context"]),
-        "final_report": result["final_report"] if result["final_report"] else []
+        "messages": result.get("messages", []),
+        "context": merge_context(state.get("context", {}), result.get("context", {})),
+        "final_report": result.get("final_report", []) if result.get("final_report") else []
     }
 
 
@@ -299,9 +299,9 @@ def call_approval_subgraph(state: OverallState, approval_subgraph) -> Dict:
     
     # Transform to ApprovalState
     approval_input = {
-        "messages": state["messages"],
+        "messages": state.get("messages", []),
         "context": state.get("context", {}),
-        "final_report": state["final_report"][0] if state["final_report"] else "",
+        "final_report": state.get("final_report", [""])[0] if state.get("final_report") else "",
         "user_feedback": "",
         "approval_history": [],
         "approval_status": "pending",
@@ -313,8 +313,8 @@ def call_approval_subgraph(state: OverallState, approval_subgraph) -> Dict:
     
     # Check if approved or needs revision
     updates = {
-        "messages": result["messages"],
-        "context": merge_context(state.get("context", {}), result["context"]),
+        "messages": result.get("messages", []),
+        "context": merge_context(state.get("context", {}), result.get("context", {})),
         "approval_status": result.get("approval_status", "pending"),
         "user_feedback": result.get("user_feedback", "")
     }
