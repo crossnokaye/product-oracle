@@ -55,6 +55,8 @@ class SupervisorState(BaseState):
     selected_agents: List[str]
     agent_summaries: List[str]
     agent_call_history: List[str]
+    structured_response: Optional[Dict]  # Required for create_supervisor with response_format
+    remaining_steps: int = 10            # Required for create_react_agent internally
 
 
 class AgentState(BaseState):
