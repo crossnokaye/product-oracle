@@ -198,27 +198,41 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         Compiled supervisor graph ready for execution with structured output
     """
     try:
-        from src.agents.hubspot_agent import build_hubspot_agent
-        from src.agents.slack_agent import build_slack_agent
-        from src.agents.jira_agent import build_jira_agent
-        from src.agents.pendo_agent import build_pendo_agent
+        # Import only the working HubSpot agent for now
+        from src.agents.hubspot_agent import build_supervisor_compatible_agent
         
-        # Build agent subgraphs
-        hubspot_subgraph = build_hubspot_agent(llm)
-        slack_subgraph = build_slack_agent(llm)
-        jira_subgraph = build_jira_agent(llm)
-        pendo_subgraph = build_pendo_agent(llm)
+        # Build the HubSpot agent using the synchronous wrapper
+        hubspot_agent = build_supervisor_compatible_agent()
         
-        agents = [
-            hubspot_subgraph.compile() if hasattr(hubspot_subgraph, 'compile') else hubspot_subgraph,
-            slack_subgraph.compile() if hasattr(slack_subgraph, 'compile') else slack_subgraph,
-            jira_subgraph.compile() if hasattr(jira_subgraph, 'compile') else jira_subgraph,
-            pendo_subgraph.compile() if hasattr(pendo_subgraph, 'compile') else pendo_subgraph
-        ]
-    except ImportError:
-        # Placeholder for when agents aren't implemented yet
-        print("Warning: Agent imports not available, using placeholders")
+        # Compile if needed
+        if hasattr(hubspot_agent, 'compile'):
+            hubspot_agent = hubspot_agent.compile()
+        
+        agents = [hubspot_agent]
+        
+        # Other agents will be added as they are implemented:
+        # from src.agents.slack_agent import build_supervisor_compatible_agent as build_slack
+        # slack_agent = build_slack()
+        # agents.append(slack_agent)
+        
+        # from src.agents.jira_agent import build_supervisor_compatible_agent as build_jira  
+        # jira_agent = build_jira()
+        # agents.append(jira_agent)
+        
+        # from src.agents.pendo_agent import build_supervisor_compatible_agent as build_pendo
+        # pendo_agent = build_pendo()
+        # agents.append(pendo_agent)
+        
+    except ImportError as e:
+        print(f"Warning: Agent import failed: {e}")
         agents = []
+    
+    # Ensure we have at least one agent before proceeding
+    if not agents:
+        raise ValueError(
+            "Cannot create supervisor without any agents. "
+            "Please ensure at least the HubSpot agent is properly implemented."
+        )
     
     # Create pre-model summarization node
     pre_model_summary = create_pre_model_summary(llm)

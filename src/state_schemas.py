@@ -65,6 +65,8 @@ class AgentState(BaseState):
     product_context_summary: str
     product_manager_context_summary: str
     investigation_plan: str
+    structured_response: Optional[Dict] = None  # Required for create_react_agent with response_format
+    remaining_steps: int = 10                   # Required for create_react_agent internally
 
 
 class ReportState(BaseState):
