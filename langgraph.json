@@ -1,5 +1,12 @@
 {
-  "dependencies": ["."],
+  "dependencies": [
+    "./",
+    "langchain",
+    "langchain-anthropic",
+    "langgraph",
+    "langgraph-prebuilt",
+    "langgraph-supervisor"
+  ],
   "graphs": {
     "product_oracle": "./src/main.py:main_graph"
   },

@@ -6,8 +6,7 @@ Responsible for context validation, investigation planning, and human-in-the-loo
 from typing import Literal
 from langchain_core.messages import AIMessage
 from langgraph.graph import StateGraph, START, END
-from langgraph.types import Command
-from langgraph import interrupt
+from langgraph.types import Command, interrupt
 
 # Import state and structured output models
 from src.state_schemas import (
@@ -161,7 +160,7 @@ def brainstorm(state: BrainstormState, llm) -> Command[Literal["human_feedback_2
     )
 
 
-def human_feedback_2(state: BrainstormState) -> Command[Literal["brainstorm", "END"]]:
+def human_feedback_2(state: BrainstormState) -> Command[Literal["brainstorm"]]:
     """
     Human approval processing using modern interrupt pattern for deployment.
     
@@ -236,7 +235,9 @@ def build_brainstorm_subgraph(llm, checkpointer=None):
     
     # Simple edge flow - Command pattern handles all routing logic
     builder.add_edge(START, "context_checker")
-    # Note: No static edges needed - Command pattern handles all routing dynamically
+    
+    # Add explicit edge from human_feedback_2 to END for proper termination
+    builder.add_edge("human_feedback_2", END)
     
     # Compile with checkpointer only - no static interrupts needed for production HIL
     if checkpointer:

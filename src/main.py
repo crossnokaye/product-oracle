@@ -21,7 +21,7 @@ from langmem.short_term import RunningSummary
 # State schemas
 from src.state_schemas import OverallState
 
-# State transformations
+# State transformations - Import the actual transformation functions
 from src.state_transformations import (
     call_brainstorm_subgraph,
     call_supervisor_subgraph,
@@ -29,6 +29,12 @@ from src.state_transformations import (
     call_approval_subgraph,
     merge_context
 )
+
+# Import subgraph builders
+from src.subgraphs.brainstorm import build_brainstorm_subgraph
+from src.subgraphs.supervisor import build_supervisor_subgraph
+from src.subgraphs.report import build_report_subgraph
+from src.subgraphs.approval import build_approval_subgraph
 
 # Load environment variables
 load_dotenv()
@@ -56,41 +62,22 @@ def initialize_subgraphs():
     """
     Initialize all subgraphs with proper configuration.
     
-    Note: The actual subgraph building functions will be imported from
-    their respective modules once they are implemented.
-    
     Returns:
         dict: Dictionary of initialized subgraphs
     """
     
-    # Import subgraph builders (these will be implemented in their respective files)
-    try:
-        from src.subgraphs.brainstorm import build_brainstorm_subgraph
-        from src.subgraphs.supervisor import build_supervisor_subgraph
-        from src.subgraphs.report import build_report_subgraph
-        from src.subgraphs.approval import build_approval_subgraph
-        
-        # Core subgraphs - checkpointer handled automatically by LangGraph API
-        brainstorm_subgraph = build_brainstorm_subgraph(llm=llm)
-        supervisor_subgraph = build_supervisor_subgraph(llm=llm)
-        report_subgraph = build_report_subgraph(llm=llm)
-        approval_subgraph = build_approval_subgraph(llm=llm)
-        
-        return {
-            "brainstorm": brainstorm_subgraph,
-            "supervisor": supervisor_subgraph,
-            "report": report_subgraph,
-            "approval": approval_subgraph
-        }
-    except ImportError as e:
-        print(f"Warning: Subgraph imports not yet available: {e}")
-        # Return placeholder for now
-        return {
-            "brainstorm": None,
-            "supervisor": None,
-            "report": None,
-            "approval": None
-        }
+    # Core subgraphs - checkpointer handled automatically by LangGraph API
+    brainstorm_subgraph = build_brainstorm_subgraph(llm=llm)
+    supervisor_subgraph = build_supervisor_subgraph(llm=llm)
+    report_subgraph = build_report_subgraph(llm=llm)
+    approval_subgraph = build_approval_subgraph(llm=llm)
+    
+    return {
+        "brainstorm": brainstorm_subgraph,
+        "supervisor": supervisor_subgraph,
+        "report": report_subgraph,
+        "approval": approval_subgraph
+    }
 
 
 # If agents need async initialization (for MCP tools)
@@ -99,38 +86,40 @@ async def initialize_agents():
     Initialize individual agents asynchronously.
     
     Note: The actual agent building functions will be imported from
-    their respective modules once they are implemented.
+    their respective modules once they are implemented with MCP integration.
     
     Returns:
         dict: Dictionary of initialized agents
     """
     
-    try:
-        from src.agents.hubspot_agent import build_hubspot_agent
-        from src.agents.slack_agent import build_slack_agent
-        from src.agents.jira_agent import build_jira_agent
-        from src.agents.pendo_agent import build_pendo_agent
-        
-        hubspot_agent = await build_hubspot_agent(llm=llm)
-        slack_agent = await build_slack_agent(llm=llm)
-        jira_agent = await build_jira_agent(llm=llm)
-        pendo_agent = await build_pendo_agent(llm=llm)
-        
-        return {
-            "hubspot": hubspot_agent,
-            "slack": slack_agent,
-            "jira": jira_agent,
-            "pendo": pendo_agent
-        }
-    except ImportError as e:
-        print(f"Warning: Agent imports not yet available: {e}")
-        # Return placeholder for now
-        return {
-            "hubspot": None,
-            "slack": None,
-            "jira": None,
-            "pendo": None
-        }
+    # TODO: These imports will work once the agent implementations are complete
+    # For now, agents are initialized within the supervisor subgraph
+    # When MCP servers are implemented, uncomment and update these imports:
+    
+    # from src.agents.hubspot_agent import build_hubspot_agent
+    # from src.agents.slack_agent import build_slack_agent
+    # from src.agents.jira_agent import build_jira_agent
+    # from src.agents.pendo_agent import build_pendo_agent
+    
+    # hubspot_agent = await build_hubspot_agent(llm=llm)
+    # slack_agent = await build_slack_agent(llm=llm)
+    # jira_agent = await build_jira_agent(llm=llm)
+    # pendo_agent = await build_pendo_agent(llm=llm)
+    
+    # return {
+    #     "hubspot": hubspot_agent,
+    #     "slack": slack_agent,
+    #     "jira": jira_agent,
+    #     "pendo": pendo_agent
+    # }
+    
+    # Temporary return until MCP implementation is complete
+    return {
+        "hubspot": None,
+        "slack": None,
+        "jira": None,
+        "pendo": None
+    }
 
 
 # ========== Main Graph Construction ==========
@@ -150,43 +139,21 @@ def build_main_graph(subgraphs: dict):
     builder = StateGraph(OverallState)
     
     # Create wrapper functions with subgraph closures
+    # These use the actual state transformation functions from state_transformations.py
     def brainstorm_wrapper(state: OverallState) -> dict:
-        if subgraphs["brainstorm"] is None:
-            # Placeholder behavior if subgraph not yet implemented
-            return {
-                "messages": state["messages"],
-                "investigation_plan": ["Placeholder investigation plan"],
-                "selected_agents": ["hubspot", "slack"]
-            }
+        """Wrapper for brainstorm subgraph with proper state transformation"""
         return call_brainstorm_subgraph(state, subgraphs["brainstorm"])
     
     def supervisor_wrapper(state: OverallState) -> dict:
-        if subgraphs["supervisor"] is None:
-            # Placeholder behavior if subgraph not yet implemented
-            return {
-                "messages": state["messages"],
-                "agent_summaries": ["Placeholder agent summary"],
-                "agent_call_history": ["Placeholder call history"],
-                "investigation_complete": True
-            }
+        """Wrapper for supervisor subgraph with proper state transformation"""
         return call_supervisor_subgraph(state, subgraphs["supervisor"])
     
     def report_wrapper(state: OverallState) -> dict:
-        if subgraphs["report"] is None:
-            # Placeholder behavior if subgraph not yet implemented
-            return {
-                "messages": state["messages"],
-                "final_report": ["Placeholder final report"]
-            }
+        """Wrapper for report subgraph with proper state transformation"""
         return call_report_subgraph(state, subgraphs["report"])
     
     def approval_wrapper(state: OverallState) -> dict:
-        if subgraphs["approval"] is None:
-            # Placeholder behavior if subgraph not yet implemented
-            return {
-                "messages": state["messages"],
-                "approval_status": "approved"  # Auto-approve for testing
-            }
+        """Wrapper for approval subgraph with proper state transformation"""
         return call_approval_subgraph(state, subgraphs["approval"])
     
     # Add nodes (wrapper functions, not direct subgraphs)

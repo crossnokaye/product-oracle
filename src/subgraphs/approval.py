@@ -6,8 +6,7 @@ Handles human-in-the-loop review of final investigation reports and manages the 
 from typing import Literal, Dict, Any
 from langchain_core.messages import AIMessage
 from langgraph.graph import StateGraph, START, END
-from langgraph.types import Command
-from langgraph import interrupt
+from langgraph.types import Command, interrupt
 from langmem.short_term import SummarizationNode
 from langchain_core.messages.utils import count_tokens_approximately
 
@@ -60,7 +59,7 @@ def human_feedback_collection(state: ApprovalState) -> Command[Literal["feedback
     )
 
 
-def feedback_analysis(state: ApprovalState, llm) -> Command[Literal["END", "pre_model_summary"]]:
+def feedback_analysis(state: ApprovalState, llm) -> Command[Literal["finalize_approval", "pre_model_summary"]]:
     """
     Feedback analysis using structured output and Command pattern.
     
@@ -72,7 +71,7 @@ def feedback_analysis(state: ApprovalState, llm) -> Command[Literal["END", "pre_
         llm: Language model instance for analysis
         
     Returns:
-        Command: Routes to END if satisfied, pre_model_summary if revision needed
+        Command: Routes to finalize_approval if satisfied, pre_model_summary if revision needed
     """
     
     system_prompt = """You are a feedback analysis agent specializing in determining user satisfaction with investigation reports.
@@ -110,7 +109,7 @@ def feedback_analysis(state: ApprovalState, llm) -> Command[Literal["END", "pre_
                 "approval_status": "approved",
                 "messages": [AIMessage(content=f"Investigation approved by user. Satisfaction confirmed with {decision.confidence_score:.1%} confidence.")]
             },
-            goto="END"
+            goto="finalize_approval"
         )
     else:
         return Command(
@@ -122,31 +121,24 @@ def feedback_analysis(state: ApprovalState, llm) -> Command[Literal["END", "pre_
         )
 
 
-def finalize_routing(state: ApprovalState) -> Command[Literal["context_checker"]]:
+def finalize_approval(state: ApprovalState) -> dict:
     """
-    Route back to brainstorm subgraph with user feedback as new query.
+    Final node for approved investigations.
     
-    This node handles the transition from approval back to the brainstorm subgraph,
-    treating the user's feedback as a new investigation query to refine the approach.
+    This node marks the completion of an approved investigation.
+    It exists to provide a concrete node that can then connect to END,
+    since Command pattern cannot directly route to END.
     
     Args:
-        state: ApprovalState with user feedback to pass back
+        state: ApprovalState with approved status
         
     Returns:
-        Command: Routes to brainstorm's context_checker with feedback as query
+        dict: Empty dict as no further state updates needed
     """
-    
-    # Prepare user feedback as new query for brainstorm
-    feedback_as_query = f"User feedback on investigation: {state.get('user_feedback', '')}"
-    
-    return Command(
-        update={
-            "user_query": [feedback_as_query],  # Pass feedback as new investigation query
-            "messages": [AIMessage(content="Routing user feedback back to brainstorm for investigation refinement.")]
-        },
-        goto="context_checker",  # Go directly to brainstorm's context_checker node
-        graph=Command.PARENT     # Navigate to parent graph (main orchestration)
-    )
+    # No state updates needed, just complete the graph
+    return {}
+
+
 
 # ========== Graph Construction ==========
 
@@ -172,25 +164,25 @@ def build_approval_subgraph(llm, checkpointer=None):
         model=llm,
         max_tokens=8000,
         max_summary_tokens=4000,
-        output_messages_key="messages",  # Write back to main messages key
-        context_key="context"  # Shared context coordination
+        output_messages_key="messages"  # Write back to main messages key
     )
     
     # Create feedback analysis with llm closure
-    def feedback_analysis_node(state: ApprovalState) -> Command[Literal["END", "pre_model_summary"]]:
+    def feedback_analysis_node(state: ApprovalState) -> Command[Literal["finalize_approval", "pre_model_summary"]]:
         return feedback_analysis(state, llm)
     
     # Add nodes - Command pattern handles routing automatically
     builder.add_node("human_feedback_collection", human_feedback_collection)
     builder.add_node("feedback_analysis", feedback_analysis_node)
     builder.add_node("pre_model_summary", pre_model_summary)
-    builder.add_node("finalize_routing", finalize_routing)
+    builder.add_node("finalize_approval", finalize_approval)
     
     # Define edge flow - linear with Command-based routing decisions
     builder.add_edge(START, "human_feedback_collection")
     builder.add_edge("human_feedback_collection", "feedback_analysis")
-    builder.add_edge("pre_model_summary", "finalize_routing")
-    # Command pattern handles: feedback_analysis → END or pre_model_summary
+    builder.add_edge("pre_model_summary", END)  # pre_model_summary completes revision path
+    builder.add_edge("finalize_approval", END)  # finalize_approval completes approval path
+    # Command pattern handles: feedback_analysis → finalize_approval or pre_model_summary
     
     # Compile with checkpointer if provided
     if checkpointer:

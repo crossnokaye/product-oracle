@@ -30,8 +30,7 @@ SHARED_SUMMARIZATION_CONFIG = {
     "model": None,  # Will be set to same model as agent
     "max_tokens": 5000,                    # Context window management
     "max_summary_tokens": 2500,            # Summary size limit
-    "output_messages_key": "llm_input_messages",  # Output key for processed messages
-    "context_key": "context"               # Shared context coordination key
+    "output_messages_key": "llm_input_messages"  # Output key for processed messages
 }
 
 def create_summarization_node(model):

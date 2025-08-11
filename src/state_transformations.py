@@ -69,8 +69,7 @@ def get_shared_summarization_config(llm):
         "model": llm,
         "max_tokens": 5000,
         "max_summary_tokens": 2500,
-        "output_messages_key": "messages",   # Consistent output key
-        "context_key": "context"              # Shared context coordination
+        "output_messages_key": "messages"   # Consistent output key
     }
 
 

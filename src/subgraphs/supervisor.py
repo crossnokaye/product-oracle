@@ -8,11 +8,14 @@ from langchain_core.messages import AnyMessage, HumanMessage, AIMessage
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from langmem.short_term import RunningSummary, SummarizationNode
-from langgraph_supervisor import create_supervisor
+from langgraph.prebuilt import create_react_agent
 from langchain_core.messages.utils import count_tokens_approximately
-from langgraph import interrupt
+from langgraph.types import interrupt
 from pydantic import BaseModel, Field
 import time
+
+# Lazy import is handled inside build_supervisor_subgraph to avoid import-time failure
+# if langgraph-supervisor is not installed yet. See function for fallback behavior.
 
 # Import state schemas and structured output models
 from src.state_schemas import (
@@ -43,8 +46,7 @@ def create_pre_model_summary(llm):
         model=llm,
         max_tokens=8000,  # Larger context for supervisor coordination
         max_summary_tokens=4000,
-        output_messages_key="messages",  # Use state's messages key
-        context_key="context"  # Shared context coordination with other subgraphs
+        output_messages_key="messages"  # Use state's messages key
     )
 
 
@@ -196,6 +198,26 @@ def build_supervisor_subgraph(llm, checkpointer=None):
     Returns:
         Compiled supervisor graph ready for execution with structured output
     """
+    # Lazy import to avoid import-time failure if dependency missing
+    try:
+        from langgraph_supervisor import create_supervisor as _create_supervisor
+    except ModuleNotFoundError:
+        # Fallback: return a minimal placeholder supervisor so the app can start
+        print("Warning: langgraph-supervisor not installed; using placeholder supervisor.")
+        placeholder = StateGraph(SupervisorState)
+        def _noop(state: SupervisorState) -> dict:
+            # Pass-through without making orchestration decisions
+            return {
+                "messages": state.get("messages", []),
+                "agent_call_history": state.get("agent_call_history", []),
+            }
+        placeholder.add_node("noop", _noop)
+        placeholder.add_edge(START, "noop")
+        placeholder.add_edge("noop", END)
+        if checkpointer:
+            return placeholder.compile(checkpointer=checkpointer)
+        else:
+            return placeholder.compile()
     
     # Import agent subgraphs (these need to be built first)
     # Note: In a real implementation, these would be imported from their respective modules
@@ -261,7 +283,7 @@ When making decisions, always return structured output with:
 - confidence_level: Your confidence in the current findings (0.0-1.0)"""
     
     # Create supervisor using prebuilt functionality
-    supervisor = create_supervisor(
+    supervisor = _create_supervisor(
         agents=agents,
         model=llm,
         response_format=SupervisorDecision,  # Enforces structured output from supervisor
