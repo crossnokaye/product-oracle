@@ -1,9 +1,19 @@
 # Product Oracle v2 - Progress Tracker
 
 ## Current Status: Phase 1 → Phase 2 Transition
-**Date: January 11, 2025**
+**Date: January 12, 2025**
 
 ### ✅ Recently Completed
+
+#### Deprecated Code Cleanup (January 12, 2025)
+- **Objective**: Clean up legacy state transformation patterns and enforce shared state schema
+- **Major Changes**:
+  1. **state_schemas.py**: Removed all deprecated state classes (BaseState, BrainstormState, SupervisorState, AgentState, ReportState, ApprovalState) - ~50% size reduction
+  2. **state_transformations.py**: Removed all deprecated wrapper functions (call_* functions) and helper utilities; renamed to "State Utility Functions" - ~80% size reduction  
+  3. **hubspot_agent.py**: Updated from AgentState to OverallState, removed transformation functions
+  4. **Architecture**: Now purely uses shared state pattern with OverallState across all subgraphs
+- **Benefits**: Eliminated code duplication, simplified architecture, reduced maintenance burden, improved performance
+- **Result**: Clean, focused codebase with single unified state schema
 
 #### Supervisor Error Fix (January 11, 2025)
 - **Issue**: `BadRequestError: tool_choice may only be specified while providing tools`

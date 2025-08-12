@@ -2,42 +2,41 @@
 
 ## Architecture Overview
 
-Product Oracle v2 uses a **hierarchical subgraph architecture** built on LangGraph, where a main orchestration graph coordinates four specialized subgraphs in a sequential workflow. This pattern ensures clear separation of concerns while maintaining state consistency across the entire investigation process.
+Product Oracle v2 uses a **shared state subgraph architecture** built on LangGraph, where a main orchestration graph coordinates four specialized subgraphs in a sequential workflow using a unified state schema. This pattern maximizes simplicity while ensuring seamless state sharing across the entire investigation process.
 
 ### Core Architectural Patterns
 
-#### 1. Multi-Level Graph Orchestration
+#### 1. Shared State Multi-Level Orchestration
 ```
 Main Graph (OverallState)
-├── Brainstorm Subgraph (BrainstormState)
-├── Supervisor Subgraph (SupervisorState)  
-├── Report Subgraph (ReportState)
-└── Approval Subgraph (ApprovalState)
+├── Brainstorm Subgraph (OverallState)
+├── Supervisor Subgraph (OverallState)  
+├── Report Subgraph (OverallState)
+└── Approval Subgraph (OverallState)
 ```
 
 **Key Benefits**:
-- **Isolation**: Each subgraph operates in its own state schema and context
-- **Reusability**: Subgraphs can be tested and modified independently  
-- **Clarity**: Business logic is clearly separated by workflow phase
-- **Scalability**: New subgraphs can be added without affecting existing ones
+- **Simplicity**: Single unified state schema eliminates transformation overhead
+- **Direct Communication**: Subgraphs can directly read/write any state field they need
+- **Performance**: No state transformation processing required
+- **Maintainability**: Single source of truth for state structure
 
-#### 2. State Transformation Pattern
-State transformation wrappers handle conversion between the main `OverallState` and subgraph-specific states, ensuring type safety and data consistency.
+#### 2. Direct Subgraph Integration Pattern
+Subgraphs are added directly as nodes to the main graph without wrapper functions, following LangGraph's Shared State Schemas pattern.
 
 **Implementation Pattern**:
 ```python
-def call_[subgraph]_subgraph(state: OverallState, subgraph) -> dict:
-    # Transform OverallState to SubgraphState
-    subgraph_input = transform_to_subgraph_state(state)
-    
-    # Execute subgraph
-    result = subgraph.invoke(subgraph_input)
-    
-    # Transform back to OverallState updates
-    return transform_to_overall_state(result)
+# Initialize graph with unified state schema
+builder = StateGraph(OverallState)
+
+# Add subgraphs DIRECTLY as nodes (no wrappers!)
+builder.add_node("brainstorm", brainstorm_subgraph)
+builder.add_node("supervisor", supervisor_subgraph)
+builder.add_node("report", report_subgraph)
+builder.add_node("approval", approval_subgraph)
 ```
 
-**Critical Design Decision**: Wrapper functions (not direct subgraph calls) are added as nodes to the main graph, ensuring proper state management.
+**Critical Design Decision**: Each subgraph uses only the state keys it needs from OverallState, ignoring others. This provides natural separation of concerns without transformation complexity.
 
 #### 3. Structured Output Pattern
 All decision-making and data extraction uses Pydantic models with structured LLM output, eliminating brittle string parsing and ensuring type safety.
