@@ -375,7 +375,7 @@ def build_brainstorm_subgraph(llm, checkpointer=None):
     builder.add_node("human_feedback_2", human_feedback_2_node)
 
     # Simple edge flow - Command pattern handles all routing logic
-    builder.add_edge(START, "context_checker")
+    builder.add_edge(START, "brainstorm") #temporarily bypassing context_checker
 
     # Note: human_feedback_2 uses Command pattern to route to either END or brainstorm
     # No explicit edge needed here as Command handles the routing

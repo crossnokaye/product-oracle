@@ -294,7 +294,7 @@ When making decisions, always return structured output with:
         prompt=supervisor_prompt,
         parallel_tool_calls=False,  # Enforce sequential execution as requested
         pre_model_hook=pre_model_summary,  # Memory management
-        post_model_hook=post_model_hook,  # Structured evaluation
+        # post_model_hook=post_model_hook,  # Structured evaluation (temporarily disabling)
         state_schema=SupervisorState,  # Custom state schema
         add_handoff_back_messages=True,  # Preserve handoff context
         output_mode="full_history",  # Maintain complete conversation history

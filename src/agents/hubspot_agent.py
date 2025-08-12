@@ -143,7 +143,7 @@ async def build_hubspot_agent(llm=None):
     if llm is None:
         from src.llm_factory import create_llm
 
-        llm = create_llm(model_name="claude-3-haiku-20240307")
+        llm = create_llm(model_name="claude-sonnet-4-20250514")
 
     # Load MCP tools for HubSpot
     mcp_tools = await setup_mcp_tools()
