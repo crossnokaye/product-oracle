@@ -1,1 +1,14 @@
-reference/
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+#resources
+resources/langchain-master
+resources/langgraph

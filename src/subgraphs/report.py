@@ -1,6 +1,7 @@
 """
 Report Subgraph for Product Oracle v2
 Generates comprehensive final reports based on investigation work completed by supervisor and agent orchestration.
+Updated to use unified OverallState for Shared State Schemas pattern.
 """
 
 from typing import Literal
@@ -13,9 +14,9 @@ from langgraph.types import Command
 # LangChain imports
 from langchain_core.messages import AIMessage
 
-# State schemas
+# State schemas - Using unified state
 from src.state_schemas import (
-    ReportState,
+    OverallState,  # Using unified state instead of ReportState
     AgentInsightsOutput,
     RecommendationsOutput,
     IntroductionOutput,
@@ -25,7 +26,7 @@ from src.state_schemas import (
 
 
 def generate_agent_insights(
-    state: ReportState, llm
+    state: OverallState, llm
 ) -> Command[Literal["generate_recommendations"]]:
     """
     Agent insights generation using structured output.
@@ -34,7 +35,7 @@ def generate_agent_insights(
     Uses structured LLM output for reliable data processing and validation.
 
     Args:
-        state: ReportState containing user query, investigation plan, and agent summaries
+        state: OverallState containing user query, investigation plan, and agent summaries
         llm: Language model instance
 
     Returns:
@@ -52,16 +53,19 @@ Create detailed insights that:
 
 Format your output in clear, professional markdown with appropriate headers and structure."""
 
+    # Handle investigation_plan which is now a string instead of a list
+    investigation_plan_str = state.get('investigation_plan', 'No specific plan provided')
+    
     user_content = f"""
-User Query: {state['user_query']}
-Investigation Plan: {', '.join(state['investigation_plan']) if state['investigation_plan'] else 'No specific plan provided'}
-Selected Agents: {', '.join(state['selected_agents'])}
+User Query: {state.get('user_query', '')}
+Investigation Plan: {investigation_plan_str}
+Selected Agents: {', '.join(state.get('selected_agents', []))}
 
 Agent Investigation Results:
-{chr(10).join(f"- {summary}" for summary in state['agent_summaries'])}
+{chr(10).join(f"- {summary}" for summary in state.get('agent_summaries', []))}
 
 Additional Context from Investigation:
-{chr(10).join(f"- {msg.content}" for msg in state['messages'][-5:] if hasattr(msg, 'content'))}
+{chr(10).join(f"- {msg.content}" for msg in state.get('messages', [])[-5:] if hasattr(msg, 'content'))}
 """
 
     insights_output = llm.with_structured_output(AgentInsightsOutput).invoke(
@@ -81,7 +85,7 @@ Additional Context from Investigation:
 
 
 def generate_recommendations(
-    state: ReportState, llm
+    state: OverallState, llm
 ) -> Command[Literal["generate_intro"]]:
     """
     Recommendations generation using structured output.
@@ -90,7 +94,7 @@ def generate_recommendations(
     based on the insights and original investigation scope.
 
     Args:
-        state: ReportState with user query, investigation plan, and agent summaries
+        state: OverallState with user query, investigation plan, and agent summaries
         llm: Language model instance
 
     Returns:
@@ -108,13 +112,16 @@ Your recommendations should:
 
 Format your output in clear, professional markdown with prioritized sections."""
 
+    # Handle investigation_plan which is now a string
+    investigation_plan_str = state.get('investigation_plan', 'No specific plan provided')
+    
     user_content = f"""
-User Query: {state['user_query']}
-Investigation Plan: {', '.join(state['investigation_plan']) if state['investigation_plan'] else 'No specific plan provided'}
-Selected Agents: {', '.join(state['selected_agents'])}
+User Query: {state.get('user_query', '')}
+Investigation Plan: {investigation_plan_str}
+Selected Agents: {', '.join(state.get('selected_agents', []))}
 
 Agent Investigation Results:
-{chr(10).join(f"- {summary}" for summary in state['agent_summaries'])}
+{chr(10).join(f"- {summary}" for summary in state.get('agent_summaries', []))}
 """
 
     recommendations_output = llm.with_structured_output(RecommendationsOutput).invoke(
@@ -133,7 +140,7 @@ Agent Investigation Results:
     )
 
 
-def generate_intro(state: ReportState, llm) -> Command[Literal["finalize_report"]]:
+def generate_intro(state: OverallState, llm) -> Command[Literal["finalize_report"]]:
     """
     Introduction generation using structured output.
 
@@ -141,7 +148,7 @@ def generate_intro(state: ReportState, llm) -> Command[Literal["finalize_report"
     based on the generated insights and recommendations for PM consumption.
 
     Args:
-        state: ReportState with generated insights and recommendations
+        state: OverallState with generated insights and recommendations
         llm: Language model instance
 
     Returns:
@@ -158,14 +165,18 @@ Your introduction should include:
 
 Format your output in professional, executive-level language suitable for leadership consumption."""
 
+    # Use .get() for Optional fields
+    agent_insights = state.get('agent_insights', '')
+    recommendations = state.get('recommendations', '')
+    
     user_content = f"""
-Original Investigation Query: {state['user_query']}
+Original Investigation Query: {state.get('user_query', '')}
 
 Generated Insights Summary:
-{state['agent_insights'][:500]}...
+{agent_insights[:500] if agent_insights else 'No insights generated'}...
 
 Generated Recommendations Summary:
-{state['recommendations'][:500]}...
+{recommendations[:500] if recommendations else 'No recommendations generated'}...
 """
 
     intro_output = llm.with_structured_output(IntroductionOutput).invoke(
@@ -188,7 +199,7 @@ Generated Recommendations Summary:
     )
 
 
-def finalize_report(state: ReportState) -> dict:
+def finalize_report(state: OverallState) -> dict:
     """
     Python logic function to compile the final structured report.
 
@@ -196,7 +207,7 @@ def finalize_report(state: ReportState) -> dict:
     professional report document with proper formatting and structure.
 
     Args:
-        state: ReportState with all generated sections
+        state: OverallState with all generated sections
 
     Returns:
         dict: State update with compiled final report
@@ -231,6 +242,7 @@ def finalize_report(state: ReportState) -> dict:
     # Join sections with proper spacing
     compiled_report = "\n".join(report_sections)
 
+    # final_report is Optional[List[str]] in OverallState
     return {
         "messages": [
             AIMessage(content="Final report compilation completed successfully.")
@@ -245,6 +257,8 @@ def finalize_report(state: ReportState) -> dict:
 def build_report_subgraph(llm=None, checkpointer=None):
     """
     Build and return the report subgraph with linear processing flow.
+    
+    Updated to use unified OverallState for Shared State Schemas pattern.
 
     Args:
         llm: Language model instance (optional, for testing)
@@ -254,22 +268,22 @@ def build_report_subgraph(llm=None, checkpointer=None):
         StateGraph: Compiled report subgraph ready for execution
     """
 
-    # Initialize graph with ReportState schema
-    builder = StateGraph(ReportState)
+    # Initialize graph with OverallState schema (unified state)
+    builder = StateGraph(OverallState)
 
     # Create wrapper functions that include llm parameter
     def generate_agent_insights_wrapper(
-        state: ReportState,
+        state: OverallState,
     ) -> Command[Literal["generate_recommendations"]]:
         return generate_agent_insights(state, llm)
 
     def generate_recommendations_wrapper(
-        state: ReportState,
+        state: OverallState,
     ) -> Command[Literal["generate_intro"]]:
         return generate_recommendations(state, llm)
 
     def generate_intro_wrapper(
-        state: ReportState,
+        state: OverallState,
     ) -> Command[Literal["finalize_report"]]:
         return generate_intro(state, llm)
 

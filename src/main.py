@@ -1,5 +1,6 @@
 """
 main.py - Product Oracle v2 Main Orchestration
+Using Shared State Schemas pattern where subgraphs are added directly as nodes.
 """
 
 import asyncio
@@ -20,17 +21,8 @@ from src.llm_factory import create_llm
 # Memory management
 from langmem.short_term import RunningSummary
 
-# State schemas
+# State schemas - Now using unified OverallState
 from src.state_schemas import OverallState
-
-# State transformations - Import the actual transformation functions
-from src.state_transformations import (
-    call_brainstorm_subgraph,
-    call_supervisor_subgraph,
-    call_report_subgraph,
-    call_approval_subgraph,
-    merge_context,
-)
 
 # Import subgraph builders
 from src.subgraphs.brainstorm import build_brainstorm_subgraph
@@ -63,6 +55,8 @@ llm = create_llm(temperature=0.1)  # Model name is auto-detected based on enviro
 def initialize_subgraphs():
     """
     Initialize all subgraphs with proper configuration.
+    
+    All subgraphs now use the unified OverallState schema.
 
     Returns:
         dict: Dictionary of initialized subgraphs
@@ -119,12 +113,15 @@ async def initialize_agents():
     return {"hubspot": None, "slack": None, "jira": None, "pendo": None}
 
 
-# ========== Main Graph Construction ==========
+# ========== Main Graph Construction (Shared State Pattern) ==========
 
 
 def build_main_graph(subgraphs: dict):
     """
     Build the main orchestration graph with all subgraphs and approval loop.
+    
+    Using Shared State Schemas pattern: subgraphs are added directly as nodes,
+    without wrapper functions for state transformation.
 
     Args:
         subgraphs: Dictionary of initialized subgraphs
@@ -136,29 +133,11 @@ def build_main_graph(subgraphs: dict):
     # Initialize graph with OverallState schema
     builder = StateGraph(OverallState)
 
-    # Create wrapper functions with subgraph closures
-    # These use the actual state transformation functions from state_transformations.py
-    def brainstorm_wrapper(state: OverallState) -> dict:
-        """Wrapper for brainstorm subgraph with proper state transformation"""
-        return call_brainstorm_subgraph(state, subgraphs["brainstorm"])
-
-    def supervisor_wrapper(state: OverallState) -> dict:
-        """Wrapper for supervisor subgraph with proper state transformation"""
-        return call_supervisor_subgraph(state, subgraphs["supervisor"])
-
-    def report_wrapper(state: OverallState) -> dict:
-        """Wrapper for report subgraph with proper state transformation"""
-        return call_report_subgraph(state, subgraphs["report"])
-
-    def approval_wrapper(state: OverallState) -> dict:
-        """Wrapper for approval subgraph with proper state transformation"""
-        return call_approval_subgraph(state, subgraphs["approval"])
-
-    # Add nodes (wrapper functions, not direct subgraphs)
-    builder.add_node("brainstorm", brainstorm_wrapper)
-    builder.add_node("supervisor", supervisor_wrapper)
-    builder.add_node("report", report_wrapper)
-    builder.add_node("approval", approval_wrapper)
+    # ===== KEY CHANGE: Add subgraphs DIRECTLY as nodes (no wrappers!) =====
+    builder.add_node("brainstorm", subgraphs["brainstorm"])
+    builder.add_node("supervisor", subgraphs["supervisor"])
+    builder.add_node("report", subgraphs["report"])
+    builder.add_node("approval", subgraphs["approval"])
 
     # Define main workflow edges
     builder.add_edge(START, "brainstorm")
@@ -195,12 +174,12 @@ async def main():
     # Example investigation query
     user_query = "What are our top customer pain points based on recent feedback?"
 
-    # Initialize state
+    # Initialize state - Updated for unified OverallState schema
     initial_state = {
-        "user_query": [user_query],
+        "user_query": user_query,  # Now a string, not a list
         "messages": [HumanMessage(content=user_query)],
-        "investigation_plan": [],
-        "final_report": [],
+        "investigation_plan": "",  # Now a string, not a list
+        "final_report": None,  # Optional field, can be None initially
         "selected_agents": [],
         "agent_summaries": [],
         "agent_call_history": [],
@@ -208,6 +187,20 @@ async def main():
         "approval_status": None,
         "user_feedback": None,
         "context": {},
+        # Initialize optional fields as None
+        "context_questions": None,
+        "product_context_summary": "product_context_summary.txt",  # Default values
+        "product_manager_context_summary": "product_manager_context_summary.txt",
+        "data_sources": ["hubspot", "slack", "jira", "pendo"],
+        "revision_feedback": None,
+        "revision_count": 0,
+        "current_task": None,
+        "structured_response": None,
+        "remaining_steps": None,
+        "intro": None,
+        "agent_insights": None,
+        "recommendations": None,
+        "approval_history": None,
     }
 
     # Configuration with thread ID for persistence and LangSmith tracing
@@ -234,7 +227,11 @@ async def main():
         # Extract and display results
         if result.get("final_report"):
             print("\n=== Investigation Complete ===")
-            print(result["final_report"][0])
+            # Handle final_report which might be a list
+            if isinstance(result["final_report"], list) and result["final_report"]:
+                print(result["final_report"][0])
+            else:
+                print(result["final_report"])
         else:
             print("\n=== Investigation Failed ===")
             print("No report was generated.")
@@ -272,10 +269,10 @@ async def run_investigation(query: str):
     graph = build_main_graph(subgraphs)
 
     initial_state = {
-        "user_query": [query],
+        "user_query": query,  # String, not list
         "messages": [HumanMessage(content=query)],
-        "investigation_plan": [],
-        "final_report": [],
+        "investigation_plan": "",  # String, not list
+        "final_report": None,
         "selected_agents": [],
         "agent_summaries": [],
         "agent_call_history": [],
@@ -283,6 +280,20 @@ async def run_investigation(query: str):
         "approval_status": None,
         "user_feedback": None,
         "context": {},
+        # Initialize optional fields
+        "context_questions": None,
+        "product_context_summary": "product_context_summary.txt",
+        "product_manager_context_summary": "product_manager_context_summary.txt",
+        "data_sources": ["hubspot", "slack", "jira", "pendo"],
+        "revision_feedback": None,
+        "revision_count": 0,
+        "current_task": None,
+        "structured_response": None,
+        "remaining_steps": None,
+        "intro": None,
+        "agent_insights": None,
+        "recommendations": None,
+        "approval_history": None,
     }
 
     config = {
@@ -297,7 +308,14 @@ async def run_investigation(query: str):
     }
 
     result = await graph.ainvoke(initial_state, config=config)
-    return result["final_report"][0] if result.get("final_report") else None
+    
+    # Handle final_report which might be a list
+    if result.get("final_report"):
+        if isinstance(result["final_report"], list) and result["final_report"]:
+            return result["final_report"][0]
+        else:
+            return result["final_report"]
+    return None
 
 
 async def stream_investigation(query: str):
@@ -318,10 +336,10 @@ async def stream_investigation(query: str):
     graph = build_main_graph(subgraphs)
 
     initial_state = {
-        "user_query": [query],
+        "user_query": query,  # String, not list
         "messages": [HumanMessage(content=query)],
-        "investigation_plan": [],
-        "final_report": [],
+        "investigation_plan": "",  # String, not list
+        "final_report": None,
         "selected_agents": [],
         "agent_summaries": [],
         "agent_call_history": [],
@@ -329,6 +347,20 @@ async def stream_investigation(query: str):
         "approval_status": None,
         "user_feedback": None,
         "context": {},
+        # Initialize optional fields
+        "context_questions": None,
+        "product_context_summary": "product_context_summary.txt",
+        "product_manager_context_summary": "product_manager_context_summary.txt",
+        "data_sources": ["hubspot", "slack", "jira", "pendo"],
+        "revision_feedback": None,
+        "revision_count": 0,
+        "current_task": None,
+        "structured_response": None,
+        "remaining_steps": None,
+        "intro": None,
+        "agent_insights": None,
+        "recommendations": None,
+        "approval_history": None,
     }
 
     config = {

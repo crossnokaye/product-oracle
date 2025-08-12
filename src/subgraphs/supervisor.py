@@ -1,6 +1,7 @@
 """
 Supervisor Subgraph Implementation
 Orchestrates sequential agent execution with memory management and human-in-the-loop feedback.
+Updated to use unified OverallState for Shared State Schemas pattern.
 """
 
 from typing import TypedDict, Annotated, List, Dict, Optional, Any
@@ -16,16 +17,13 @@ from pydantic import BaseModel, Field
 import time
 
 
-# Import state schemas and structured output models
+# Import unified state schema and structured output models
 from src.state_schemas import (
-    SupervisorState,
+    OverallState,  # Using unified state instead of SupervisorState
     SupervisorDecision,
     InterventionEvaluation,
     AgentSummary,
 )
-
-# Import state transformations
-from src.state_transformations import merge_context
 
 
 # ========== Pre-Model Hook: Memory Management ==========
@@ -204,6 +202,8 @@ Provide a structured evaluation with:
 def build_supervisor_subgraph(llm, checkpointer=None):
     """
     Build the supervisor system using structured output and evaluation.
+    
+    Updated to use unified OverallState for Shared State Schemas pattern.
 
     Args:
         llm: The language model instance to use
@@ -295,7 +295,7 @@ When making decisions, always return structured output with:
         parallel_tool_calls=False,  # Enforce sequential execution as requested
         pre_model_hook=pre_model_summary,  # Memory management
         # post_model_hook=post_model_hook,  # Structured evaluation (temporarily disabling)
-        state_schema=SupervisorState,  # Custom state schema
+        state_schema=OverallState,  # Using unified state schema
         add_handoff_back_messages=True,  # Preserve handoff context
         output_mode="full_history",  # Maintain complete conversation history
     )

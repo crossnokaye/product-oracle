@@ -157,7 +157,7 @@ async def build_hubspot_agent(llm=None):
         tools=mcp_tools,
         state_schema=AgentState,
         # Memory management - coordinates with supervisor and other agents
-        pre_model_hook=summarization_node,
+        # pre_model_hook=summarization_node, (temporarily disabiling)
         # HubSpot-specific prompt
         prompt=create_agent_prompt(),
         # Structured output for data validation

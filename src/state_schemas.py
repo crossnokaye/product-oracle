@@ -1,6 +1,7 @@
 """
 State Schemas for Product Oracle v2
-Defines all state schemas and structured output models for the multi-agent orchestration system.
+Defines unified state schema and structured output models for the multi-agent orchestration system.
+Using the Shared State Schemas pattern where all subgraphs share the same state schema.
 """
 
 from typing import TypedDict, Annotated, List, Dict, Optional, Literal
@@ -10,82 +11,102 @@ from langmem.short_term import RunningSummary
 from pydantic import BaseModel, Field
 
 
-# ========== Base State Schema ==========
+# ========== Unified State Schema (Shared State Pattern) ==========
 
+
+class OverallState(TypedDict):
+    """
+    Unified state schema used by all subgraphs.
+    
+    This follows the "Shared State Schemas" pattern where the parent graph
+    and all subgraphs communicate over shared state keys. Each subgraph
+    only uses the keys it needs, ignoring others.
+    """
+    
+    # ===== Core Shared Keys (used by all subgraphs) =====
+    messages: Annotated[List[AnyMessage], add_messages]
+    context: Dict[str, RunningSummary]
+    
+    # ===== Common Workflow Keys =====
+    user_query: str  # Changed from List[str] for consistency
+    investigation_plan: str  # Changed from List[str] for consistency
+    selected_agents: List[str]
+    agent_summaries: List[str]
+    agent_call_history: List[str]
+    investigation_complete: bool
+    
+    # ===== Brainstorm Subgraph Keys =====
+    context_questions: Optional[List[str]]
+    product_context_summary: Optional[str]
+    product_manager_context_summary: Optional[str]
+    data_sources: Optional[List[str]]
+    revision_feedback: Optional[str]
+    revision_count: Optional[int]
+    
+    # ===== Supervisor Subgraph Keys =====
+    current_task: Optional[str]
+    structured_response: Optional[Dict]
+    remaining_steps: Optional[int]
+    
+    # ===== Report Subgraph Keys =====
+    intro: Optional[str]
+    agent_insights: Optional[str]
+    recommendations: Optional[str]
+    final_report: Optional[List[str]]
+    
+    # ===== Approval Subgraph Keys =====
+    user_feedback: Optional[str]
+    approval_history: Optional[List[str]]
+    approval_status: Optional[str]
+
+
+# ========== Legacy State Schemas (Kept for reference/migration) ==========
+# These are no longer used but kept temporarily for reference during migration
 
 class BaseState(TypedDict):
-    """Base interface for all states"""
-
+    """Base interface for all states - DEPRECATED"""
     messages: Annotated[List[AnyMessage], add_messages]
     context: Dict[str, RunningSummary]
 
 
-# ========== Main Orchestration State ==========
-
-
-class OverallState(BaseState):
-    """Main orchestration state"""
-
-    user_query: List[str]
-    investigation_plan: List[str]
-    final_report: List[str]
-    selected_agents: List[str]  # From brainstorm subgraph
-    agent_summaries: List[str]  # From supervisor subgraph
-    agent_call_history: List[str]  # From supervisor subgraph
-    investigation_complete: bool  # From supervisor structured output
-    approval_status: Optional[str]  # For approval workflow
-    user_feedback: Optional[str]  # For approval iterations
-
-
-# ========== Subgraph States ==========
-
-
 class BrainstormState(BaseState):
-    """State schema for brainstorm subgraph"""
-
+    """State schema for brainstorm subgraph - DEPRECATED"""
     user_query: str
     context_questions: List[str]
     product_context_summary: str
     product_manager_context_summary: str
     selected_agents: List[str]
     investigation_plan: str
-    data_sources: List[str]  # Available data sources for agent selection
-    revision_feedback: Optional[str]  # Natural language feedback from user
-    revision_count: int  # Track number of revisions
+    data_sources: List[str]
+    revision_feedback: Optional[str]
+    revision_count: int
 
 
 class SupervisorState(BaseState):
-    """State schema for supervisor subgraph"""
-
+    """State schema for supervisor subgraph - DEPRECATED"""
     user_query: str
-    investigation_plan: str  # Single string from brainstorm
+    investigation_plan: str
     selected_agents: List[str]
     agent_summaries: List[str]
     agent_call_history: List[str]
-    structured_response: Optional[
-        Dict
-    ]  # Required for create_supervisor with response_format
-    remaining_steps: int = 10  # Required for create_react_agent internally
+    structured_response: Optional[Dict]
+    remaining_steps: int
 
 
 class AgentState(BaseState):
-    """Base agent state (inherited by all agents)"""
-
+    """Base agent state - DEPRECATED"""
     current_task: str
     product_context_summary: str
     product_manager_context_summary: str
     investigation_plan: str
-    structured_response: Optional[Dict] = (
-        None  # Required for create_react_agent with response_format
-    )
-    remaining_steps: int = 10  # Required for create_react_agent internally
+    structured_response: Optional[Dict]
+    remaining_steps: int
 
 
 class ReportState(BaseState):
-    """State schema for report subgraph"""
-
+    """State schema for report subgraph - DEPRECATED"""
     user_query: str
-    investigation_plan: List[str]  # List for report generation
+    investigation_plan: List[str]
     selected_agents: List[str]
     agent_summaries: List[str]
     intro: str
@@ -95,12 +116,11 @@ class ReportState(BaseState):
 
 
 class ApprovalState(BaseState):
-    """State schema for approval subgraph"""
-
+    """State schema for approval subgraph - DEPRECATED"""
     final_report: str
     user_feedback: str
     approval_history: List[str]
-    approval_status: str  # "pending", "approved", "needs_revision"
+    approval_status: str
     revision_count: int
 
 

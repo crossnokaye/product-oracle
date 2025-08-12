@@ -1,6 +1,7 @@
 """
 Brainstorm Subgraph for Product Oracle v2
 Responsible for context validation, investigation planning, and human-in-the-loop approval.
+Updated to use unified OverallState for Shared State Schemas pattern.
 """
 
 from typing import Literal
@@ -8,9 +9,9 @@ from langchain_core.messages import AIMessage, SystemMessage, HumanMessage
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import Command, interrupt
 
-# Import state and structured output models
+# Import unified state and structured output models
 from src.state_schemas import (
-    BrainstormState,
+    OverallState,  # Using unified state instead of BrainstormState
     ContextEvaluation,
     InvestigationPlan,
     ApprovalDecision,
@@ -22,7 +23,7 @@ from src.state_schemas import (
 
 
 def context_checker(
-    state: BrainstormState, llm
+    state: OverallState, llm
 ) -> Command[Literal["human_feedback_1", "brainstorm"]]:
     """
     Context checker using structured output and Command pattern.
@@ -31,7 +32,7 @@ def context_checker(
     Uses structured LLM output instead of brittle string parsing.
 
     Args:
-        state: BrainstormState containing user query and context information
+        state: OverallState containing user query and context information
         llm: Language model instance for evaluation
 
     Returns:
@@ -50,9 +51,9 @@ def context_checker(
     Provide structured assessment with routing decision."""
 
     user_content = f"""
-    User Query: {state['user_query']}
-    Product Context: {state['product_context_summary']}
-    Product Manager Context: {state['product_manager_context_summary']}
+    User Query: {state.get('user_query', '')}
+    Product Context: {state.get('product_context_summary', '')}
+    Product Manager Context: {state.get('product_manager_context_summary', '')}
     """
 
     evaluation = llm.with_structured_output(ContextEvaluation).invoke(
@@ -87,7 +88,7 @@ def context_checker(
         )
 
 
-def human_feedback_1(state: BrainstormState) -> Command[Literal["context_checker"]]:
+def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]:
     """
     Human-in-the-loop node for context clarification using modern interrupt pattern.
 
@@ -96,7 +97,7 @@ def human_feedback_1(state: BrainstormState) -> Command[Literal["context_checker
     external static interrupts.
 
     Args:
-        state: BrainstormState with context questions
+        state: OverallState with context questions
 
     Returns:
         Command: Routes back to context_checker with additional context
@@ -120,12 +121,13 @@ def human_feedback_1(state: BrainstormState) -> Command[Literal["context_checker
             "messages": [
                 AIMessage(content=f"Additional context received: {additional_context}")
             ],
-            "additional_context": additional_context,
+            # Note: Not updating a separate 'additional_context' key anymore
+            # The context gets added to the messages for all to see
         },
     )
 
 
-def brainstorm(state: BrainstormState, llm) -> Command[Literal["human_feedback_2"]]:
+def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]:
     """
     Investigation planning using structured output and Command pattern.
 
@@ -133,7 +135,7 @@ def brainstorm(state: BrainstormState, llm) -> Command[Literal["human_feedback_2
     Incorporates revision feedback when present to refine the plan.
 
     Args:
-        state: BrainstormState with user query, context, and available data sources
+        state: OverallState with user query, context, and available data sources
         llm: Language model instance for planning
 
     Returns:
@@ -174,22 +176,22 @@ def brainstorm(state: BrainstormState, llm) -> Command[Literal["human_feedback_2
 
     conversation_messages = [
         {"role": "system", "content": formatted_prompt},
-        {"role": "user", "content": f"User Query: {state['user_query']}"},
+        {"role": "user", "content": f"User Query: {state.get('user_query', '')}"},
         {
             "role": "user",
-            "content": f"Product Context: {state['product_context_summary']}",
+            "content": f"Product Context: {state.get('product_context_summary', '')}",
         },
         {
             "role": "user",
-            "content": f"PM Context: {state['product_manager_context_summary']}",
+            "content": f"PM Context: {state.get('product_manager_context_summary', '')}",
         },
-        *[{"role": msg.type, "content": msg.content} for msg in state["messages"]],
+        *[{"role": msg.type, "content": msg.content} for msg in state.get("messages", [])],
     ]
 
     plan = llm.with_structured_output(InvestigationPlan).invoke(conversation_messages)
 
     # Increment revision count if this is a revision
-    revision_count = state.get("revision_count", 0)
+    revision_count = state.get("revision_count", 0) or 0
     if state.get("revision_feedback"):
         revision_count += 1
 
@@ -209,7 +211,7 @@ def brainstorm(state: BrainstormState, llm) -> Command[Literal["human_feedback_2
 
 
 def human_feedback_2(
-    state: BrainstormState, llm
+    state: OverallState, llm
 ) -> Command[Literal["brainstorm", END]]:
     """
     Natural language human approval processing with LLM interpretation.
@@ -218,7 +220,7 @@ def human_feedback_2(
     with an LLM to determine approval status and extract specific requirements.
 
     Args:
-        state: BrainstormState with investigation plan for approval
+        state: OverallState with investigation plan for approval
         llm: Language model instance for interpreting feedback
 
     Returns:
@@ -346,6 +348,8 @@ Please interpret this user response and determine if they approve or want change
 def build_brainstorm_subgraph(llm, checkpointer=None):
     """
     Build and return the brainstorm subgraph using Command pattern and dynamic interrupts.
+    
+    Updated to use unified OverallState for Shared State Schemas pattern.
 
     Args:
         llm: Language model instance for LLM nodes
@@ -355,17 +359,17 @@ def build_brainstorm_subgraph(llm, checkpointer=None):
         Compiled brainstorm subgraph
     """
 
-    # Initialize graph with BrainstormState schema
-    builder = StateGraph(BrainstormState)
+    # Initialize graph with OverallState schema (unified state)
+    builder = StateGraph(OverallState)
 
     # Create node functions with llm closure
-    def context_checker_node(state: BrainstormState):
+    def context_checker_node(state: OverallState):
         return context_checker(state, llm)
 
-    def brainstorm_node(state: BrainstormState):
+    def brainstorm_node(state: OverallState):
         return brainstorm(state, llm)
 
-    def human_feedback_2_node(state: BrainstormState):
+    def human_feedback_2_node(state: OverallState):
         return human_feedback_2(state, llm)
 
     # Add nodes - Command pattern eliminates need for conditional edge functions

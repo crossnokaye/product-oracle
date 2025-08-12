@@ -1,6 +1,7 @@
 """
 Approval Subgraph for Product Oracle v2
 Handles human-in-the-loop review of final investigation reports and manages the approval/revision workflow.
+Updated to use unified OverallState for Shared State Schemas pattern.
 """
 
 from typing import Literal, Dict, Any
@@ -10,13 +11,17 @@ from langgraph.types import Command, interrupt
 from langmem.short_term import SummarizationNode
 from langchain_core.messages.utils import count_tokens_approximately
 
-from src.state_schemas import ApprovalState, ApprovalDecision
+# Import unified state and structured output models
+from src.state_schemas import (
+    OverallState,  # Using unified state instead of ApprovalState
+    ApprovalDecision
+)
 
 # ========== Node Functions ==========
 
 
 def human_feedback_collection(
-    state: ApprovalState,
+    state: OverallState,
 ) -> Command[Literal["feedback_analysis"]]:
     """
     Human-in-the-loop node for collecting feedback on final report using modern interrupt pattern.
@@ -25,17 +30,21 @@ def human_feedback_collection(
     The interrupt happens inside the node for proper deployment patterns.
 
     Args:
-        state: ApprovalState containing the final report to be reviewed
+        state: OverallState containing the final report to be reviewed
 
     Returns:
         Command: Routes to feedback_analysis with collected feedback
     """
 
+    # Get final_report - it's Optional[List[str]] in OverallState
+    final_report_list = state.get("final_report", [])
+    final_report_str = final_report_list[0] if final_report_list else ""
+
     # Dynamic interrupt for human feedback - modern deployment pattern
     user_feedback = interrupt(
         {
             "type": "report_review",
-            "final_report": state.get("final_report", ""),
+            "final_report": final_report_str,
             "message": """
         INVESTIGATION REPORT REVIEW
         
@@ -49,8 +58,10 @@ def human_feedback_collection(
     )
 
     # Update approval history
-    feedback_entry = f"Round {state.get('revision_count', 0) + 1}: {user_feedback}"
-    updated_history = state.get("approval_history", []) + [feedback_entry]
+    revision_count = state.get("revision_count", 0) or 0
+    feedback_entry = f"Round {revision_count + 1}: {user_feedback}"
+    current_history = state.get("approval_history", []) or []
+    updated_history = current_history + [feedback_entry]
 
     return Command(
         goto="feedback_analysis",
@@ -58,7 +69,7 @@ def human_feedback_collection(
             "user_feedback": str(user_feedback),
             "approval_history": updated_history,
             "approval_status": "under_review",
-            "revision_count": state.get("revision_count", 0) + 1,
+            "revision_count": revision_count + 1,
             "messages": [
                 AIMessage(
                     content="User feedback collected. Analyzing satisfaction level..."
@@ -69,7 +80,7 @@ def human_feedback_collection(
 
 
 def feedback_analysis(
-    state: ApprovalState, llm
+    state: OverallState, llm
 ) -> Command[Literal["finalize_approval", "pre_model_summary"]]:
     """
     Feedback analysis using structured output and Command pattern.
@@ -78,7 +89,7 @@ def feedback_analysis(
     Uses structured LLM output for reliable decision-making instead of string parsing.
 
     Args:
-        state: ApprovalState with user feedback to analyze
+        state: OverallState with user feedback to analyze
         llm: Language model instance for analysis
 
     Returns:
@@ -95,15 +106,22 @@ def feedback_analysis(
 
     Be thorough in your analysis but decisive in your assessment. Look for clear indicators of satisfaction or dissatisfaction."""
 
+    # Get final_report - handle Optional[List[str]]
+    final_report_list = state.get("final_report", [])
+    final_report_str = final_report_list[0] if final_report_list else "No report available"
+    
+    # Get approval_history - handle Optional[List[str]]
+    approval_history = state.get("approval_history", []) or []
+    
     user_content = f"""
     FINAL REPORT PRESENTED:
-    {state['final_report'][:500]}...
+    {final_report_str[:500]}...
     
     USER FEEDBACK:
     {state.get('user_feedback', 'No feedback provided')}
     
     APPROVAL HISTORY:
-    {chr(10).join(state.get('approval_history', []))}
+    {chr(10).join(approval_history)}
     
     REVISION ROUND: {state.get('revision_count', 1)}
     """
@@ -116,25 +134,28 @@ def feedback_analysis(
         ]
     )
 
-    if decision.user_satisfied:
+    # Check approval_status field (not user_satisfied which doesn't exist)
+    if decision.approval_status == "approved":
         return Command(
             update={
                 "approval_status": "approved",
                 "messages": [
                     AIMessage(
-                        content=f"Investigation approved by user. Satisfaction confirmed with {decision.confidence_score:.1%} confidence."
+                        content=f"Investigation approved by user. Satisfaction confirmed with {decision.approval_confidence:.1%} confidence."
                     )
                 ],
             },
             goto="finalize_approval",
         )
     else:
+        # Handle both "needs_revision" and "needs_clarification" statuses
         return Command(
             update={
-                "approval_status": "needs_revision",
+                "approval_status": decision.approval_status,
                 "messages": [
                     AIMessage(
-                        content=f"Investigation requires revision. Key concerns: {', '.join(decision.specific_concerns)}"
+                        content=f"Investigation requires {decision.approval_status.replace('_', ' ')}. "
+                        f"Key concerns: {', '.join(decision.requested_changes) if decision.requested_changes else 'See feedback'}"
                     )
                 ],
             },
@@ -142,7 +163,7 @@ def feedback_analysis(
         )
 
 
-def finalize_approval(state: ApprovalState) -> dict:
+def finalize_approval(state: OverallState) -> dict:
     """
     Final node for approved investigations.
 
@@ -151,7 +172,7 @@ def finalize_approval(state: ApprovalState) -> dict:
     since Command pattern cannot directly route to END.
 
     Args:
-        state: ApprovalState with approved status
+        state: OverallState with approved status
 
     Returns:
         dict: Empty dict as no further state updates needed
@@ -166,6 +187,8 @@ def finalize_approval(state: ApprovalState) -> dict:
 def build_approval_subgraph(llm, checkpointer=None):
     """
     Build and return the approval subgraph with memory management.
+    
+    Updated to use unified OverallState for Shared State Schemas pattern.
 
     Args:
         llm: Language model instance for feedback analysis
@@ -175,8 +198,8 @@ def build_approval_subgraph(llm, checkpointer=None):
         Compiled StateGraph for approval workflow
     """
 
-    # Initialize graph with ApprovalState schema
-    builder = StateGraph(ApprovalState)
+    # Initialize graph with OverallState schema (unified state)
+    builder = StateGraph(OverallState)
 
     # Create pre-model summary node for memory management
     # Shared SummarizationNode configuration - coordinates with other subgraphs
@@ -190,7 +213,7 @@ def build_approval_subgraph(llm, checkpointer=None):
 
     # Create feedback analysis with llm closure
     def feedback_analysis_node(
-        state: ApprovalState,
+        state: OverallState,
     ) -> Command[Literal["finalize_approval", "pre_model_summary"]]:
         return feedback_analysis(state, llm)
 
