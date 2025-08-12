@@ -14,7 +14,7 @@ from langchain_core.messages.utils import count_tokens_approximately
 from pydantic import BaseModel, Field
 
 # Import state schemas
-from src.state_schemas import AgentState, AgentTaskCompletion, AgentDataSummary
+from src.state_schemas import OverallState, AgentTaskCompletion, AgentDataSummary
 
 # Import MCP tools configuration from centralized location
 from src.mcp_servers.hubspot_mcp import setup_mcp_tools
@@ -155,7 +155,7 @@ async def build_hubspot_agent(llm=None):
     agent = create_react_agent(
         model=llm,
         tools=mcp_tools,
-        state_schema=AgentState,
+        state_schema=OverallState,
         # Memory management - coordinates with supervisor and other agents
         # pre_model_hook=summarization_node, (temporarily disabiling)
         # HubSpot-specific prompt
@@ -192,53 +192,6 @@ def build_supervisor_compatible_agent():
     # )
 
     return agent
-
-
-# ========== State Transformation Compatibility ==========
-
-
-def transform_supervisor_to_agent_state(supervisor_state) -> dict:
-    """
-    Transform SupervisorState to AgentState format.
-    This function is used in the state transformation wrappers.
-
-    Args:
-        supervisor_state: State from supervisor
-
-    Returns:
-        dict: Transformed state for agent
-    """
-    return {
-        "messages": supervisor_state["messages"],
-        "context": supervisor_state.get("context", {}),
-        "current_task": (
-            supervisor_state["messages"][-1].content
-            if supervisor_state["messages"]
-            else ""
-        ),
-        "product_context_summary": "product_context_summary.txt",  # Could be customized
-        "product_manager_context_summary": "product_manager_context_summary.txt",  # Could be customized
-        "investigation_plan": supervisor_state.get("investigation_plan", ""),
-    }
-
-
-def transform_agent_to_supervisor_state(agent_result) -> dict:
-    """
-    Transform agent result back to supervisor format.
-    Used in state transformation wrappers.
-
-    Args:
-        agent_result: Result from agent execution
-
-    Returns:
-        dict: Transformed state for supervisor
-    """
-    return {
-        "messages": agent_result["messages"],
-        "context": agent_result.get("context", {}),
-        # Structured response will be captured by supervisor
-        "agent_summary": agent_result.get("structured_response", ""),
-    }
 
 
 # ========== Main Entry Point ==========

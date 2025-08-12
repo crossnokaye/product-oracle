@@ -60,68 +60,6 @@ class OverallState(TypedDict):
     approval_status: Optional[str]
 
 
-# ========== Legacy State Schemas (Kept for reference/migration) ==========
-# These are no longer used but kept temporarily for reference during migration
-
-class BaseState(TypedDict):
-    """Base interface for all states - DEPRECATED"""
-    messages: Annotated[List[AnyMessage], add_messages]
-    context: Dict[str, RunningSummary]
-
-
-class BrainstormState(BaseState):
-    """State schema for brainstorm subgraph - DEPRECATED"""
-    user_query: str
-    context_questions: List[str]
-    product_context_summary: str
-    product_manager_context_summary: str
-    selected_agents: List[str]
-    investigation_plan: str
-    data_sources: List[str]
-    revision_feedback: Optional[str]
-    revision_count: int
-
-
-class SupervisorState(BaseState):
-    """State schema for supervisor subgraph - DEPRECATED"""
-    user_query: str
-    investigation_plan: str
-    selected_agents: List[str]
-    agent_summaries: List[str]
-    agent_call_history: List[str]
-    structured_response: Optional[Dict]
-    remaining_steps: int
-
-
-class AgentState(BaseState):
-    """Base agent state - DEPRECATED"""
-    current_task: str
-    product_context_summary: str
-    product_manager_context_summary: str
-    investigation_plan: str
-    structured_response: Optional[Dict]
-    remaining_steps: int
-
-
-class ReportState(BaseState):
-    """State schema for report subgraph - DEPRECATED"""
-    user_query: str
-    investigation_plan: List[str]
-    selected_agents: List[str]
-    agent_summaries: List[str]
-    intro: str
-    agent_insights: str
-    recommendations: str
-    final_report: List[str]
-
-
-class ApprovalState(BaseState):
-    """State schema for approval subgraph - DEPRECATED"""
-    final_report: str
-    user_feedback: str
-    approval_history: List[str]
-    approval_status: str
-    revision_count: int
 
 
 # ========== Structured Output Models - Brainstorm ==========
