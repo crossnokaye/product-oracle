@@ -14,27 +14,30 @@ from src.state_schemas import (
     ContextEvaluation,
     InvestigationPlan,
     ApprovalDecision,
-    UserFeedbackInterpretation
+    UserFeedbackInterpretation,
 )
 
 
 # ========== Node Functions ==========
 
-def context_checker(state: BrainstormState, llm) -> Command[Literal["human_feedback_1", "brainstorm"]]:
+
+def context_checker(
+    state: BrainstormState, llm
+) -> Command[Literal["human_feedback_1", "brainstorm"]]:
     """
     Context checker using structured output and Command pattern.
-    
+
     Evaluates if sufficient context exists and routes accordingly.
     Uses structured LLM output instead of brittle string parsing.
-    
+
     Args:
         state: BrainstormState containing user query and context information
         llm: Language model instance for evaluation
-        
+
     Returns:
         Command: Routes to human_feedback_1 if context insufficient, brainstorm if sufficient
     """
-    
+
     system_prompt = """You are a context evaluation agent. Analyze the provided information to determine if there is sufficient context to create a comprehensive investigation plan.
 
     Evaluate the completeness and clarity of:
@@ -45,84 +48,98 @@ def context_checker(state: BrainstormState, llm) -> Command[Literal["human_feedb
     If context is insufficient, generate specific, actionable clarifying questions.
     
     Provide structured assessment with routing decision."""
-    
+
     user_content = f"""
     User Query: {state['user_query']}
     Product Context: {state['product_context_summary']}
     Product Manager Context: {state['product_manager_context_summary']}
     """
-    
-    evaluation = llm.with_structured_output(ContextEvaluation).invoke([
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": user_content}
-    ])
-    
+
+    evaluation = llm.with_structured_output(ContextEvaluation).invoke(
+        [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_content},
+        ]
+    )
+
     if evaluation.context_sufficient:
         return Command(
             update={
-                "messages": [AIMessage(content="Context is sufficient to proceed with investigation planning.")]
+                "messages": [
+                    AIMessage(
+                        content="Context is sufficient to proceed with investigation planning."
+                    )
+                ]
             },
-            goto="brainstorm"
+            goto="brainstorm",
         )
     else:
         return Command(
             update={
-                "messages": [AIMessage(content=f"Additional context needed. Please provide more information: {', '.join(evaluation.clarifying_questions)}")],
-                "context_questions": evaluation.clarifying_questions
+                "messages": [
+                    AIMessage(
+                        content=f"Additional context needed. Please provide more information: {', '.join(evaluation.clarifying_questions)}"
+                    )
+                ],
+                "context_questions": evaluation.clarifying_questions,
             },
-            goto="brainstorm" # hardcoded bypass for testing, not permanent
+            goto="brainstorm",  # hardcoded bypass for testing, not permanent
         )
 
 
 def human_feedback_1(state: BrainstormState) -> Command[Literal["context_checker"]]:
     """
     Human-in-the-loop node for context clarification using modern interrupt pattern.
-    
-    This node uses the interrupt() function to pause execution and collect additional 
-    context from the human user. The interrupt happens inside the node, not via 
+
+    This node uses the interrupt() function to pause execution and collect additional
+    context from the human user. The interrupt happens inside the node, not via
     external static interrupts.
-    
+
     Args:
         state: BrainstormState with context questions
-        
+
     Returns:
         Command: Routes back to context_checker with additional context
     """
-    
+
     # Dynamic interrupt for human input
-    additional_context = interrupt({
-        "questions": state.get("context_questions", []),
-        "message": "Please provide additional context to proceed with investigation planning",
-        "current_context": {
-            "product_context": state.get("product_context_summary", ""),
-            "pm_context": state.get("product_manager_context_summary", "")
+    additional_context = interrupt(
+        {
+            "questions": state.get("context_questions", []),
+            "message": "Please provide additional context to proceed with investigation planning",
+            "current_context": {
+                "product_context": state.get("product_context_summary", ""),
+                "pm_context": state.get("product_manager_context_summary", ""),
+            },
         }
-    })
-    
+    )
+
     return Command(
         goto="context_checker",
         update={
-            "messages": [AIMessage(content=f"Additional context received: {additional_context}")],
-            "additional_context": additional_context
-        }
+            "messages": [
+                AIMessage(content=f"Additional context received: {additional_context}")
+            ],
+            "additional_context": additional_context,
+        },
     )
 
 
 def brainstorm(state: BrainstormState, llm) -> Command[Literal["human_feedback_2"]]:
     """
     Investigation planning using structured output and Command pattern.
-    
+
     Generates comprehensive investigation plan with agent selection.
     Incorporates revision feedback when present to refine the plan.
-    
+
     Args:
         state: BrainstormState with user query, context, and available data sources
         llm: Language model instance for planning
-        
+
     Returns:
         Command: Always routes to human_feedback_2 for approval
     """
-    
+
     # Check if this is a revision based on user feedback
     revision_context = ""
     if state.get("revision_feedback"):
@@ -132,7 +149,7 @@ def brainstorm(state: BrainstormState, llm) -> Command[Literal["human_feedback_2
     {state.get('revision_feedback')}
     
     Please incorporate this feedback into the updated investigation plan. Make sure to address all the user's concerns and requests."""
-    
+
     system_prompt = """You are an investigation planning agent. Create a comprehensive, structured investigation plan based on the user query and available context.
 
     Available Data Sources: {data_sources}
@@ -147,64 +164,77 @@ def brainstorm(state: BrainstormState, llm) -> Command[Literal["human_feedback_2
     6. Assess complexity level
     
     Focus on creating actionable, specific plans that will yield meaningful insights."""
-    
+
     # Initialize data_sources if not present
     data_sources = state.get("data_sources", ["hubspot", "slack", "jira", "pendo"])
-    
+
     formatted_prompt = system_prompt.format(
-        data_sources=", ".join(data_sources),
-        revision_context=revision_context
+        data_sources=", ".join(data_sources), revision_context=revision_context
     )
-    
+
     conversation_messages = [
         {"role": "system", "content": formatted_prompt},
         {"role": "user", "content": f"User Query: {state['user_query']}"},
-        {"role": "user", "content": f"Product Context: {state['product_context_summary']}"},
-        {"role": "user", "content": f"PM Context: {state['product_manager_context_summary']}"},
-        *[{"role": msg.type, "content": msg.content} for msg in state["messages"]]
+        {
+            "role": "user",
+            "content": f"Product Context: {state['product_context_summary']}",
+        },
+        {
+            "role": "user",
+            "content": f"PM Context: {state['product_manager_context_summary']}",
+        },
+        *[{"role": msg.type, "content": msg.content} for msg in state["messages"]],
     ]
-    
+
     plan = llm.with_structured_output(InvestigationPlan).invoke(conversation_messages)
-    
+
     # Increment revision count if this is a revision
     revision_count = state.get("revision_count", 0)
     if state.get("revision_feedback"):
         revision_count += 1
-    
+
     return Command(
         update={
-            "messages": [AIMessage(content="Investigation plan created. Please review for approval.")],
+            "messages": [
+                AIMessage(
+                    content="Investigation plan created. Please review for approval."
+                )
+            ],
             "investigation_plan": plan.investigation_strategy,
             "selected_agents": plan.selected_agents,
-            "revision_count": revision_count
+            "revision_count": revision_count,
         },
-        goto="human_feedback_2"
+        goto="human_feedback_2",
     )
 
 
-def human_feedback_2(state: BrainstormState, llm) -> Command[Literal["brainstorm", END]]:
+def human_feedback_2(
+    state: BrainstormState, llm
+) -> Command[Literal["brainstorm", END]]:
     """
     Natural language human approval processing with LLM interpretation.
-    
+
     Uses interrupt() to collect natural language feedback, then interprets it
     with an LLM to determine approval status and extract specific requirements.
-    
+
     Args:
         state: BrainstormState with investigation plan for approval
         llm: Language model instance for interpreting feedback
-        
+
     Returns:
         Command: Routes to END if approved, brainstorm for revision with structured feedback
     """
-    
+
     # Dynamic interrupt for human approval - present plan and wait for natural language response
-    user_response = interrupt({
-        "type": "approval_request",
-        "plan": state.get("investigation_plan", ""),
-        "selected_agents": state.get("selected_agents", []),
-        "message": "Please review this investigation plan. You can respond in natural language to approve or request changes."
-    })
-    
+    user_response = interrupt(
+        {
+            "type": "approval_request",
+            "plan": state.get("investigation_plan", ""),
+            "selected_agents": state.get("selected_agents", []),
+            "message": "Please review this investigation plan. You can respond in natural language to approve or request changes.",
+        }
+    )
+
     # Prepare messages for LLM interpretation with both system and human messages
     system_prompt = """You are interpreting user feedback on an investigation plan.
     
@@ -217,7 +247,7 @@ def human_feedback_2(state: BrainstormState, llm) -> Command[Literal["brainstorm
     Examples of approval: "sounds good!", "ok", "yes", "go for it", "perfect", "that works"
     Examples of revision requests: "also check X", "don't use Y", "can you focus on Z", "I'd rather...", "instead of..."
     """
-    
+
     human_prompt = """Current Investigation Plan:
 {plan}
 
@@ -226,101 +256,130 @@ Selected Agents: {agents}
 User Response: {response}
 
 Please interpret this user response and determine if they approve or want changes."""
-    
+
     # Use proper LangChain message format with both system and human messages
     conversation = [
         SystemMessage(content=system_prompt),
-        HumanMessage(content=human_prompt.format(
-            plan=state.get("investigation_plan", ""),
-            agents=", ".join(state.get("selected_agents", [])),
-            response=user_response
-        ))
+        HumanMessage(
+            content=human_prompt.format(
+                plan=state.get("investigation_plan", ""),
+                agents=", ".join(state.get("selected_agents", [])),
+                response=user_response,
+            )
+        ),
     ]
-    
+
     # Get structured interpretation of the user's natural language feedback
-    interpretation = llm.with_structured_output(UserFeedbackInterpretation).invoke(conversation)
-    
+    interpretation = llm.with_structured_output(UserFeedbackInterpretation).invoke(
+        conversation
+    )
+
     # Route based on interpreted approval status
     if interpretation.approval_status == "approved":
         return Command(
             update={
-                "messages": [AIMessage(content="Investigation plan approved. Ready to proceed to agent execution.")]
+                "messages": [
+                    AIMessage(
+                        content="Investigation plan approved. Ready to proceed to agent execution."
+                    )
+                ]
             },
-            goto=END
+            goto=END,
         )
     else:
         # Construct comprehensive revision feedback from interpretation
         revision_parts = []
-        
+
         if interpretation.specific_feedback:
             revision_parts.append(interpretation.specific_feedback)
-        
+
         if interpretation.agents_to_add:
-            revision_parts.append(f"Please add these data sources to the investigation: {', '.join(interpretation.agents_to_add)}")
-        
+            revision_parts.append(
+                f"Please add these data sources to the investigation: {', '.join(interpretation.agents_to_add)}"
+            )
+
         if interpretation.agents_to_remove:
-            revision_parts.append(f"Please remove these data sources from the investigation: {', '.join(interpretation.agents_to_remove)}")
-        
+            revision_parts.append(
+                f"Please remove these data sources from the investigation: {', '.join(interpretation.agents_to_remove)}"
+            )
+
         if interpretation.investigation_modifications:
-            revision_parts.append(f"Investigation strategy modifications: {interpretation.investigation_modifications}")
-        
+            revision_parts.append(
+                f"Investigation strategy modifications: {interpretation.investigation_modifications}"
+            )
+
         # If no specific feedback was extracted, use the raw response
-        comprehensive_feedback = " ".join(revision_parts) if revision_parts else user_response
-        
+        comprehensive_feedback = (
+            " ".join(revision_parts) if revision_parts else user_response
+        )
+
         # Update selected agents based on interpretation
         current_agents = state.get("selected_agents", [])
-        updated_agents = [a for a in current_agents if a not in interpretation.agents_to_remove]
-        updated_agents.extend([a for a in interpretation.agents_to_add if a not in updated_agents])
-        
+        updated_agents = [
+            a for a in current_agents if a not in interpretation.agents_to_remove
+        ]
+        updated_agents.extend(
+            [a for a in interpretation.agents_to_add if a not in updated_agents]
+        )
+
         return Command(
             update={
-                "messages": [AIMessage(content=f"Revising investigation plan based on your feedback.")],
+                "messages": [
+                    AIMessage(
+                        content=f"Revising investigation plan based on your feedback."
+                    )
+                ],
                 "revision_feedback": comprehensive_feedback,
-                "selected_agents": updated_agents if updated_agents != current_agents else current_agents
+                "selected_agents": (
+                    updated_agents
+                    if updated_agents != current_agents
+                    else current_agents
+                ),
             },
-            goto="brainstorm"
+            goto="brainstorm",
         )
 
 
 # ========== Graph Construction ==========
 
+
 def build_brainstorm_subgraph(llm, checkpointer=None):
     """
     Build and return the brainstorm subgraph using Command pattern and dynamic interrupts.
-    
+
     Args:
         llm: Language model instance for LLM nodes
         checkpointer: Optional checkpointer for state persistence
-        
+
     Returns:
         Compiled brainstorm subgraph
     """
-    
+
     # Initialize graph with BrainstormState schema
     builder = StateGraph(BrainstormState)
-    
+
     # Create node functions with llm closure
     def context_checker_node(state: BrainstormState):
         return context_checker(state, llm)
-    
+
     def brainstorm_node(state: BrainstormState):
         return brainstorm(state, llm)
-    
+
     def human_feedback_2_node(state: BrainstormState):
         return human_feedback_2(state, llm)
-    
+
     # Add nodes - Command pattern eliminates need for conditional edge functions
     builder.add_node("context_checker", context_checker_node)
-    builder.add_node("human_feedback_1", human_feedback_1)  
+    builder.add_node("human_feedback_1", human_feedback_1)
     builder.add_node("brainstorm", brainstorm_node)
     builder.add_node("human_feedback_2", human_feedback_2_node)
-    
+
     # Simple edge flow - Command pattern handles all routing logic
     builder.add_edge(START, "context_checker")
-    
+
     # Note: human_feedback_2 uses Command pattern to route to either END or brainstorm
     # No explicit edge needed here as Command handles the routing
-    
+
     # Compile with checkpointer only - no static interrupts needed for production HIL
     if checkpointer:
         return builder.compile(checkpointer=checkpointer)

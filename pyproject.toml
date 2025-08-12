@@ -8,6 +8,7 @@ dependencies = [
     "agentevals>=0.0.9",
     "langchain>=0.3.27",
     "langchain-anthropic>=0.3.18",
+    "langchain-aws>=0.2.0",
     "langchain-core>=0.3.72",
     "langchain-mcp-adapters>=0.1.9",
     "langgraph>=0.6.3",

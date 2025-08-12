@@ -21,7 +21,7 @@ from src.state_schemas import (
     SupervisorState,
     SupervisorDecision,
     InterventionEvaluation,
-    AgentSummary
+    AgentSummary,
 )
 
 # Import state transformations
@@ -30,13 +30,14 @@ from src.state_transformations import merge_context
 
 # ========== Pre-Model Hook: Memory Management ==========
 
+
 def create_pre_model_summary(llm):
     """
     Create pre-model summarization node for memory management.
-    
+
     Args:
         llm: The language model instance to use for summarization
-        
+
     Returns:
         SummarizationNode: Configured summarization node for supervisor
     """
@@ -45,89 +46,96 @@ def create_pre_model_summary(llm):
         model=llm,
         max_tokens=8000,  # Larger context for supervisor coordination
         max_summary_tokens=4000,
-        output_messages_key="messages"  # Use state's messages key
+        output_messages_key="messages",  # Use state's messages key
     )
 
 
 # ========== Post-Model Hook: Structured Human Intervention Logic ==========
 
+
 def evaluate_intervention_need(model_output):
     """
     Post-model hook that uses structured output to evaluate human intervention needs.
-    
+
     Analyzes investigation state and returns structured assessment of intervention requirements.
-    
+
     Args:
         model_output: The supervisor's model output containing current state
-    
+
     Returns:
         model_output: Unmodified output if no intervention needed
-        
+
     Side Effects:
         Triggers interrupt() if structured evaluation indicates intervention needed
     """
-    
+
     # Extract current state information
     current_state = model_output
-    
+
     # Note: In a real implementation, we'd need access to the llm instance here
     # For now, we'll implement basic logic without LLM evaluation
     # This would typically be passed in via closure or configuration
-    
+
     # Check for critical conditions that require intervention
-    agent_call_history = current_state.get('agent_call_history', [])
-    agent_summaries = current_state.get('agent_summaries', [])
-    messages = current_state.get('messages', [])
-    
+    agent_call_history = current_state.get("agent_call_history", [])
+    agent_summaries = current_state.get("agent_summaries", [])
+    messages = current_state.get("messages", [])
+
     # Basic heuristics for intervention (would be replaced with LLM evaluation)
     intervention_needed = False
     reason = ""
     severity = "low"
-    
+
     # Check for agent failures
-    if any("error" in str(call).lower() or "failed" in str(call).lower() 
-           for call in agent_call_history):
+    if any(
+        "error" in str(call).lower() or "failed" in str(call).lower()
+        for call in agent_call_history
+    ):
         intervention_needed = True
         reason = "Agent execution failure detected"
         severity = "high"
-    
+
     # Check for investigation drift (too many agent calls)
     elif len(agent_call_history) > 10:
         intervention_needed = True
         reason = "Investigation may be drifting - too many agent calls"
         severity = "medium"
-    
+
     # Check for conflicting information
-    elif len(agent_summaries) > 2 and any("conflict" in str(summary).lower() 
-                                          for summary in agent_summaries):
+    elif len(agent_summaries) > 2 and any(
+        "conflict" in str(summary).lower() for summary in agent_summaries
+    ):
         intervention_needed = True
         reason = "Conflicting information detected between agents"
         severity = "medium"
-    
+
     # Trigger interrupt if intervention needed
     if intervention_needed:
-        interrupt_message = f"Human intervention requested - {severity} priority: {reason}"
+        interrupt_message = (
+            f"Human intervention requested - {severity} priority: {reason}"
+        )
         interrupt(interrupt_message)
-    
+
     return model_output
 
 
 def create_evaluate_intervention_hook(llm):
     """
     Create a proper evaluation hook with LLM access.
-    
+
     Args:
         llm: The language model instance for structured evaluation
-        
+
     Returns:
         Callable: Evaluation function that can be used as post-model hook
     """
+
     def evaluate_with_llm(model_output):
         """
         Enhanced evaluation using structured output from LLM.
         """
         current_state = model_output
-        
+
         evaluation_prompt = f"""Analyze the investigation progress and provide a structured assessment of whether human intervention is needed.
 
 Investigation Context:
@@ -154,92 +162,99 @@ Provide a structured evaluation with:
 - Suggested action to take
 - Brief context summary
 """
-        
+
         try:
             # Use structured output
-            evaluation_response = llm.with_structured_output(InterventionEvaluation).invoke([
-                {"role": "user", "content": evaluation_prompt}
-            ])
-            
+            evaluation_response = llm.with_structured_output(
+                InterventionEvaluation
+            ).invoke([{"role": "user", "content": evaluation_prompt}])
+
             # Trigger interrupt based on structured response
             if evaluation_response.intervention_required:
                 interrupt_message = f"Human intervention requested - {evaluation_response.severity} priority: {evaluation_response.reason}"
                 if evaluation_response.suggested_action:
-                    interrupt_message += f" | Suggested action: {evaluation_response.suggested_action}"
-                
+                    interrupt_message += (
+                        f" | Suggested action: {evaluation_response.suggested_action}"
+                    )
+
                 interrupt(interrupt_message)
-                
+
         except Exception as e:
             # Fallback to basic evaluation if structured output fails
             print(f"Structured evaluation failed, using fallback: {e}")
             basic_prompt = f"Does this investigation require human intervention? Current status: {current_state.get('agent_call_history', [])}"
             fallback_response = llm.invoke([{"role": "user", "content": basic_prompt}])
-            
-            if any(indicator in fallback_response.content.lower() 
-                   for indicator in ["yes", "intervention", "human", "help"]):
-                interrupt(f"Human intervention requested (fallback evaluation): {fallback_response.content}")
-        
+
+            if any(
+                indicator in fallback_response.content.lower()
+                for indicator in ["yes", "intervention", "human", "help"]
+            ):
+                interrupt(
+                    f"Human intervention requested (fallback evaluation): {fallback_response.content}"
+                )
+
         return model_output
-    
+
     return evaluate_with_llm
 
 
 # ========== Supervisor Implementation ==========
 
+
 def build_supervisor_subgraph(llm, checkpointer=None):
     """
     Build the supervisor system using structured output and evaluation.
-    
+
     Args:
         llm: The language model instance to use
         checkpointer: Optional checkpointer for state persistence
-        
+
     Returns:
         Compiled supervisor graph ready for execution with structured output
     """
     try:
         # Import only the working HubSpot agent for now
         from src.agents.hubspot_agent import build_supervisor_compatible_agent
-        
+
         # Build the HubSpot agent using the synchronous wrapper
         hubspot_agent = build_supervisor_compatible_agent()
-        
+
         # Compile if needed
-        if hasattr(hubspot_agent, 'compile'):
+        if hasattr(hubspot_agent, "compile"):
             hubspot_agent = hubspot_agent.compile()
-        
+
         agents = [hubspot_agent]
-        
+
         # Other agents will be added as they are implemented:
         # from src.agents.slack_agent import build_supervisor_compatible_agent as build_slack
         # slack_agent = build_slack()
         # agents.append(slack_agent)
-        
-        # from src.agents.jira_agent import build_supervisor_compatible_agent as build_jira  
+
+        # from src.agents.jira_agent import build_supervisor_compatible_agent as build_jira
         # jira_agent = build_jira()
         # agents.append(jira_agent)
-        
+
         # from src.agents.pendo_agent import build_supervisor_compatible_agent as build_pendo
         # pendo_agent = build_pendo()
         # agents.append(pendo_agent)
-        
+
     except ImportError as e:
         print(f"Warning: Agent import failed: {e}")
         agents = []
-    
+
     # Ensure we have at least one agent before proceeding
     if not agents:
         raise ValueError(
             "Cannot create supervisor without any agents. "
             "Please ensure at least the HubSpot agent is properly implemented."
         )
-    
+
     # Create pre-model summarization node
     pre_model_summary = create_pre_model_summary(llm)
-    
+
     # Create post-model evaluation hook
     post_model_hook = create_evaluate_intervention_hook(llm)
-    
+
     # Build supervisor prompt
     supervisor_prompt = """You are an investigation supervisor managing specialized agents based on an investigation plan.
 
@@ -270,7 +285,7 @@ When making decisions, always return structured output with:
 - investigation_complete: Whether the investigation is finished
 - summary: Current findings summary
 - confidence_level: Your confidence in the current findings (0.0-1.0)"""
-    
+
     # Create supervisor using prebuilt functionality
     supervisor = create_supervisor(
         agents=agents,
@@ -282,9 +297,9 @@ When making decisions, always return structured output with:
         post_model_hook=post_model_hook,  # Structured evaluation
         state_schema=SupervisorState,  # Custom state schema
         add_handoff_back_messages=True,  # Preserve handoff context
-        output_mode="full_history"  # Maintain complete conversation history
+        output_mode="full_history",  # Maintain complete conversation history
     )
-    
+
     # Compile with checkpointer if provided
     if checkpointer:
         return supervisor.compile(checkpointer=checkpointer)
@@ -294,22 +309,23 @@ When making decisions, always return structured output with:
 
 # ========== Helper Functions ==========
 
+
 def get_structured_agent_summaries(supervisor_result) -> List[AgentSummary]:
     """
     Extract structured agent summaries from supervisor's structured output.
-    
+
     Args:
         supervisor_result: Result from supervisor execution
-        
+
     Returns:
         List[AgentSummary]: Structured agent summaries with validated data
     """
     structured_summaries = []
-    
+
     # Try to access structured response first
-    if hasattr(supervisor_result, 'structured_response'):
+    if hasattr(supervisor_result, "structured_response"):
         supervisor_decision = supervisor_result.structured_response
-        
+
         # Extract structured summary data
         if supervisor_decision.summary:
             # Parse structured summary into AgentSummary objects
@@ -319,98 +335,140 @@ def get_structured_agent_summaries(supervisor_result) -> List[AgentSummary]:
                 task_completed=supervisor_decision.investigation_complete,
                 findings=supervisor_decision.summary,
                 confidence_score=supervisor_decision.confidence_level,
-                data_quality="good" if supervisor_decision.confidence_level > 0.7 else "fair"
+                data_quality=(
+                    "good" if supervisor_decision.confidence_level > 0.7 else "fair"
+                ),
             )
             structured_summaries.append(summary_data)
-        
+
     return structured_summaries
 
 
 def get_structured_call_history(messages: List[AnyMessage]) -> List[str]:
     """
     Enhanced call history extraction with better structure and context.
-    
+
     Args:
         messages: Complete message history from supervisor execution
-        
+
     Returns:
         List[str]: Enhanced chronological list of agent calls and actions
     """
     call_history = []
-    
+
     for i, message in enumerate(messages):
         # Enhanced tool call detection
-        if hasattr(message, 'tool_calls') and message.tool_calls:
+        if hasattr(message, "tool_calls") and message.tool_calls:
             for tool_call in message.tool_calls:
-                tool_name = tool_call.get('name', '')
-                
-                if tool_name.startswith('transfer_to_'):
-                    agent_name = tool_name.replace('transfer_to_', '')
-                    args = tool_call.get('args', {})
-                    
+                tool_name = tool_call.get("name", "")
+
+                if tool_name.startswith("transfer_to_"):
+                    agent_name = tool_name.replace("transfer_to_", "")
+                    args = tool_call.get("args", {})
+
                     # Enhanced context extraction
                     context_details = []
-                    if 'task' in args:
+                    if "task" in args:
                         context_details.append(f"task: {args['task'][:50]}...")
-                    if 'context' in args:
+                    if "context" in args:
                         context_details.append(f"context: {args['context'][:50]}...")
-                    
-                    context_info = f" ({', '.join(context_details)})" if context_details else ""
+
+                    context_info = (
+                        f" ({', '.join(context_details)})" if context_details else ""
+                    )
                     timestamp = f"[Step {i+1}]" if i < len(messages) else ""
-                    
-                    call_history.append(f"{timestamp} Transferred to {agent_name} agent{context_info}")
-        
+
+                    call_history.append(
+                        f"{timestamp} Transferred to {agent_name} agent{context_info}"
+                    )
+
         # Enhanced supervisor decision tracking
-        elif hasattr(message, 'name') and message.name == "supervisor":
-            decision_keywords = ["calling", "transferring", "routing", "next agent", "complete", "summary"]
-            
-            if hasattr(message, 'content') and any(keyword in message.content.lower() for keyword in decision_keywords):
-                decision_type = "routing" if any(k in message.content.lower() for k in ["calling", "transferring", "routing"]) else "evaluation"
-                decision_context = message.content[:100] + "..." if len(message.content) > 100 else message.content
+        elif hasattr(message, "name") and message.name == "supervisor":
+            decision_keywords = [
+                "calling",
+                "transferring",
+                "routing",
+                "next agent",
+                "complete",
+                "summary",
+            ]
+
+            if hasattr(message, "content") and any(
+                keyword in message.content.lower() for keyword in decision_keywords
+            ):
+                decision_type = (
+                    "routing"
+                    if any(
+                        k in message.content.lower()
+                        for k in ["calling", "transferring", "routing"]
+                    )
+                    else "evaluation"
+                )
+                decision_context = (
+                    message.content[:100] + "..."
+                    if len(message.content) > 100
+                    else message.content
+                )
                 timestamp = f"[Step {i+1}]"
-                
-                call_history.append(f"{timestamp} Supervisor {decision_type}: {decision_context}")
-        
+
+                call_history.append(
+                    f"{timestamp} Supervisor {decision_type}: {decision_context}"
+                )
+
         # Enhanced handoff confirmation
-        elif hasattr(message, 'content') and any(phrase in message.content.lower() 
-                for phrase in ["successfully transferred", "handoff complete", "agent activated"]):
+        elif hasattr(message, "content") and any(
+            phrase in message.content.lower()
+            for phrase in [
+                "successfully transferred",
+                "handoff complete",
+                "agent activated",
+            ]
+        ):
             timestamp = f"[Step {i+1}]"
-            confirmation = message.content[:80] + "..." if len(message.content) > 80 else message.content
+            confirmation = (
+                message.content[:80] + "..."
+                if len(message.content) > 80
+                else message.content
+            )
             call_history.append(f"{timestamp} Handoff confirmed: {confirmation}")
-    
+
     return call_history
 
 
 def merge_supervisor_context(parent_context: dict, child_context: dict) -> dict:
     """
     Enhanced context merging with better RunningSummary handling for supervisor.
-    
+
     Improved version that maintains memory state coordination and handles
     edge cases in context merging between parent and supervisor subgraphs.
-    
+
     Args:
         parent_context: Context from parent OverallState
         child_context: Context from supervisor execution
-        
+
     Returns:
         dict: Merged context preserving memory state and metadata
     """
     merged = parent_context.copy()
-    
+
     for key, value in child_context.items():
         if key in merged and isinstance(value, RunningSummary):
             # Preserve the most recent RunningSummary state with metadata
-            if hasattr(value, 'last_updated') and hasattr(merged[key], 'last_updated'):
+            if hasattr(value, "last_updated") and hasattr(merged[key], "last_updated"):
                 # Keep the more recently updated summary
-                merged[key] = value if value.last_updated > merged[key].last_updated else merged[key]
+                merged[key] = (
+                    value
+                    if value.last_updated > merged[key].last_updated
+                    else merged[key]
+                )
             else:
                 # Default to child context value (most recent execution)
                 merged[key] = value
         else:
             merged[key] = value
-    
+
     # Add merge metadata
-    merged['_merge_timestamp'] = time.time()
-    merged['_merge_source'] = 'supervisor_subgraph'
-    
+    merged["_merge_timestamp"] = time.time()
+    merged["_merge_source"] = "supervisor_subgraph"
+
     return merged

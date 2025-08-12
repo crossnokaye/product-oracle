@@ -1,6 +1,6 @@
 """
 HubSpot Agent Implementation
-Specialized agent for investigating HubSpot CRM data including sales pipeline, 
+Specialized agent for investigating HubSpot CRM data including sales pipeline,
 contacts, accounts, and tickets with mandatory Product pipeline filtering.
 """
 
@@ -12,7 +12,6 @@ from langgraph.prebuilt import create_react_agent
 from langmem.short_term import SummarizationNode, RunningSummary
 from langchain_core.messages.utils import count_tokens_approximately
 from pydantic import BaseModel, Field
-from langchain.chat_models import init_chat_model
 
 # Import state schemas
 from src.state_schemas import AgentState, AgentTaskCompletion, AgentDataSummary
@@ -28,10 +27,11 @@ from src.mcp_servers.hubspot_mcp import setup_mcp_tools
 SHARED_SUMMARIZATION_CONFIG = {
     "token_counter": count_tokens_approximately,
     "model": None,  # Will be set to same model as agent
-    "max_tokens": 5000,                    # Context window management
-    "max_summary_tokens": 2500,            # Summary size limit
-    "output_messages_key": "llm_input_messages"  # Output key for processed messages
+    "max_tokens": 5000,  # Context window management
+    "max_summary_tokens": 2500,  # Summary size limit
+    "output_messages_key": "llm_input_messages",  # Output key for processed messages
 }
+
 
 def create_summarization_node(model):
     """Create SummarizationNode with shared configuration"""
@@ -42,14 +42,15 @@ def create_summarization_node(model):
 
 # ========== Agent Prompt ==========
 
+
 def create_agent_prompt():
     """
     Create HubSpot-specific investigation prompt with pipeline filtering rules.
-    
+
     Returns:
         str: Formatted prompt for HubSpot agent
     """
-    
+
     return """You are a specialized HubSpot investigation agent working as part of a multi-agent system.
 
 ROLE & RESPONSIBILITIES:
@@ -126,49 +127,47 @@ Remember: You are part of a coordinated investigation. Focus on HubSpot CRM expe
 
 # ========== Agent Implementation ==========
 
+
 async def build_hubspot_agent(llm=None):
     """
     Build the complete HubSpot agent subgraph with MCP tools and memory management.
-    
+
     Args:
         llm: Optional language model instance (will create default if not provided)
-        
+
     Returns:
         Agent subgraph configured for HubSpot investigations
     """
-    
+
     # Initialize the LLM model if not provided
     if llm is None:
-        llm = init_chat_model("claude-3-haiku-20240307")
-    
+        from src.llm_factory import create_llm
+
+        llm = create_llm(model_name="claude-3-haiku-20240307")
+
     # Load MCP tools for HubSpot
     mcp_tools = await setup_mcp_tools()
-    
+
     # Create memory management node
     summarization_node = create_summarization_node(llm)
-    
+
     # Create the agent
     agent = create_react_agent(
         model=llm,
         tools=mcp_tools,
         state_schema=AgentState,
-        
         # Memory management - coordinates with supervisor and other agents
         pre_model_hook=summarization_node,
-        
         # HubSpot-specific prompt
         prompt=create_agent_prompt(),
-        
         # Structured output for data validation
         response_format=AgentTaskCompletion,
-        
         # Agent identification for supervisor handoffs
         name="hubspot_agent",
-        
         # Checkpointer will be inherited from supervisor when compiled as subgraph
         # No need to specify here
     )
-    
+
     return agent
 
 
@@ -176,44 +175,50 @@ def build_supervisor_compatible_agent():
     """
     Build agent that integrates properly with supervisor architecture.
     This function should be called from your main graph construction.
-    
+
     Returns:
         Agent subgraph ready for supervisor integration
     """
-    
+
     # Build the agent subgraph
     import asyncio
+
     agent = asyncio.run(build_hubspot_agent())
-    
+
     # The agent will be added to supervisor via:
     # supervisor = create_supervisor(
     #     agents=[hubspot_agent, slack_agent, jira_agent, pendo_agent],
     #     ...
     # )
-    
+
     return agent
 
 
 # ========== State Transformation Compatibility ==========
 
+
 def transform_supervisor_to_agent_state(supervisor_state) -> dict:
     """
     Transform SupervisorState to AgentState format.
     This function is used in the state transformation wrappers.
-    
+
     Args:
         supervisor_state: State from supervisor
-        
+
     Returns:
         dict: Transformed state for agent
     """
     return {
         "messages": supervisor_state["messages"],
         "context": supervisor_state.get("context", {}),
-        "current_task": supervisor_state["messages"][-1].content if supervisor_state["messages"] else "",
+        "current_task": (
+            supervisor_state["messages"][-1].content
+            if supervisor_state["messages"]
+            else ""
+        ),
         "product_context_summary": "product_context_summary.txt",  # Could be customized
         "product_manager_context_summary": "product_manager_context_summary.txt",  # Could be customized
-        "investigation_plan": supervisor_state.get("investigation_plan", "")
+        "investigation_plan": supervisor_state.get("investigation_plan", ""),
     }
 
 
@@ -221,10 +226,10 @@ def transform_agent_to_supervisor_state(agent_result) -> dict:
     """
     Transform agent result back to supervisor format.
     Used in state transformation wrappers.
-    
+
     Args:
         agent_result: Result from agent execution
-        
+
     Returns:
         dict: Transformed state for supervisor
     """
@@ -232,7 +237,7 @@ def transform_agent_to_supervisor_state(agent_result) -> dict:
         "messages": agent_result["messages"],
         "context": agent_result.get("context", {}),
         # Structured response will be captured by supervisor
-        "agent_summary": agent_result.get("structured_response", "")
+        "agent_summary": agent_result.get("structured_response", ""),
     }
 
 
@@ -243,12 +248,12 @@ if __name__ == "__main__":
     Test the HubSpot agent independently
     """
     import asyncio
-    
+
     async def test_agent():
         # Build the agent
         agent = await build_hubspot_agent()
         print("HubSpot agent built successfully")
-        
+
         # Test with a sample task
         test_state = {
             "messages": [],
@@ -256,11 +261,11 @@ if __name__ == "__main__":
             "current_task": "Find recent product feature requests in the Product pipeline",
             "product_context_summary": "We build project management software",
             "product_manager_context_summary": "Focus on user experience improvements",
-            "investigation_plan": "Analyze customer feedback for Q4 product planning"
+            "investigation_plan": "Analyze customer feedback for Q4 product planning",
         }
-        
+
         # Note: Actual execution would require proper MCP server setup
         print("Agent ready for integration with supervisor")
         return agent
-    
+
     asyncio.run(test_agent())

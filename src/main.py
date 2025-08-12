@@ -13,7 +13,9 @@ from langgraph.graph.message import add_messages
 
 # LangChain imports
 from langchain_core.messages import AnyMessage, HumanMessage
-from langchain.chat_models import init_chat_model
+
+# LLM Factory - environment-aware LLM initialization
+from src.llm_factory import create_llm
 
 # Memory management
 from langmem.short_term import RunningSummary
@@ -27,7 +29,7 @@ from src.state_transformations import (
     call_supervisor_subgraph,
     call_report_subgraph,
     call_approval_subgraph,
-    merge_context
+    merge_context,
 )
 
 # Import subgraph builders
@@ -46,37 +48,37 @@ os.environ["LANGCHAIN_PROJECT"] = "product-oracle-v2"
 
 # ========== Shared Resources ==========
 
-# Initialize LLM
-llm = init_chat_model(
-    model="claude-sonnet-4-20250514",
-    temperature=0.1,
-    api_key=os.getenv("ANTHROPIC_API_KEY")
-)
+# Initialize LLM using environment-aware factory
+# This will automatically use:
+# - Anthropic API directly when running locally (with ANTHROPIC_API_KEY)
+# - AWS Bedrock when deployed in AWS (with DEPLOYMENT_ENV=aws or AWS_REGION set)
+llm = create_llm(temperature=0.1)  # Model name is auto-detected based on environment
 
 # Note: Checkpointer not needed when using LangGraph API - persistence is handled automatically
 
 
 # ========== Subgraph Initialization ==========
 
+
 def initialize_subgraphs():
     """
     Initialize all subgraphs with proper configuration.
-    
+
     Returns:
         dict: Dictionary of initialized subgraphs
     """
-    
+
     # Core subgraphs - checkpointer handled automatically by LangGraph API
     brainstorm_subgraph = build_brainstorm_subgraph(llm=llm)
     supervisor_subgraph = build_supervisor_subgraph(llm=llm)
     report_subgraph = build_report_subgraph(llm=llm)
     approval_subgraph = build_approval_subgraph(llm=llm)
-    
+
     return {
         "brainstorm": brainstorm_subgraph,
         "supervisor": supervisor_subgraph,
         "report": report_subgraph,
-        "approval": approval_subgraph
+        "approval": approval_subgraph,
     }
 
 
@@ -84,90 +86,86 @@ def initialize_subgraphs():
 async def initialize_agents():
     """
     Initialize individual agents asynchronously.
-    
+
     Note: The actual agent building functions will be imported from
     their respective modules once they are implemented with MCP integration.
-    
+
     Returns:
         dict: Dictionary of initialized agents
     """
-    
+
     # TODO: These imports will work once the agent implementations are complete
     # For now, agents are initialized within the supervisor subgraph
     # When MCP servers are implemented, uncomment and update these imports:
-    
+
     # from src.agents.hubspot_agent import build_hubspot_agent
     # from src.agents.slack_agent import build_slack_agent
     # from src.agents.jira_agent import build_jira_agent
     # from src.agents.pendo_agent import build_pendo_agent
-    
+
     # hubspot_agent = await build_hubspot_agent(llm=llm)
     # slack_agent = await build_slack_agent(llm=llm)
     # jira_agent = await build_jira_agent(llm=llm)
     # pendo_agent = await build_pendo_agent(llm=llm)
-    
+
     # return {
     #     "hubspot": hubspot_agent,
     #     "slack": slack_agent,
     #     "jira": jira_agent,
     #     "pendo": pendo_agent
     # }
-    
+
     # Temporary return until MCP implementation is complete
-    return {
-        "hubspot": None,
-        "slack": None,
-        "jira": None,
-        "pendo": None
-    }
+    return {"hubspot": None, "slack": None, "jira": None, "pendo": None}
 
 
 # ========== Main Graph Construction ==========
 
+
 def build_main_graph(subgraphs: dict):
     """
     Build the main orchestration graph with all subgraphs and approval loop.
-    
+
     Args:
         subgraphs: Dictionary of initialized subgraphs
-        
+
     Returns:
         Compiled StateGraph ready for execution
     """
-    
+
     # Initialize graph with OverallState schema
     builder = StateGraph(OverallState)
-    
+
     # Create wrapper functions with subgraph closures
     # These use the actual state transformation functions from state_transformations.py
     def brainstorm_wrapper(state: OverallState) -> dict:
         """Wrapper for brainstorm subgraph with proper state transformation"""
         return call_brainstorm_subgraph(state, subgraphs["brainstorm"])
-    
+
     def supervisor_wrapper(state: OverallState) -> dict:
         """Wrapper for supervisor subgraph with proper state transformation"""
         return call_supervisor_subgraph(state, subgraphs["supervisor"])
-    
+
     def report_wrapper(state: OverallState) -> dict:
         """Wrapper for report subgraph with proper state transformation"""
         return call_report_subgraph(state, subgraphs["report"])
-    
+
     def approval_wrapper(state: OverallState) -> dict:
         """Wrapper for approval subgraph with proper state transformation"""
         return call_approval_subgraph(state, subgraphs["approval"])
-    
+
     # Add nodes (wrapper functions, not direct subgraphs)
     builder.add_node("brainstorm", brainstorm_wrapper)
     builder.add_node("supervisor", supervisor_wrapper)
     builder.add_node("report", report_wrapper)
     builder.add_node("approval", approval_wrapper)
-    
+
     # Define main workflow edges
     builder.add_edge(START, "brainstorm")
     builder.add_edge("brainstorm", "supervisor")
     builder.add_edge("supervisor", "report")
     builder.add_edge("report", "approval")
-    
+
     # Conditional edge for approval loop
     def check_approval(state: OverallState):
         """Route based on approval status"""
@@ -175,27 +173,28 @@ def build_main_graph(subgraphs: dict):
             return END
         else:
             return "brainstorm"  # Loop back for revision
-    
+
     builder.add_conditional_edges("approval", check_approval)
-    
+
     # Compile and return - checkpointer handled automatically by LangGraph API
     return builder.compile()
 
 
 # ========== Main Execution ==========
 
+
 async def main():
     """Main execution function"""
-    
+
     # Initialize subgraphs
     subgraphs = initialize_subgraphs()
-    
+
     # Build the graph
     graph = build_main_graph(subgraphs)
-    
+
     # Example investigation query
     user_query = "What are our top customer pain points based on recent feedback?"
-    
+
     # Initialize state
     initial_state = {
         "user_query": [user_query],
@@ -208,32 +207,30 @@ async def main():
         "investigation_complete": False,
         "approval_status": None,
         "user_feedback": None,
-        "context": {}
+        "context": {},
     }
-    
+
     # Configuration with thread ID for persistence and LangSmith tracing
     config = {
-        "configurable": {
-            "thread_id": "investigation_001"
-        },
+        "configurable": {"thread_id": "investigation_001"},
         "run_name": "ProductOracle_Main_Investigation",
         "tags": ["product-oracle", "investigation", "main-execution"],
         "metadata": {
             "project": "product-oracle-v2",
             "query": user_query,
-            "execution_type": "main"
+            "execution_type": "main",
         },
-        "recursion_limit": 50  # Prevent infinite loops
+        "recursion_limit": 50,  # Prevent infinite loops
     }
-    
+
     # Run the investigation
     print(f"Starting investigation: {user_query}")
     print("-" * 50)
-    
+
     try:
         # Execute the graph
         result = await graph.ainvoke(initial_state, config=config)
-        
+
         # Extract and display results
         if result.get("final_report"):
             print("\n=== Investigation Complete ===")
@@ -241,13 +238,13 @@ async def main():
         else:
             print("\n=== Investigation Failed ===")
             print("No report was generated.")
-            
+
         # Show investigation summary
         print("\n=== Investigation Summary ===")
         print(f"Approval Status: {result.get('approval_status', 'Unknown')}")
         print(f"Agents Used: {', '.join(result.get('selected_agents', []))}")
         print(f"Investigation Complete: {result.get('investigation_complete', False)}")
-        
+
     except Exception as e:
         print(f"\n=== Error During Investigation ===")
         print(f"Error: {str(e)}")
@@ -256,23 +253,24 @@ async def main():
 
 # ========== Utility Functions ==========
 
+
 async def run_investigation(query: str):
     """
     Run a single investigation.
-    
+
     Args:
         query: The investigation query
-        
+
     Returns:
         str: The final report or None if failed
     """
-    
+
     # Initialize subgraphs
     subgraphs = initialize_subgraphs()
-    
+
     # Build graph
     graph = build_main_graph(subgraphs)
-    
+
     initial_state = {
         "user_query": [query],
         "messages": [HumanMessage(content=query)],
@@ -284,9 +282,9 @@ async def run_investigation(query: str):
         "investigation_complete": False,
         "approval_status": None,
         "user_feedback": None,
-        "context": {}
+        "context": {},
     }
-    
+
     config = {
         "configurable": {"thread_id": f"inv_{hash(query)}"},
         "run_name": f"ProductOracle_SingleInvestigation",
@@ -294,10 +292,10 @@ async def run_investigation(query: str):
         "metadata": {
             "project": "product-oracle-v2",
             "query": query,
-            "execution_type": "single_investigation"
-        }
+            "execution_type": "single_investigation",
+        },
     }
-    
+
     result = await graph.ainvoke(initial_state, config=config)
     return result["final_report"][0] if result.get("final_report") else None
 
@@ -305,20 +303,20 @@ async def run_investigation(query: str):
 async def stream_investigation(query: str):
     """
     Run investigation with streaming updates.
-    
+
     Args:
         query: The investigation query
-        
+
     Returns:
         str: The final report or None if failed
     """
-    
+
     # Initialize subgraphs
     subgraphs = initialize_subgraphs()
-    
+
     # Build graph
     graph = build_main_graph(subgraphs)
-    
+
     initial_state = {
         "user_query": [query],
         "messages": [HumanMessage(content=query)],
@@ -330,9 +328,9 @@ async def stream_investigation(query: str):
         "investigation_complete": False,
         "approval_status": None,
         "user_feedback": None,
-        "context": {}
+        "context": {},
     }
-    
+
     config = {
         "configurable": {"thread_id": "stream_001"},
         "run_name": f"ProductOracle_StreamInvestigation",
@@ -340,17 +338,17 @@ async def stream_investigation(query: str):
         "metadata": {
             "project": "product-oracle-v2",
             "query": query,
-            "execution_type": "streaming_investigation"
-        }
+            "execution_type": "streaming_investigation",
+        },
     }
-    
+
     # Stream events as they happen
     async for event in graph.astream(initial_state, config=config):
         for node, data in event.items():
             print(f"[{node}]: Processing...")
             if node == "approval" and data.get("approval_status"):
                 print(f"  Status: {data['approval_status']}")
-    
+
     # Get final state
     final_state = await graph.aget_state(config)
     return final_state.values.get("final_report")
@@ -359,30 +357,30 @@ async def stream_investigation(query: str):
 async def resume_investigation(thread_id: str, user_input: str):
     """
     Resume an interrupted investigation with user input.
-    
+
     Args:
         thread_id: The thread ID to resume
         user_input: The user input to provide
-        
+
     Returns:
         dict: The result state
     """
-    
+
     # Initialize subgraphs
     subgraphs = initialize_subgraphs()
-    
+
     # Build graph
     graph = build_main_graph(subgraphs)
-    
+
     config = {"configurable": {"thread_id": thread_id}}
-    
+
     # Resume with Command
     from langgraph.types import Command
+
     result = await graph.ainvoke(
-        Command(resume={"user_input": user_input}),
-        config=config
+        Command(resume={"user_input": user_input}), config=config
     )
-    
+
     return result
 
 
