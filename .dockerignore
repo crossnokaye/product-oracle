@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+*.cover
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+*.egg-info/
+.eggs/
+*.egg
+
+# UV
+.uv/
+uv-cache/
+
+# LangGraph runtime data (will be volume mounted)
+.langgraph_api/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files (will be mounted or provided via secrets)
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Git
+.git/
+.gitignore
+.github/
+
+# Documentation (minimize image size)
+*.md
+!CLAUDE.md
+docs/
+reference/
+resources/
+outline/
+memory-bank/
+
+# Testing
+tests/
+test_*.py
+*_test.py
+coverage.xml
+*.coverage
+
+# Build artifacts
+build/
+dist/
+*.whl
+
+# Debug files
+debug.md
+*.log
+
+# Docker files themselves
+Dockerfile*
+docker-compose*.yml
+.dockerignore

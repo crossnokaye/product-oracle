@@ -20,3 +20,28 @@ dependencies = [
     "pydantic>=2.11.7",
     "python-dotenv>=1.1.1",
 ]
+
+[project.scripts]
+# Docker commands - Python idiomatic equivalent to Makefile
+docker-build = "scripts.docker_commands:docker_build"
+docker-build-dev = "scripts.docker_commands:docker_build_dev"
+docker-build-prod = "scripts.docker_commands:docker_build_prod"
+docker-build-test = "scripts.docker_commands:docker_build_test"
+docker-run = "scripts.docker_commands:docker_run"
+docker-run-dev = "scripts.docker_commands:docker_run_dev"
+docker-run-prod = "scripts.docker_commands:docker_run_prod"
+docker-test = "scripts.docker_commands:docker_test"
+docker-shell = "scripts.docker_commands:docker_shell"
+docker-logs = "scripts.docker_commands:docker_logs"
+docker-clean = "scripts.docker_commands:docker_clean"
+docker-compose-up = "scripts.docker_commands:docker_compose_up"
+docker-compose-down = "scripts.docker_commands:docker_compose_down"
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+]

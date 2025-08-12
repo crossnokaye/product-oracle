@@ -1,0 +1,150 @@
+services:
+  # Development server with hot reload
+  product-oracle-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    image: product-oracle:dev
+    container_name: product-oracle-dev
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount source code for hot reload
+      - ./src:/app/src:ro
+      - ./langgraph.json:/app/langgraph.json:ro
+      - ./CLAUDE.md:/app/CLAUDE.md:ro
+      # Persistent data volume
+      - langgraph-data:/app/.langgraph_api
+      # Optional: Mount .env file if it exists
+      - ./.env:/app/.env:ro
+    environment:
+      - DEPLOYMENT_ENV=local
+      - LOG_COLOR=true
+      - PYTHONUNBUFFERED=1
+      # These will be overridden by .env file if mounted
+      - LANGCHAIN_TRACING_V2=${LANGCHAIN_TRACING_V2:-true}
+      - LANGCHAIN_PROJECT=${LANGCHAIN_PROJECT:-product-oracle-v2-dev}
+    command: ["uv", "run", "langgraph", "dev", "--host", "0.0.0.0", "--port", "8000"]
+    networks:
+      - oracle-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Production server
+  product-oracle-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: product-oracle:prod
+    container_name: product-oracle-prod
+    ports:
+      - "8001:8000"
+    volumes:
+      # Persistent data volume only (no source code mount)
+      - langgraph-data-prod:/app/.langgraph_api
+    environment:
+      - DEPLOYMENT_ENV=production
+      - LOG_COLOR=false
+      - PYTHONUNBUFFERED=1
+      - LANGCHAIN_TRACING_V2=${LANGCHAIN_TRACING_V2:-true}
+      - LANGCHAIN_PROJECT=${LANGCHAIN_PROJECT:-product-oracle-v2-prod}
+    env_file:
+      - .env
+    command: ["uv", "run", "langgraph", "deploy", "--host", "0.0.0.0", "--port", "8000"]
+    networks:
+      - oracle-network
+    profiles:
+      - production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Testing container
+  product-oracle-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: testing
+    image: product-oracle:test
+    container_name: product-oracle-test
+    volumes:
+      - ./src:/app/src:ro
+      - ./tests:/app/tests:ro
+      - test-data:/app/.langgraph_api
+    environment:
+      - DEPLOYMENT_ENV=test
+      - TESTING=true
+    env_file:
+      - .env.test
+    command: ["uv", "run", "pytest", "-v", "--cov=src", "--cov-report=term-missing"]
+    networks:
+      - oracle-network
+    profiles:
+      - testing
+
+  # Optional: PostgreSQL for production-like persistence
+  postgres:
+    image: postgres:16-alpine
+    container_name: product-oracle-postgres
+    environment:
+      POSTGRES_DB: langgraph
+      POSTGRES_USER: langgraph
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-langgraph_secure_password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - oracle-network
+    profiles:
+      - with-postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langgraph"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Optional: Redis for caching
+  redis:
+    image: redis:7-alpine
+    container_name: product-oracle-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - oracle-network
+    profiles:
+      - with-redis
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  oracle-network:
+    driver: bridge
+
+volumes:
+  langgraph-data:
+    driver: local
+  langgraph-data-prod:
+    driver: local
+  test-data:
+    driver: local
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
