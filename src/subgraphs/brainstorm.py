@@ -38,7 +38,22 @@ def context_checker(
     Returns:
         Command: Routes to human_feedback_1 if context insufficient, brainstorm if sufficient
     """
-
+    # Use proper TypedDict access pattern - resources now loaded by initialize node
+    user_query = state.get('user_query', '')
+    product_context = state.get('product_context_summary', '')
+    pm_context = state.get('product_manager_context_summary', '')
+    
+    # Debug output
+    print(f"\n=== Context Checker Debug ===")
+    print(f"User Query: {user_query}")
+    print(f"Product Context Available: {'YES' if product_context else 'NO'}")
+    print(f"PM Context Available: {'YES' if pm_context else 'NO'}")
+    if product_context:
+        print(f"Product Context Length: {len(product_context)} chars")
+    if pm_context:
+        print(f"PM Context Length: {len(pm_context)} chars")
+    print("=" * 50)
+    
     system_prompt = """You are a context evaluation agent. Analyze the provided information to determine if there is sufficient context to create a comprehensive investigation plan.
 
     Evaluate the completeness and clarity of:
@@ -51,10 +66,11 @@ def context_checker(
     Provide structured assessment with routing decision."""
 
     user_content = f"""
-    User Query: {state.get('user_query', '')}
-    Product Context: {state.get('product_context_summary', '')}
-    Product Manager Context: {state.get('product_manager_context_summary', '')}
+    User Query: {user_query}
+    Product Context: {product_context}
+    Product Manager Context: {pm_context}
     """
+    print(f"Context being passed to LLM:\n{user_content}")
 
     evaluation = llm.with_structured_output(ContextEvaluation).invoke(
         [
@@ -87,7 +103,6 @@ def context_checker(
             goto="brainstorm",  # hardcoded bypass for testing, not permanent
         )
 
-
 def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]:
     """
     Human-in-the-loop node for context clarification using modern interrupt pattern.
@@ -102,15 +117,21 @@ def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]
     Returns:
         Command: Routes back to context_checker with additional context
     """
+    # Use proper TypedDict access pattern
+    context_questions = state['context_questions'] if 'context_questions' in state else []
+    product_context = state['product_context_summary'] if 'product_context_summary' in state else ""
+    pm_context = state['product_manager_context_summary'] if 'product_manager_context_summary' in state else ""
+
+    print(product_context * 5 )
 
     # Dynamic interrupt for human input
     additional_context = interrupt(
         {
-            "questions": state.get("context_questions", []),
+            "questions": context_questions,
             "message": "Please provide additional context to proceed with investigation planning",
             "current_context": {
-                "product_context": state.get("product_context_summary", ""),
-                "pm_context": state.get("product_manager_context_summary", ""),
+                "product_context": product_context,
+                "pm_context": pm_context,
             },
         }
     )
@@ -141,14 +162,22 @@ def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]
     Returns:
         Command: Always routes to human_feedback_2 for approval
     """
+    # Use proper TypedDict access pattern
+    user_query = state['user_query'] if 'user_query' in state else ''
+    product_context = state['product_context_summary'] if 'product_context_summary' in state else ''
+    pm_context = state['product_manager_context_summary'] if 'product_manager_context_summary' in state else ''
+    revision_feedback = state['revision_feedback'] if 'revision_feedback' in state else None
+    data_sources = state['data_sources'] if 'data_sources' in state else []
+    messages = state['messages'] if 'messages' in state else []
+    revision_count = state['revision_count'] if 'revision_count' in state else 0
 
     # Check if this is a revision based on user feedback
     revision_context = ""
-    if state.get("revision_feedback"):
+    if revision_feedback:
         revision_context = f"""
     
     IMPORTANT: This is a REVISION of the previous plan. The user has provided the following feedback:
-    {state.get('revision_feedback')}
+    {revision_feedback}
     
     Please incorporate this feedback into the updated investigation plan. Make sure to address all the user's concerns and requests."""
 
@@ -167,33 +196,29 @@ def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]
     
     Focus on creating actionable, specific plans that will yield meaningful insights."""
 
-    # Initialize data_sources if not present
-    data_sources = state.get("data_sources", ["hubspot", "slack", "jira", "pendo"])
-
     formatted_prompt = system_prompt.format(
         data_sources=", ".join(data_sources), revision_context=revision_context
     )
 
     conversation_messages = [
         {"role": "system", "content": formatted_prompt},
-        {"role": "user", "content": f"User Query: {state.get('user_query', '')}"},
+        {"role": "user", "content": f"User Query: {user_query}"},
         {
             "role": "user",
-            "content": f"Product Context: {state.get('product_context_summary', '')}",
+            "content": f"Product Context: {product_context}",
         },
         {
             "role": "user",
-            "content": f"PM Context: {state.get('product_manager_context_summary', '')}",
+            "content": f"PM Context: {pm_context}",
         },
-        *[{"role": msg.type, "content": msg.content} for msg in state.get("messages", [])],
+        *[{"role": msg.type, "content": msg.content} for msg in messages],
     ]
 
     plan = llm.with_structured_output(InvestigationPlan).invoke(conversation_messages)
 
     # Increment revision count if this is a revision
-    revision_count = state.get("revision_count", 0) or 0
-    if state.get("revision_feedback"):
-        revision_count += 1
+    if revision_feedback:
+        revision_count = (revision_count or 0) + 1
 
     return Command(
         update={
@@ -226,13 +251,16 @@ def human_feedback_2(
     Returns:
         Command: Routes to END if approved, brainstorm for revision with structured feedback
     """
+    # Use proper TypedDict access pattern
+    investigation_plan = state['investigation_plan'] if 'investigation_plan' in state else ""
+    selected_agents = state['selected_agents'] if 'selected_agents' in state else []
 
     # Dynamic interrupt for human approval - present plan and wait for natural language response
     user_response = interrupt(
         {
             "type": "approval_request",
-            "plan": state.get("investigation_plan", ""),
-            "selected_agents": state.get("selected_agents", []),
+            "plan": investigation_plan,
+            "selected_agents": selected_agents,
             "message": "Please review this investigation plan. You can respond in natural language to approve or request changes.",
         }
     )
@@ -264,8 +292,8 @@ Please interpret this user response and determine if they approve or want change
         SystemMessage(content=system_prompt),
         HumanMessage(
             content=human_prompt.format(
-                plan=state.get("investigation_plan", ""),
-                agents=", ".join(state.get("selected_agents", [])),
+                plan=investigation_plan,
+                agents=", ".join(selected_agents),
                 response=user_response,
             )
         ),
@@ -316,7 +344,7 @@ Please interpret this user response and determine if they approve or want change
         )
 
         # Update selected agents based on interpretation
-        current_agents = state.get("selected_agents", [])
+        current_agents = selected_agents  # We already have this from above
         updated_agents = [
             a for a in current_agents if a not in interpretation.agents_to_remove
         ]

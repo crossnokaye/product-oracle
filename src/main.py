@@ -6,6 +6,7 @@ Using Shared State Schemas pattern where subgraphs are added directly as nodes.
 import asyncio
 import os
 from typing import TypedDict, Annotated, List, Dict, Optional
+from pathlib import Path
 from dotenv import load_dotenv
 
 # LangGraph imports
@@ -36,6 +37,52 @@ load_dotenv()
 # Configure LangSmith tracing (optional)
 os.environ["LANGCHAIN_TRACING_V2"] = "true"
 os.environ["LANGCHAIN_PROJECT"] = "product-oracle-v2"
+
+
+# ========== Resource Loading Utilities ==========
+
+def load_resource_files():
+    """
+    Load the content from resource files for product context.
+    
+    Returns:
+        tuple: (product_context_content, product_manager_context_content)
+    """
+    resources_dir = Path(__file__).parent.parent / "resources"
+    
+    # Load product context summary (txt file)
+    product_context_file = resources_dir / "product_context_summary.txt"
+    product_context_content = None
+    if product_context_file.exists():
+        try:
+            with open(product_context_file, 'r', encoding='utf-8') as f:
+                product_context_content = f.read()
+            print(f"Loaded product context: {len(product_context_content)} characters")
+        except Exception as e:
+            print(f"Error loading product_context_summary.txt: {e}")
+            product_context_content = None
+    else:
+        print(f"Warning: {product_context_file} not found")
+    
+    # Load product manager context summary (csv file as raw text)
+    pm_context_file = resources_dir / "product_manager_context_summary.csv"
+    pm_context_content = None
+    if pm_context_file.exists():
+        try:
+            with open(pm_context_file, 'r', encoding='utf-8') as f:
+                pm_context_content = f.read()
+            print(f"Loaded PM context: {len(pm_context_content)} characters")
+        except Exception as e:
+            print(f"Error loading product_manager_context_summary.csv: {e}")
+            pm_context_content = None
+    else:
+        print(f"Warning: {pm_context_file} not found")
+    
+    return product_context_content, pm_context_content
+
+
+# Load resource files once at module level
+PRODUCT_CONTEXT_SUMMARY, PRODUCT_MANAGER_CONTEXT_SUMMARY = load_resource_files()
 
 
 # ========== Shared Resources ==========
@@ -113,6 +160,54 @@ async def initialize_agents():
     return {"hubspot": None, "slack": None, "jira": None, "pendo": None}
 
 
+# ========== State Initialization Node ==========
+
+def initialize_resources(state: OverallState) -> dict:
+    """
+    Entry node that ensures resources are loaded into state.
+    This solves the issue where the module-level graph doesn't have resources
+    when invoked by LangGraph Server.
+    
+    Args:
+        state: The current state
+    
+    Returns:
+        dict: State updates with resources if they were missing
+    """
+    updates = {}
+    
+    # Check and add product context if missing
+    if not state.get('product_context_summary'):
+        if PRODUCT_CONTEXT_SUMMARY:
+            updates['product_context_summary'] = PRODUCT_CONTEXT_SUMMARY
+            print("[Initialize] Added product context to state")
+    
+    # Check and add PM context if missing
+    if not state.get('product_manager_context_summary'):
+        if PRODUCT_MANAGER_CONTEXT_SUMMARY:
+            updates['product_manager_context_summary'] = PRODUCT_MANAGER_CONTEXT_SUMMARY
+            print("[Initialize] Added PM context to state")
+    
+    # Check and add data sources if missing
+    if not state.get('data_sources'):
+        updates['data_sources'] = ["hubspot", "slack", "jira", "pendo"]
+        print("[Initialize] Added default data sources to state")
+    
+    # Ensure other critical fields have defaults
+    if not state.get('messages'):
+        updates['messages'] = []
+    
+    if not state.get('context'):
+        updates['context'] = {}
+    
+    if updates:
+        print(f"[Initialize] State initialization complete. Updated fields: {list(updates.keys())}")
+    else:
+        print("[Initialize] State already properly initialized")
+    
+    return updates
+
+
 # ========== Main Graph Construction (Shared State Pattern) ==========
 
 
@@ -133,14 +228,18 @@ def build_main_graph(subgraphs: dict):
     # Initialize graph with OverallState schema
     builder = StateGraph(OverallState)
 
-    # ===== KEY CHANGE: Add subgraphs DIRECTLY as nodes (no wrappers!) =====
+    # ===== SOLUTION 1: Add initialization node as entry point =====
+    builder.add_node("initialize", initialize_resources)
+    
+    # ===== Add subgraphs DIRECTLY as nodes (no wrappers!) =====
     builder.add_node("brainstorm", subgraphs["brainstorm"])
     builder.add_node("supervisor", subgraphs["supervisor"])
     builder.add_node("report", subgraphs["report"])
     builder.add_node("approval", subgraphs["approval"])
 
-    # Define main workflow edges
-    builder.add_edge(START, "brainstorm")
+    # Define main workflow edges - START with initialization
+    builder.add_edge(START, "initialize")
+    builder.add_edge("initialize", "brainstorm")
     builder.add_edge("brainstorm", "supervisor")
     builder.add_edge("supervisor", "report")
     builder.add_edge("report", "approval")
@@ -187,10 +286,11 @@ async def main():
         "approval_status": None,
         "user_feedback": None,
         "context": {},
-        # Initialize optional fields as None
+        # Initialize optional fields
         "context_questions": None,
-        "product_context_summary": "product_context_summary.txt",  # Default values
-        "product_manager_context_summary": "product_manager_context_summary.txt",
+        # Load actual content from resource files
+        "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
+        "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
         "data_sources": ["hubspot", "slack", "jira", "pendo"],
         "revision_feedback": None,
         "revision_count": 0,
@@ -282,8 +382,9 @@ async def run_investigation(query: str):
         "context": {},
         # Initialize optional fields
         "context_questions": None,
-        "product_context_summary": "product_context_summary.txt",
-        "product_manager_context_summary": "product_manager_context_summary.txt",
+        # Load actual content from resource files
+        "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
+        "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
         "data_sources": ["hubspot", "slack", "jira", "pendo"],
         "revision_feedback": None,
         "revision_count": 0,
@@ -349,8 +450,9 @@ async def stream_investigation(query: str):
         "context": {},
         # Initialize optional fields
         "context_questions": None,
-        "product_context_summary": "product_context_summary.txt",
-        "product_manager_context_summary": "product_manager_context_summary.txt",
+        # Load actual content from resource files
+        "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
+        "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
         "data_sources": ["hubspot", "slack", "jira", "pendo"],
         "revision_feedback": None,
         "revision_count": 0,
