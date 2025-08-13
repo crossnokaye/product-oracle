@@ -43,7 +43,8 @@ def context_checker(
     product_context = state.get('product_context_summary', '')
     pm_context = state.get('product_manager_context_summary', '')
     agents = state.get('data_sources', '')
-    
+    message_history = state.get('messages', [])
+
     # Debug output
     print(f"\n=== Context Checker Debug ===")
     print(f"User Query: {user_query}")
@@ -64,10 +65,15 @@ def context_checker(
     
     If context is insufficient, generate specific, actionable clarifying questions.
     
-    Provide structured assessment with routing decision."""
+    Provide structured assessment with routing decision.
+
+    CUSTOM INTRUCTIONS: 
+    - A user may not want to provide more context. If you recieve a response for more context with an empty response or an indication to skip or proceed with no additional context, please respect their wishes and say that you have "sufficient context".
+    """
 
     user_content = f"""
     User Query: {user_query}
+    Message History: {message_history}
     Product Context: {product_context}
     Product Manager Context: {pm_context}
     Available Data Sources: {agents}
@@ -121,20 +127,12 @@ def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]
     """
     # Use proper TypedDict access pattern
     context_questions = state['context_questions'] if 'context_questions' in state else []
-    product_context = state['product_context_summary'] if 'product_context_summary' in state else ""
-    pm_context = state['product_manager_context_summary'] if 'product_manager_context_summary' in state else ""
-
-    print(product_context * 5 )
 
     # Dynamic interrupt for human input
     additional_context = interrupt(
         {
             "questions": context_questions,
-            "message": "Please provide additional context to proceed with investigation planning",
-            "current_context": {
-                "product_context": product_context,
-                "pm_context": pm_context,
-            },
+            "message": "Based on your query, I'd like to ask some follow up questions to better understand your problem before proceeding with investigation planning. If you would like to skip this, feel free to proceed."
         }
     )
 
@@ -144,7 +142,7 @@ def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]
             "messages": [
                 AIMessage(content=f"Additional context received: {additional_context}")
             ],
-            # Note: Not updating a separate 'additional_context' key anymore
+  
             # The context gets added to the messages for all to see
         },
     )

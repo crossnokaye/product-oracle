@@ -7,6 +7,7 @@ import asyncio
 import os
 from typing import TypedDict, Annotated, List, Dict, Optional
 from pathlib import Path
+from datetime import datetime, timezone
 from dotenv import load_dotenv
 
 # LangGraph imports
@@ -189,6 +190,12 @@ def initialize_resources(state: OverallState) -> dict:
             updates['user_query'] = ""
             print("[Initialize] Set empty user_query as fallback")
     
+    # Initialize current date/time if missing
+    if not state.get('date'):
+        current_datetime = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        updates['date'] = current_datetime
+        print(f"[Initialize] Set current date/time to: {current_datetime}")
+    
     # Check and add product context if missing
     if not state.get('product_context_summary'):
         if PRODUCT_CONTEXT_SUMMARY:
@@ -302,6 +309,7 @@ async def main():
         # Initialize optional fields
         "context_questions": None,
         # Load actual content from resource files
+        "date": None,
         "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
         "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
         "data_sources": ["hubspot", "slack", "jira", "pendo"],
