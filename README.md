@@ -2,33 +2,18 @@
 
 **AI-Powered Multi-Agent Investigation System for Product Managers**
 
-*A spiritual successor to Product Oracle v1 with revolutionary architectural improvements*
-
 ![Product Oracle v2 Architecture](resources/Product%20Oracle%20v2.svg)
 
 ## Overview
 
 Product Oracle v2 is a sophisticated multi-agent investigation system that helps product managers gather comprehensive insights from multiple data sources through AI-powered orchestration. Building on the foundation of Product Oracle v1, this system represents a complete architectural evolution designed to maximize investigation quality and cross-data insights.
 
-### The Core Problem
-
-Product managers spend 40-60% of their time manually gathering information across disconnected business systems before they can begin analysis. This leads to:
-
-- **Incomplete investigations** due to time constraints
-- **Inconsistent data gathering** approaches  
-- **Missing insights** from overlooked data sources
-- **Difficulty synthesizing** information across multiple systems
-
-### The Solution
-
-Product Oracle v2 solves this through a **revolutionary 4-phase orchestrated workflow** that combines the intelligence of ChatGPT's Deep Research with specialized business system integration:
+Product Oracle v2 uses a **4-phase orchestrated workflow** with specialized business system integration:
 
 1. **🧠 Brainstorm Phase**: Context validation and investigation planning with human approval
 2. **🎯 Supervisor Phase**: Sequential agent execution with intelligent cross-data orchestration  
 3. **📊 Report Phase**: Structured insight generation and actionable recommendations
 4. **✅ Approval Phase**: Human-in-the-loop review with revision capabilities
-
-**Result**: 70% reduction in investigation time with dramatically improved insight quality and completeness.
 
 ---
 
@@ -56,7 +41,7 @@ The defining characteristic of Product Oracle v2 is its complete overhaul from v
 - Each agent builds upon previous discoveries
 - Dynamic decision-making about what to investigate next
 
-**Pros:** 🧠 Dramatically stronger cross-data insights and investigation depth  
+**Pros:** 🧠 Stronger cross-data insights and investigation depth  
 **Cons:** ⏱️ Longer runtime due to sequential processing
 
 ### Strategic Decision
@@ -65,7 +50,7 @@ Based on user feedback that **data efficacy was more important than fast runtime
 
 - **Cross-agent intelligence**: Later agents can use insights from earlier investigations
 - **Dynamic investigation paths**: The AI chooses what to investigate next based on what it learns
-- **Deeper insights**: Similar to how ChatGPT's Deep Research function works
+- **Deeper insights**: Advanced iterative investigation capabilities
 - **Human-like reasoning**: The system thinks and investigates like an experienced product manager
 
 ---
@@ -171,9 +156,9 @@ Unlike v1's parallel execution, the supervisor pattern enables:
 - **v2**: Collaborative planning phase ensures proper scope and context
 - **Impact**: Higher quality investigations with better user alignment
 
-### 🔄 **ChatGPT Deep Research Pattern**
+### 🔄 **Dynamic Investigation Pattern**
 - **v1**: Static workflow with predetermined steps
-- **v2**: Dynamic investigation similar to ChatGPT's Deep Research function
+- **v2**: Dynamic investigation with adaptive decision-making
 - **Impact**: More natural, intelligent investigation experience
 
 ### 📡 **Transparency and Progress Updates**
@@ -240,13 +225,7 @@ Full report: [View Report] [Request Revisions]"
 
 ### Automation Ecosystem
 
-Product Oracle v2 serves as the foundation for a broader ecosystem of PM automations:
-
-- **Automated Reporting**: Scheduled investigations for weekly/monthly insights
-- **Alert System**: Proactive notifications when metrics cross thresholds
-- **Competitive Analysis**: Regular monitoring of competitive landscape changes
-- **Feature Performance Tracking**: Automated post-launch impact analysis
-- **Customer Health Monitoring**: Proactive identification of at-risk accounts
+Product Oracle v2 serves as the foundation for a broader ecosystem of PM automations
 
 ---
 
@@ -426,15 +405,3 @@ This project uses a comprehensive **Memory Bank** documentation system:
 - **Safety First**: Read-only operations with comprehensive error handling and recovery
 - **Incremental Enhancement**: Add features systematically with thorough validation
 
----
-
-## Support & Resources
-
-**Documentation**: Comprehensive project context available in the `memory-bank/` directory  
-**Repository**: [github.com/AsherJN/product-oracle](https://github.com/AsherJN/product-oracle)  
-**Issues**: Report bugs and feature requests via GitHub Issues  
-**Architecture**: Reference the Memory Bank system for complete technical context
-
----
-
-*Product Oracle v2 represents the evolution of AI-powered product management, enabling data-driven decisions through intelligent multi-agent orchestration with revolutionary supervisor architecture.*
