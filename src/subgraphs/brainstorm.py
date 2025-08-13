@@ -42,6 +42,7 @@ def context_checker(
     user_query = state.get('user_query', '')
     product_context = state.get('product_context_summary', '')
     pm_context = state.get('product_manager_context_summary', '')
+    agents = state.get('data_sources', '')
     
     # Debug output
     print(f"\n=== Context Checker Debug ===")
@@ -69,6 +70,7 @@ def context_checker(
     User Query: {user_query}
     Product Context: {product_context}
     Product Manager Context: {pm_context}
+    Available Data Sources: {agents}
     """
     print(f"Context being passed to LLM:\n{user_content}")
 
@@ -100,7 +102,7 @@ def context_checker(
                 ],
                 "context_questions": evaluation.clarifying_questions,
             },
-            goto="brainstorm",  # hardcoded bypass for testing, not permanent
+            goto="human_feedback_1",
         )
 
 def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]:

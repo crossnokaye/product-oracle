@@ -176,6 +176,19 @@ def initialize_resources(state: OverallState) -> dict:
     """
     updates = {}
     
+    # Defensive check for user_query - extract from messages if missing
+    if not state.get('user_query'):
+        if state.get('messages') and len(state['messages']) > 0:
+            # Extract from first human message
+            first_msg = state['messages'][0]
+            if hasattr(first_msg, 'content'):
+                updates['user_query'] = first_msg.content
+                print("[Initialize] Extracted user_query from messages")
+        else:
+            # Fallback to empty string
+            updates['user_query'] = ""
+            print("[Initialize] Set empty user_query as fallback")
+    
     # Check and add product context if missing
     if not state.get('product_context_summary'):
         if PRODUCT_CONTEXT_SUMMARY:
