@@ -1,0 +1,83 @@
+# CrossnoKaye ATLAS — llms.txt (Context Pack)
+
+> Compact, link-free summaries of the ATLAS User’s Manual (v9.0), ATLAS Feature Summary, and CrossnoKaye Glossary so an LLM can navigate ATLAS concepts, controls, apps, safety, and offline behavior without opening the original PDFs. 
+
+## What this covers (high level)
+- **ATLAS User’s Manual (May 2025):** orientation, core controls, Energy AI apps, advanced controls, tools, offline mode, account/roles, hardware, safety, testing/change. fileciteturn4file1
+- **ATLAS Feature Summary (Feb 2025):** one‑page “at‑a‑glance” list of core and optional features. fileciteturn5file13
+- **CrossnoKaye Glossary (Jan 2025):** concise definitions of ATLAS terms, apps, and processes. fileciteturn3file9
+
+## ATLAS at a glance
+ATLAS is a refrigeration control platform with live views (Process View, System View, Facility Map), equipment control (Equipment Browser), alarm handling, trends/reports, Energy AI apps (e.g., OSP, OHP, DS, ABS, Blast), and tools like I/O Status and Sensor Calibration. See the feature list below for one‑liners you can reuse as primitives. fileciteturn5file13
+
+## Core controls (what operators see & do)
+- **Process View:** Real‑time diagram of Machine Room equipment (compressors, vessels, condensers, related pumps/valves). Designed for large displays; it’s a functional schematic (not an architectural drawing). Only Machine Room equipment appears here. fileciteturn4file14
+- **System View:** Table‑style, at‑a‑glance metrics for evaporators, compressors, condensers, and vessels; evaporators are grouped by control group (e.g., Freezer, Cooler, Dock). fileciteturn3file7
+- **Facility Map:** Floor‑plan view showing equipment per space; search/filter the equipment list, hover to see alarm summaries, and zoom from one room to the entire site. fileciteturn3file7
+- **Equipment Browser:** View and control all equipment by type; card or table layouts; search and filter are built‑in. Control permissions depend on user role. fileciteturn3file7
+- **Alarms:** Active Alarms bar pulses on trigger; users (by permission) acknowledge/clear and can modify alarm setpoints. Alerting via text/email is configurable by alarm group/level. fileciteturn4file11
+- **Trends & Reports:** Plot multiple datapoints over chosen timeframes/intervals; download CSV; temperature logs export to Excel. Boolean statepoints render as dots only on value changes. fileciteturn3file5
+
+## Controlling equipment (typical actions & cautions)
+- **Annunciators:** Digitally reset active alarms; can temporarily silence NH₃ alarms for sensor testing with a reactivation timer. fileciteturn3file16
+- **Compressors:** Cards show status, alarms, cylinders (for recips), E‑Stop, and mode selection; additional micro‑panel mode details and swing behavior are supported. fileciteturn3file16
+- **Condensers:** Common settings include min/max VFD frequency, pump/fan manual enables, and (if configured) one‑click VFD Fault Reset; remove long‑term OOS condensers from sequencing. fileciteturn3file3
+- **Evaporators:** Cards include Energy AI indicator, state gauge, deadband, Actions for Defrost Now/Cancel, E‑Stop/Restart. Manual Defrost requires Auto Blast/Group/Storage and a non‑zero Liquid Feed Runtime. fileciteturn4file8 fileciteturn3file11 fileciteturn3file2
+- **Motorized Valves:** Auto/Manual/OOS modes; PID settings (KP/KI) and valve limits—adjust only by qualified staff; contact Support for PID tuning. fileciteturn3file2
+
+## Energy AI apps (optimization & scheduling)
+- **ARCO:** Real‑time cycle optimization across components by adjusting setpoints for system‑wide efficiency; includes OHP (optimizes discharge pressure via condensers), OSP (optimizes suction pressure; icon shows on compressors in OSP group), and Optimized Sequencing. fileciteturn4file6
+- **Demand Stabilization (DS):** Smooths building power draw while keeping room temps within bounds to avoid demand peaks. fileciteturn4file6
+- **Thermal Load Shifting (TLS):** Shifts cooling against variable energy rates (control toward upper bounds when rates are high, lower when low). fileciteturn4file6
+- **Blast:** Schedules/runs blast cells; requires evaporators in **Auto Blast App** mode (not included in OSP calc); tracks active cooling time to ensure total blast duration. fileciteturn4file6
+- **Automated Building Shutdown (ABS):** Determines shutdown windows from rate thresholds and max daily shutdown hours; supports cancel/restart workflows. Manual Building Shutdown lives under Advanced controls. fileciteturn4file17 fileciteturn4file7
+- **Automated Demand‑Response (ADR):** Integrates with real‑time utility markets to increase DR rebates. fileciteturn4file6
+
+## Advanced controls (manual interventions)
+- **Building Shutdown (one‑button):** Safely pumps NH₃, manages vessel levels, and stops/starts the system in a controlled way. Use **Extended Pump Out** (not Rapid) and restart from the banner; intended for scheduled events/maintenance. Permissions required. fileciteturn4file7
+- **Sequencers:** Compressor/Condenser sequencing optimize staging; operators can manually stage condensers up/down from the Sequencer card when configured. fileciteturn4file16
+
+## Tools
+- **I/O Status:** Force points (analog/digital) for testing/calibration/troubleshooting. Use extreme caution—forced inputs affect alarms; forced outputs directly affect control. Forced points are summarized in a status label. fileciteturn4file16
+- **Sensor Calibration:** Apply offsets and calibrate sensors; if a device is infinitely adjustable or shows out‑of‑range/no‑comm, contact Support via Help Center or 1‑866‑ATLAS‑55. fileciteturn3file1
+
+## Network & Offline Mode (what works when internet is down)
+- **Browser:** Use the latest Google Chrome. fileciteturn3file1
+- **Offline Mode behavior:** ATLAS continues controlling; **Local Dashboard** (on‑site, hardwired to Agent) is the only workstation for on‑site monitoring/control; remote access is unavailable; alarms show on Local Dashboard but **no SMS/email notifications** are sent; safety systems operate as long as power is present; Local Dashboard reflects the last temp/pressure commands issued pre‑offline. fileciteturn3file13
+- **Connecting locally:** Use the Local Dashboard shortcut or browse to the Agent IP from the Local Dashboard machine (see Site Reference for IP). fileciteturn3file13
+
+## Account management & roles
+- **Sign‑in & session:** Sign in at atlaslive.io; sessions auto‑downgrade to **View Only** after 10 minutes of inactivity. fileciteturn5file16
+- **Password/Reset:** 8+ chars with mixed case and number; reset via Okta email (site IT may override rules). fileciteturn5file11
+- **Roles & access (examples):** Operators/Supervisors/Admins can acknowledge/clear alarms, change setpoints, run Energy AI schedules, stage compressors, modify sequencing, edit sensor offsets and I/O forces—subject to site enablement. Viewers have read‑only. fileciteturn4file0
+- **Help Center & Site Docs:** Training, “What’s New,” Site Reference, and C&E Matrix are available in‑app. fileciteturn4file3
+
+## Hardware (for context, not a procedure)
+- **ATLAS Agent:** Industrial edge computer (Onlogic HX500) bridging local controls to the platform; CK configures/maintains the Agent/switchgear and applies software updates via Change Management. Do **not** unplug or move cabling; coordinate changes with Support. fileciteturn4file1
+- **Specs (quick):** HX500 (Helix 500, Comet Lake), approx. 210×154×51 mm, 0–50 °C operating, LAN LEDs indicate link/activity/speed. fileciteturn5file1
+
+## Safety systems (overview; always defer to site policy)
+- CK simulates extreme conditions and performs on‑site acceptance testing; safety configuration is validated before commissioning. fileciteturn3file6
+- **Machine Rooms (NH₃ detection defaults):** 25 ppm → A/V alarms and notify; 150 ppm → emergency ventilation + machine room emergency shutdown; 2,000 ppm & 10,000 ppm (or detector UL) → escalating actions incl. redundant ventilation and electrical disconnects. **Exact actions are site‑specific; refer to your Site Reference.** fileciteturn3file14
+- **Vent lines:** 2,000 ppm → A/V alarms; 5,000 ppm → shut down compressors/pumps/NC valves; horn/strobes at entries. fileciteturn3file14
+- **Refrigerated areas outside machine rooms:** 15 ppm initial alarm; 25 ppm → zone alarm + strobe at entries, shut down affected evaporator zone; if in hot‑gas defrost with bleed, switch to bleed‑equalization to depressurize safely. fileciteturn3file14
+
+## Testing & change management (what to assume)
+- **Acceptance/UAT:** System isn’t “accepted” until local O&M certify; UAT uses per‑equipment tests (compressors, condensers, vessels, evaporators, auxiliary) and project forms/logs. fileciteturn3file6 fileciteturn4file13
+- **Software updates:** CK maintains Agents and updates software via formal Change Management; coordinate mechanical/network changes with Support. fileciteturn4file1
+
+## Icons quick‑reference (selected)
+- Alarm levels: Critical / Warning / Caution; E‑Stop ON/OFF; Faulty Sensor; Energy AI Controlled indicator (may take ~30 s to update after start). fileciteturn5file15
+- Common equipment icons include compressors (screw/recip/swing), condensers, evaporators, pumps, valves, vessels, NH₃ sensors, energy meters, rooms/areas, etc. fileciteturn5file10
+
+## Glossary (selected, short)
+- **ABS (Automated Building Shutdown):** Automated, controlled system shutdown/restart with minimal operator intervention. fileciteturn5file17
+- **OHP/OSP:** Energy AI apps—OHP balances condenser/ compressor energy as weather changes; OSP maximizes suction pressure while holding room temp. fileciteturn3file9
+- **DS/TLS:** DS smooths power demand; TLS shifts load vs. energy prices using a facility model. fileciteturn4file6 fileciteturn4file2
+- **Site Reference:** Site‑specific guide to your ATLAS install and comms addressing. fileciteturn3file10
+- **SCADA (RCS):** Supervisory front‑end aggregating facility data to one view/system. fileciteturn4file2
+- **VFD:** Motor controller that varies frequency/voltage to match process demand. fileciteturn4file13
+- **Local Dashboard (Offline):** On‑site, hard‑wired workstation; the *only* supported console during internet outages. fileciteturn5file17
+
+## Support (always available)
+24×7 ATLAS Support: 1‑866‑ATLAS‑55 and support@crossnokaye.com. In‑app: **ATLAS Support → Submit a Ticket** (include Company and Location; attach screenshots), and **More → Help Center** for training and “What’s New.” fileciteturn5file16 fileciteturn4file12

@@ -154,13 +154,13 @@ def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]
 
     system_prompt = """You are an investigation planning agent. Create a comprehensive, structured investigation plan based on the user query and available context.
 
-    Available Data Sources: {data_sources}
+    Available Agents: {data_sources}
     {revision_context}
     
     Your responsibilities:
     1. Analyze the user query in context of product and PM information
-    2. Create a detailed, step-by-step investigation strategy
-    3. Select the most appropriate data sources/agents for this investigation
+    2. Create a high-level, detailed, step-by-step investigation strategy
+    3. Select the most appropriate agents for this investigation
     4. Provide recommended execution order
     5. Define clear success criteria
     6. Assess complexity level
@@ -362,27 +362,38 @@ def build_brainstorm_subgraph(llm, checkpointer=None):
     # Initialize graph with OverallState schema (unified state)
     builder = StateGraph(OverallState)
 
-    # Create node functions with llm closure
-    def context_checker_node(state: OverallState):
+    # Create wrapper functions with proper Command type annotations
+    def context_checker_node(
+        state: OverallState,
+    ) -> Command[Literal["human_feedback_1", "brainstorm"]]:
         return context_checker(state, llm)
 
-    def brainstorm_node(state: OverallState):
+    def human_feedback_1_wrapper(
+        state: OverallState,
+    ) -> Command[Literal["context_checker"]]:
+        return human_feedback_1(state)
+
+    def brainstorm_node(
+        state: OverallState,
+    ) -> Command[Literal["human_feedback_2"]]:
         return brainstorm(state, llm)
 
-    def human_feedback_2_node(state: OverallState):
+    def human_feedback_2_node(
+        state: OverallState,
+    ) -> Command[Literal["brainstorm", END]]:
         return human_feedback_2(state, llm)
 
     # Add nodes - Command pattern eliminates need for conditional edge functions
     builder.add_node("context_checker", context_checker_node)
-    builder.add_node("human_feedback_1", human_feedback_1)
+    builder.add_node("human_feedback_1", human_feedback_1_wrapper)
     builder.add_node("brainstorm", brainstorm_node)
     builder.add_node("human_feedback_2", human_feedback_2_node)
 
     # Simple edge flow - Command pattern handles all routing logic
-    builder.add_edge(START, "brainstorm") #temporarily bypassing context_checker
+    builder.add_edge(START, "context_checker")
 
-    # Note: human_feedback_2 uses Command pattern to route to either END or brainstorm
-    # No explicit edge needed here as Command handles the routing
+    # Note: All other routing is handled by Command pattern in the node functions
+    # No additional edges needed as Commands specify goto destinations
 
     # Compile with checkpointer only - no static interrupts needed for production HIL
     if checkpointer:
