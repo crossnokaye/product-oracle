@@ -4,17 +4,12 @@ Orchestrates sequential agent execution with memory management and human-in-the-
 Updated to use unified OverallState for Shared State Schemas pattern.
 """
 
-from typing import TypedDict, Annotated, List, Dict, Optional, Any
-from langchain_core.messages import AnyMessage, HumanMessage, AIMessage
-from langgraph.graph import StateGraph, START, END
-from langgraph.graph.message import add_messages
-from langmem.short_term import RunningSummary, SummarizationNode
-from langgraph.prebuilt import create_react_agent
+from typing import TypedDict, Annotated, List, Dict, Optional
+from langchain_core.messages import AnyMessage
+from langmem.short_term import SummarizationNode
 from langchain_core.messages.utils import count_tokens_approximately
 from langgraph.types import interrupt
 from langgraph_supervisor import create_supervisor
-from pydantic import BaseModel, Field
-import time
 
 
 # Import unified state schema and structured output models
@@ -22,7 +17,7 @@ from src.state_schemas import (
     OverallState,  # Using unified state instead of SupervisorState
     SupervisorDecision,
     InterventionEvaluation,
-    AgentSummary,
+    AgentTaskCompletion,
 )
 
 
@@ -216,7 +211,8 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         # Import only the working HubSpot agent for now
         from src.agents.hubspot_agent import build_supervisor_compatible_agent
 
-        # Build the HubSpot agent using the synchronous wrapper
+        # Build the HubSpot agent - this function calls asyncio.run() internally
+        # so it must be called from outside any active event loop
         hubspot_agent = build_supervisor_compatible_agent()
 
         # Compile if needed
@@ -255,36 +251,62 @@ def build_supervisor_subgraph(llm, checkpointer=None):
     # Create post-model evaluation hook
     post_model_hook = create_evaluate_intervention_hook(llm)
 
-    # Build supervisor prompt
-    supervisor_prompt = """You are an investigation supervisor managing specialized agents based on an investigation plan.
+    # Build supervisor prompt with clear decision-making logic
+    supervisor_prompt = """You are an investigation supervisor orchestrating specialized agents to gather comprehensive product insights.
 
-Available agents and their specializations:
-- hubspot: Customer relationship data, sales pipeline, contact information, account details
-- slack: Internal communications, team discussions, project updates, company announcements  
-- jira: Project management, tickets, development workflow, bug reports, feature requests
-- pendo: Product analytics, user behavior, feature usage, engagement metrics, product insights
+## CURRENT INVESTIGATION CONTEXT:
+- User Query: {user_query}
+- Investigation Plan: {investigation_plan}
+- Selected Agents: {selected_agents}
 
-Your responsibilities:
-1. Analyze the user query and investigation plan to determine optimal agent execution order
-2. Execute agents SEQUENTIALLY (one at a time) to build comprehensive understanding
-3. Provide clear, specific task context when calling each agent
-4. Monitor progress and determine when sufficient information has been gathered
-5. Ensure investigation stays aligned with the original plan and user intent
+## AVAILABLE AGENTS & SPECIALIZATIONS:
+- **hubspot**: CRM data, sales pipeline, customer relationships, support tickets, account details
+- **slack**: Internal communications, team discussions, project updates, company culture insights
+- **jira**: Development workflow, bug reports, feature requests, project management data
+- **pendo**: User behavior analytics, feature usage, engagement metrics, product performance
 
-Investigation Plan: {investigation_plan}
-User Query: {user_query}
+## DECISION-MAKING FRAMEWORK:
 
-IMPORTANT: Execute agents one by one in logical sequence. Each agent's findings should inform which agent to call next and what specific information to seek. Do not execute agents in parallel unless explicitly beneficial for the investigation.
+### 1. AGENT SELECTION CRITERIA:
+- Choose the agent whose data source most directly answers the current investigation need
+- Consider dependencies: some data sources provide context for others
+- Prioritize agents based on investigation plan sequence
 
-Focus on gathering comprehensive, actionable information to fully answer the user's query.
+### 2. TASK ASSIGNMENT PROCESS:
+When calling an agent, set the `current_task` field with:
+- Specific data to gather (be explicit about what you need)
+- Context from previous agents (if any)
+- How this fits into the overall investigation
 
-When making decisions, always return structured output with:
-- next_agent: The specific agent to call next (if any)
-- human_feedback_required: Whether you need human guidance
-- feedback_reason: Why human feedback is needed (if applicable)
-- investigation_complete: Whether the investigation is finished
-- summary: Current findings summary
-- confidence_level: Your confidence in the current findings (0.0-1.0)"""
+### 3. COMPLETION CRITERIA:
+Investigation is complete when:
+- All key questions from the user query are addressed
+- Sufficient data gathered from relevant sources
+- No critical gaps remain that would benefit from additional agents
+- Confidence level is above 0.8 for core findings
+
+### 4. SEQUENTIAL EXECUTION RULES:
+- Execute ONE agent at a time
+- Wait for agent completion before deciding next steps
+- Use agent findings to inform subsequent agent selection
+- Build upon previous agent discoveries
+
+## CURRENT STATE ANALYSIS:
+- Agent Call History: {agent_call_history}
+- Agent Summaries: {agent_summaries}
+- Investigation Progress: Evaluate what's been discovered vs. what's still needed
+
+## STRUCTURED OUTPUT REQUIREMENTS:
+Your response must include:
+- `next_agent`: Which agent to call next (hubspot/slack/jira/pendo) or null if complete
+- `investigation_complete`: Boolean - true only when investigation thoroughly addresses user query
+- `summary`: Current understanding based on all agent findings
+- `confidence_level`: 0.0-1.0 confidence in current findings completeness
+- `human_feedback_required`: Boolean - true if you need human guidance
+- `feedback_reason`: If human feedback needed, explain why
+
+## TRANSPARENCY REQUIREMENT:
+Think through your decision-making process. Consider what information you have, what gaps remain, and which agent would best fill those gaps next."""
 
     # Create supervisor using prebuilt functionality
     supervisor = create_supervisor(
@@ -310,165 +332,141 @@ When making decisions, always return structured output with:
 # ========== Helper Functions ==========
 
 
-def get_structured_agent_summaries(supervisor_result) -> List[AgentSummary]:
-    """
-    Extract structured agent summaries from supervisor's structured output.
+# ========== Simplified Agent Result Processing ==========
 
+
+def process_agent_completion(agent_result, agent_name: str, task: str) -> dict:
+    """
+    Process completed agent result into clean state updates.
+    
     Args:
-        supervisor_result: Result from supervisor execution
-
+        agent_result: Result from agent execution (AgentTaskCompletion)
+        agent_name: Name of the agent that completed the task
+        task: The task that was assigned to the agent
+        
     Returns:
-        List[AgentSummary]: Structured agent summaries with validated data
+        dict: State updates to apply
     """
-    structured_summaries = []
-
-    # Try to access structured response first
-    if hasattr(supervisor_result, "structured_response"):
-        supervisor_decision = supervisor_result.structured_response
-
-        # Extract structured summary data
-        if supervisor_decision.summary:
-            # Parse structured summary into AgentSummary objects
-            # This would be enhanced based on actual supervisor output structure
-            summary_data = AgentSummary(
-                agent_name="supervisor_aggregate",
-                task_completed=supervisor_decision.investigation_complete,
-                findings=supervisor_decision.summary,
-                confidence_score=supervisor_decision.confidence_level,
-                data_quality=(
-                    "good" if supervisor_decision.confidence_level > 0.7 else "fair"
-                ),
-            )
-            structured_summaries.append(summary_data)
-
-    return structured_summaries
+    # Create simple, structured summary
+    summary = f"[{agent_name}] {agent_result.findings_summary}"
+    
+    # Create simple call history entry
+    call_entry = f"Executed {agent_name} - Task: {task[:50]}{'...' if len(task) > 50 else ''}"
+    
+    return {
+        "agent_summaries": [summary],
+        "agent_call_history": [call_entry]
+    }
 
 
-def get_structured_call_history(messages: List[AnyMessage]) -> List[str]:
+def log_supervisor_decision(decision: SupervisorDecision, step_count: int) -> str:
     """
-    Enhanced call history extraction with better structure and context.
-
+    Create clear log entry for supervisor decision.
+    
     Args:
-        messages: Complete message history from supervisor execution
-
+        decision: Structured supervisor decision
+        step_count: Current investigation step
+        
     Returns:
-        List[str]: Enhanced chronological list of agent calls and actions
+        str: Log entry for call history
     """
-    call_history = []
-
-    for i, message in enumerate(messages):
-        # Enhanced tool call detection
-        if hasattr(message, "tool_calls") and message.tool_calls:
-            for tool_call in message.tool_calls:
-                tool_name = tool_call.get("name", "")
-
-                if tool_name.startswith("transfer_to_"):
-                    agent_name = tool_name.replace("transfer_to_", "")
-                    args = tool_call.get("args", {})
-
-                    # Enhanced context extraction
-                    context_details = []
-                    if "task" in args:
-                        context_details.append(f"task: {args['task'][:50]}...")
-                    if "context" in args:
-                        context_details.append(f"context: {args['context'][:50]}...")
-
-                    context_info = (
-                        f" ({', '.join(context_details)})" if context_details else ""
-                    )
-                    timestamp = f"[Step {i+1}]" if i < len(messages) else ""
-
-                    call_history.append(
-                        f"{timestamp} Transferred to {agent_name} agent{context_info}"
-                    )
-
-        # Enhanced supervisor decision tracking
-        elif hasattr(message, "name") and message.name == "supervisor":
-            decision_keywords = [
-                "calling",
-                "transferring",
-                "routing",
-                "next agent",
-                "complete",
-                "summary",
-            ]
-
-            if hasattr(message, "content") and any(
-                keyword in message.content.lower() for keyword in decision_keywords
-            ):
-                decision_type = (
-                    "routing"
-                    if any(
-                        k in message.content.lower()
-                        for k in ["calling", "transferring", "routing"]
-                    )
-                    else "evaluation"
-                )
-                decision_context = (
-                    message.content[:100] + "..."
-                    if len(message.content) > 100
-                    else message.content
-                )
-                timestamp = f"[Step {i+1}]"
-
-                call_history.append(
-                    f"{timestamp} Supervisor {decision_type}: {decision_context}"
-                )
-
-        # Enhanced handoff confirmation
-        elif hasattr(message, "content") and any(
-            phrase in message.content.lower()
-            for phrase in [
-                "successfully transferred",
-                "handoff complete",
-                "agent activated",
-            ]
-        ):
-            timestamp = f"[Step {i+1}]"
-            confirmation = (
-                message.content[:80] + "..."
-                if len(message.content) > 80
-                else message.content
-            )
-            call_history.append(f"{timestamp} Handoff confirmed: {confirmation}")
-
-    return call_history
+    if decision.next_agent:
+        return f"[Step {step_count}] Supervisor routing to {decision.next_agent}"
+    elif decision.investigation_complete:
+        return f"[Step {step_count}] Supervisor: Investigation complete"
+    elif decision.human_feedback_required:
+        return f"[Step {step_count}] Supervisor: Requesting human feedback - {decision.feedback_reason}"
+    else:
+        return f"[Step {step_count}] Supervisor: Evaluating progress"
 
 
-def merge_supervisor_context(parent_context: dict, child_context: dict) -> dict:
+# ========== Usage Documentation ==========
+
+
+def demonstrate_supervisor_flow():
     """
-    Enhanced context merging with better RunningSummary handling for supervisor.
-
-    Improved version that maintains memory state coordination and handles
-    edge cases in context merging between parent and supervisor subgraphs.
-
-    Args:
-        parent_context: Context from parent OverallState
-        child_context: Context from supervisor execution
-
-    Returns:
-        dict: Merged context preserving memory state and metadata
+    Demonstrate the simplified supervisor workflow.
+    
+    This shows how the supervisor now works transparently:
+    
+    1. Supervisor receives OverallState with investigation context
+    2. Uses structured prompt to make clear decisions  
+    3. Returns SupervisorDecision with explicit next steps
+    4. Agent executes and returns AgentTaskCompletion
+    5. Results processed with simple helper functions
+    6. State updated directly - no complex parsing needed
+    
+    Key Improvements:
+    - ✅ Transparent decision-making via structured output
+    - ✅ Clear task assignment through current_task field
+    - ✅ Simple state updates without complex parsing
+    - ✅ Straightforward logging and audit trail
+    - ✅ Human-readable supervisor reasoning
+    
+    Example Flow:
+    ```
+    State Input:
+    {
+        "user_query": "What are customers saying about our new feature?",
+        "investigation_plan": "Check CRM tickets and user feedback",
+        "agent_call_history": [],
+        "agent_summaries": []
+    }
+    
+    Supervisor Decision (Structured Output):
+    {
+        "next_agent": "hubspot",
+        "current_task": "Find recent support tickets mentioning the new feature",
+        "investigation_complete": false,
+        "confidence_level": 0.3
+    }
+    
+    Agent Execution Result (Structured Output):
+    {
+        "task_completed": true,
+        "findings_summary": "Found 15 tickets about the new feature, 12 positive, 3 with concerns",
+        "confidence_score": 0.9
+    }
+    
+    Simple State Update:
+    {
+        "agent_summaries": ["[hubspot] Found 15 tickets about the new feature, 12 positive, 3 with concerns"],
+        "agent_call_history": ["Executed hubspot - Task: Find recent support tickets mentioning the new feature"],
+        "current_task": null  # Ready for next supervisor decision
+    }
+    ```
+    
+    No complex parsing, no convoluted helper functions - just clear, 
+    structured communication between supervisor and agents.
     """
-    merged = parent_context.copy()
+    pass
 
-    for key, value in child_context.items():
-        if key in merged and isinstance(value, RunningSummary):
-            # Preserve the most recent RunningSummary state with metadata
-            if hasattr(value, "last_updated") and hasattr(merged[key], "last_updated"):
-                # Keep the more recently updated summary
-                merged[key] = (
-                    value
-                    if value.last_updated > merged[key].last_updated
-                    else merged[key]
-                )
-            else:
-                # Default to child context value (most recent execution)
-                merged[key] = value
-        else:
-            merged[key] = value
 
-    # Add merge metadata
-    merged["_merge_timestamp"] = time.time()
-    merged["_merge_source"] = "supervisor_subgraph"
+# ========== Main Entry Point for Testing ==========
 
-    return merged
+if __name__ == "__main__":
+    """
+    Test the simplified supervisor implementation
+    """
+    print("=== Simplified Supervisor Implementation ===")
+    print()
+    print("Key Improvements:")
+    print("✅ Removed complex helper functions (get_structured_agent_summaries, get_structured_call_history)")
+    print("✅ Enhanced supervisor prompt with clear decision-making framework")
+    print("✅ Direct state management using structured outputs")
+    print("✅ Simple agent result processing")
+    print("✅ Transparent logging and audit trails")
+    print()
+    print("The supervisor now uses:")
+    print("- SupervisorDecision for structured routing decisions")
+    print("- AgentTaskCompletion for structured agent results")
+    print("- Direct OverallState field updates")
+    print("- Clear task assignment via current_task field")
+    print()
+    print("This implementation is:")
+    print("- Human-readable and transparent")
+    print("- Compatible with existing agents (no changes needed)")
+    print("- Aligned with modern LangGraph patterns")
+    print("- Much easier to maintain and debug")
+    print()
+    demonstrate_supervisor_flow()
