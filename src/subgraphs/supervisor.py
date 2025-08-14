@@ -254,10 +254,6 @@ def build_supervisor_subgraph(llm, checkpointer=None):
     # Build supervisor prompt with clear decision-making logic
     supervisor_prompt = """You are an investigation supervisor orchestrating specialized agents to gather comprehensive product insights.
 
-## CURRENT INVESTIGATION CONTEXT:
-- User Query: {user_query}
-- Investigation Plan: {investigation_plan}
-- Selected Agents: {selected_agents}
 
 ## AVAILABLE AGENTS & SPECIALIZATIONS:
 - **hubspot**: CRM data, sales pipeline, customer relationships, support tickets, account details
@@ -292,8 +288,6 @@ Investigation is complete when:
 - Build upon previous agent discoveries
 
 ## CURRENT STATE ANALYSIS:
-- Agent Call History: {agent_call_history}
-- Agent Summaries: {agent_summaries}
 - Investigation Progress: Evaluate what's been discovered vs. what's still needed
 
 ## STRUCTURED OUTPUT REQUIREMENTS:

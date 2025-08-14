@@ -44,6 +44,7 @@ def context_checker(
     pm_context = state.get('product_manager_context_summary', '')
     agents = state.get('data_sources', '')
     message_history = state.get('messages', [])
+    date = state.get('date', "")
 
     # Debug output
     print(f"\n=== Context Checker Debug ===")
@@ -73,6 +74,7 @@ def context_checker(
 
     user_content = f"""
     User Query: {user_query}
+    Current Date: {date}
     Message History: {message_history}
     Product Context: {product_context}
     Product Manager Context: {pm_context}
@@ -170,6 +172,7 @@ def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]
     data_sources = state['data_sources'] if 'data_sources' in state else []
     messages = state['messages'] if 'messages' in state else []
     revision_count = state['revision_count'] if 'revision_count' in state else 0
+    date = state.get('date', "")
 
     # Check if this is a revision based on user feedback
     revision_context = ""
@@ -181,10 +184,12 @@ def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]
     
     Please incorporate this feedback into the updated investigation plan. Make sure to address all the user's concerns and requests."""
 
-    system_prompt = """You are an investigation planning agent. Create a comprehensive, structured investigation plan based on the user query and available context.
+    system_prompt = f"""You are an investigation planning agent. Create a comprehensive, structured investigation plan based on the user query and available context.
 
     Available Agents: {data_sources}
     {revision_context}
+
+    Current Date: {date}
     
     Your responsibilities:
     1. Analyze the user query in context of product and PM information
@@ -194,7 +199,7 @@ def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]
     5. Define clear success criteria
     6. Assess complexity level
     
-    Focus on creating actionable, specific plans that will yield meaningful insights."""
+    Focus on creating actionable, specific plans that will yield meaningful insights. Additionally, try to keep your plan very high level, no need to get very technical as the subagents who specialize in accessing these data sources will know exactly what tools to use."""
 
     formatted_prompt = system_prompt.format(
         data_sources=", ".join(data_sources), revision_context=revision_context
@@ -279,13 +284,13 @@ def human_feedback_2(
     """
 
     human_prompt = """Current Investigation Plan:
-{plan}
+    {plan}
 
-Selected Agents: {agents}
+    Selected Agents: {agents}
 
-User Response: {response}
+    User Response: {response}
 
-Please interpret this user response and determine if they approve or want changes."""
+    Please interpret this user response and determine if they approve or want changes."""
 
     # Use proper LangChain message format with both system and human messages
     conversation = [

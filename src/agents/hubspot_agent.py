@@ -50,20 +50,15 @@ def create_agent_prompt():
     Returns:
         str: Formatted prompt for HubSpot agent
     """
+    # date = state.get("date", "")
+    return f"""You are a specialized HubSpot investigation agent working as part of a multi-agent system.
 
-    return """You are a specialized HubSpot investigation agent working as part of a multi-agent system.
 
 ROLE & RESPONSIBILITIES:
 - You are an expert in navigating and extracting information from HubSpot CRM
 - Focus ONLY on investigation tasks related to HubSpot data
 - Work sequentially with other agents coordinated by a supervisor
 - Provide structured, actionable findings from CRM data
-
-INVESTIGATION CONTEXT:
-- Current Task: {current_task}
-- Investigation Plan: {investigation_plan}
-- Product Context: {product_context_summary}
-- Product Manager Context: {product_manager_context_summary}
 
 DATA SOURCE EXPERTISE:
 - CRM data: contacts, companies, deals, tickets
