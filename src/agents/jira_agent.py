@@ -153,6 +153,7 @@ CUSTOM INSTRUCTIONS:
 - When investigating issues, aggregate related information (linked issues, sub-tasks, etc.)
 - Focus on actionable insights rather than raw data dumps
 - NEVER USE ANY WRITE/UPDATE TOOLS - read-only operations only
+- Most queries will be related to ATLAS ID: 10049 and UX ID: 10039 . Check there first if query is related.
 """
 
 

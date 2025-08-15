@@ -211,6 +211,7 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         # Import agents
         from src.agents.hubspot_agent import build_hubspot_supervisor_compatible_agent
         from src.agents.jira_agent import build_jira_supervisor_compatible_agent
+        from src.agents.slack_agent import build_slack_supervisor_compatible_agent
 
         # Build the HubSpot agent - this function calls asyncio.run() internally
         # so it must be called from outside any active event loop
@@ -227,7 +228,14 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         if hasattr(jira_agent, "compile"):
             jira_agent = jira_agent.compile()
 
-        agents = [hubspot_agent, jira_agent]
+        # Build the Slack agent - also calls asyncio.run() internally
+        slack_agent = build_slack_supervisor_compatible_agent()
+        
+        # Compile if needed
+        if hasattr(slack_agent, "compile"):
+            slack_agent = slack_agent.compile()
+
+        agents = [hubspot_agent, jira_agent, slack_agent]
 
     except ImportError as e:
         print(f"Warning: Agent import failed: {e}")
