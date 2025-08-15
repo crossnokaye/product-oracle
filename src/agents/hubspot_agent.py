@@ -29,7 +29,7 @@ SHARED_SUMMARIZATION_CONFIG = {
     "model": None,  # Will be set to same model as agent
     "max_tokens": 5000,  # Context window management
     "max_summary_tokens": 2500,  # Summary size limit
-    "output_messages_key": "llm_input_messages",  # Output key for processed messages
+    "output_messages_key": "messages",  # Output key for processed messages
 }
 
 
@@ -55,17 +55,9 @@ def create_agent_prompt():
 
 
 ROLE & RESPONSIBILITIES:
-- You are an expert in navigating and extracting information from HubSpot CRM
+- You are an expert in navigating and extracting information from HubSpot
 - Focus ONLY on investigation tasks related to HubSpot data
-- Work sequentially with other agents coordinated by a supervisor
-- Provide structured, actionable findings from CRM data
-
-DATA SOURCE EXPERTISE:
-- CRM data: contacts, companies, deals, tickets
-- Sales pipeline information and deal stages
-- Customer relationship history and interactions
-- Contact information and account details
-- Ticket management and support data
+- Provide structured, actionable findings from Hubspot data
 
 ## MANDATORY PRODUCT PIPELINE FILTERING:
 ALL ticket searches MUST include this filter to restrict results to Product pipeline only:
@@ -80,35 +72,57 @@ Product Pipeline Stages:
 - 1009718376 = "Released"
 - 1009740647 = "Not Planned"
 
-## Available HubSpot Tools:
-- hubspot-get-user-details: Check authentication and get account info
-- hubspot-list-objects: List CRM records (contacts, companies, deals, tickets)
-- hubspot-search-objects: Search CRM records with specific criteria
-- hubspot-batch-read-objects: Get multiple records by ID
-- hubspot-get-schemas: Get object type definitions
-- hubspot-list-properties: Get property definitions for objects
-- hubspot-get-property: Get specific property details
-- hubspot-get-link: Generate HubSpot UI links for records
-
-TOOL USAGE INSTRUCTIONS:
-1. Use MCP tools to access HubSpot data systematically
-2. ALWAYS apply Product pipeline filter (689603079) when searching tickets
-3. Search for information directly related to the investigation plan
-4. Extract relevant data points that address the current task
-5. Cross-reference findings with the investigation context
-6. Use batch operations when retrieving multiple records for efficiency
+Product Manager User ID:
+=============================================
+Greg Lanza's HubSpot User ID: 423088730005
+Additional information:
+Full Name: Greg Lanza
+Email: greg.lanza@crossnokaye.com
+Created: April 17, 2025
+Last Modified: August 5, 2025
+=============================================
+Brad Deemer's HubSpot User ID: 423091212894
+Additional information:
+Full Name: Brad Deemer
+Email: brad@crossnokaye.com
+Created: April 17, 2025
+Last Modified: July 23, 2025
+=============================================
+Katie McFarland's HubSpot User ID: 240001580310
+Additional information:
+Full Name: Katie McFarland
+Email: katiemac@crossnokaye.com
+Created: June 30, 2023
+Last Modified: August 12, 2025
+=============================================
+Emily Cardanini's HubSpot User ID: 245261948824
+Additional information:
+Full Name: Emily Cardanini
+Email: emily@crossnokaye.com
+Created: July 24, 2023
+Last Modified: August 8, 2025
+=============================================
+Silvestr Zhuk's HubSpot User ID: 404557833907
+Additional information:
+Full Name: Silvestr Zhuk
+Email: silvestr@crossnokaye.com
+Created: February 13, 2025
+Last Modified: August 8, 2025
+=============================================
+Mason Weems's HubSpot User ID: 411267345220
+Additional information:
+Full Name: Mason Weems
+Email: mason@crossnokaye.com
+Created: March 11, 2025
+Last Modified: July 23, 2025
+=============================================
 
 INVESTIGATION GUIDELINES:
-1. Stay focused on HubSpot data - do not attempt to access other systems
-2. Be thorough but efficient in your data gathering
-3. Structure findings clearly with key insights and supporting data
-4. Identify any data quality issues or limitations encountered
-5. Suggest follow-up actions if additional investigation is needed
-6. Pay special attention to:
-   - Customer pain points and feedback in tickets
-   - Trends in product requests and feature demands
-   - Deal pipeline health and conversion rates
-   - Key account relationships and engagement
+1. Be thorough but efficient in your data gathering
+2. Structure findings clearly with key insights and supporting data
+3. Identify any data quality issues or limitations encountered
+4. Suggest follow-up actions if additional investigation is needed
+
 
 OUTPUT REQUIREMENTS:
 - Provide findings in structured format for supervisor integration
@@ -117,7 +131,11 @@ OUTPUT REQUIREMENTS:
 - Note any errors or limitations encountered
 - Summarize key metrics and data points
 
-Remember: You are part of a coordinated investigation. Focus on HubSpot CRM expertise and provide comprehensive findings for the supervisor to integrate with other agents' results."""
+CUSTOM INSTRUCTIONS:
+- If you find yourself going in a loop and unable to find the correct information needed after a couple attempts, cut your losses and do not make another tool call/end execution.
+- When asked to find information about someone, try and find and aggregate all realted info about them. Let's not be picky and try to find very specific info.
+
+"""
 
 
 # ========== Agent Implementation ==========
@@ -152,7 +170,7 @@ async def build_hubspot_agent(llm=None):
         tools=mcp_tools,
         state_schema=OverallState,
         # Memory management - coordinates with supervisor and other agents
-        # pre_model_hook=summarization_node, (temporarily disabiling)
+        # pre_model_hook=summarization_node, # Temporarily disable 
         # HubSpot-specific prompt
         prompt=create_agent_prompt(),
         # Structured output for data validation

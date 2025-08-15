@@ -334,7 +334,7 @@ async def main():
             "query": user_query,
             "execution_type": "main",
         },
-        "recursion_limit": 50,  # Prevent infinite loops
+        "recursion_limit": 100,  # Prevent infinite loops
     }
 
     # Run the investigation
