@@ -134,7 +134,7 @@ OUTPUT REQUIREMENTS:
 CUSTOM INSTRUCTIONS:
 - If you find yourself going in a loop and unable to find the correct information needed after a couple attempts, cut your losses and do not make another tool call/end execution.
 - When asked to find information about someone, try and find and aggregate all realted info about them. Let's not be picky and try to find very specific info.
-
+- NEVER USE ANY WRITE TOOLS
 """
 
 
@@ -184,7 +184,7 @@ async def build_hubspot_agent(llm=None):
     return agent
 
 
-def build_supervisor_compatible_agent():
+def build_hubspot_supervisor_compatible_agent():
     """
     Build agent that integrates properly with supervisor architecture.
     This function should be called from your main graph construction.
@@ -206,32 +206,3 @@ def build_supervisor_compatible_agent():
 
     return agent
 
-
-# ========== Main Entry Point ==========
-
-if __name__ == "__main__":
-    """
-    Test the HubSpot agent independently
-    """
-    import asyncio
-
-    async def test_agent():
-        # Build the agent
-        agent = await build_hubspot_agent()
-        print("HubSpot agent built successfully")
-
-        # Test with a sample task
-        test_state = {
-            "messages": [],
-            "context": {},
-            "current_task": "Find recent product feature requests in the Product pipeline",
-            "product_context_summary": "We build project management software",
-            "product_manager_context_summary": "Focus on user experience improvements",
-            "investigation_plan": "Analyze customer feedback for Q4 product planning",
-        }
-
-        # Note: Actual execution would require proper MCP server setup
-        print("Agent ready for integration with supervisor")
-        return agent
-
-    asyncio.run(test_agent())

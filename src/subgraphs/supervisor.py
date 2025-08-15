@@ -208,31 +208,26 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         Compiled supervisor graph ready for execution with structured output
     """
     try:
-        # Import only the working HubSpot agent for now
-        from src.agents.hubspot_agent import build_supervisor_compatible_agent
+        # Import agents
+        from src.agents.hubspot_agent import build_hubspot_supervisor_compatible_agent
+        from src.agents.jira_agent import build_jira_supervisor_compatible_agent
 
         # Build the HubSpot agent - this function calls asyncio.run() internally
         # so it must be called from outside any active event loop
-        hubspot_agent = build_supervisor_compatible_agent()
+        hubspot_agent = build_hubspot_supervisor_compatible_agent()
 
         # Compile if needed
         if hasattr(hubspot_agent, "compile"):
             hubspot_agent = hubspot_agent.compile()
 
-        agents = [hubspot_agent]
+        # Build the Jira agent - also calls asyncio.run() internally
+        jira_agent = build_jira_supervisor_compatible_agent()
+        
+        # Compile if needed
+        if hasattr(jira_agent, "compile"):
+            jira_agent = jira_agent.compile()
 
-        # Other agents will be added as they are implemented:
-        # from src.agents.slack_agent import build_supervisor_compatible_agent as build_slack
-        # slack_agent = build_slack()
-        # agents.append(slack_agent)
-
-        # from src.agents.jira_agent import build_supervisor_compatible_agent as build_jira
-        # jira_agent = build_jira()
-        # agents.append(jira_agent)
-
-        # from src.agents.pendo_agent import build_supervisor_compatible_agent as build_pendo
-        # pendo_agent = build_pendo()
-        # agents.append(pendo_agent)
+        agents = [hubspot_agent, jira_agent]
 
     except ImportError as e:
         print(f"Warning: Agent import failed: {e}")

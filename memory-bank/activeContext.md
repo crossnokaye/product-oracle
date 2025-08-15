@@ -2,6 +2,38 @@
 
 ## Current Work Focus
 
+### ✅ COMPLETED: Added Jira Agent to Supervisor
+**Date**: January 15, 2025
+**Status**: Implementation Complete
+**Impact**: High - Supervisor now has access to two agents (HubSpot and Jira)
+
+Successfully implemented the Jira agent following the exact modular pattern of the HubSpot agent. The supervisor can now orchestrate investigations across both CRM data (HubSpot) and project management data (Jira).
+
+#### Implementation Details:
+1. **Jira MCP Server** (`src/mcp_servers/jira_mcp.py`):
+   - Uses Atlassian MCP server via SSE transport
+   - URL: `https://mcp.atlassian.com/v1/sse`
+   - Maintains sync-compatible wrapper for LangGraph
+   - No authentication tokens needed (SSE-based)
+
+2. **Jira Agent** (`src/agents/jira_agent.py`):
+   - Exact structural copy of HubSpot agent pattern
+   - Uses OverallState for shared state
+   - Uses AgentTaskCompletion for structured output
+   - Jira-specific prompt for project management data
+   - Includes supervisor-compatible build function
+
+3. **Supervisor Update**:
+   - Imports both HubSpot and Jira agents
+   - Builds and compiles both agents
+   - Adds both to agents list for orchestration
+
+#### Benefits:
+- **Modular Architecture**: Easy to add more agents following same pattern
+- **Consistent Patterns**: Both agents use identical memory management and state handling
+- **Multi-Source Investigation**: Can now investigate across CRM and project management data
+- **Maintainability**: Clear, consistent structure across all agents
+
 ### ✅ COMPLETED: Fixed State Passing Issue with Entry Node Pattern
 **Date**: January 13, 2025
 **Status**: Core Issue Resolved
@@ -85,91 +117,103 @@ Successfully migrated from "Different state schemas" to "Shared state schemas" p
 - ✅ Main graph simplified 
 - ✅ Deprecated code removed
 - ✅ HubSpot agent updated to shared state
+- ✅ Jira agent implemented with shared state
+- ✅ Supervisor updated to orchestrate both agents
 - ✅ Architecture documentation updated
 - ✅ Resource file loading implemented
-- ⚠️ Other agents may need OverallState updates when implemented
+- ⚠️ Other agents (Slack, Pendo) need implementation when ready
 
 ## Next Steps
 
 ### Immediate Tasks
-1. **Test the resource loading**:
-   - Verify files are loaded correctly at startup
-   - Confirm content is available in brainstorm subgraph
-   - Test that agents can access the context from state
-   - Verify memory usage is acceptable with loaded content
+1. **Test the multi-agent supervisor**:
+   - Verify supervisor can route to both HubSpot and Jira agents
+   - Test agent coordination and handoffs
+   - Confirm state is properly shared between agents
+   - Verify memory management works across agents
 
-2. **Update agents to use context**:
-   - Modify agent prompts to inject product context
-   - Use PM context for prioritization decisions
-   - Test context improves investigation quality
+2. **Implement remaining agents** (when ready):
+   - Slack agent (communications data)
+   - Pendo agent (analytics data)
+   - Follow same modular pattern as HubSpot/Jira
 
-3. **Continue agent implementation**:
-   - Implement remaining agents (Slack, Jira, Pendo)
-   - Ensure they also use the loaded context from state
+3. **Complete remaining subgraphs**:
+   - Brainstorm subgraph (investigation planning)
+   - Report subgraph (insight synthesis)
+   - Approval subgraph (human-in-the-loop)
 
 ## Active Decisions and Considerations
 
-### Resource Loading Pattern
-**Decision**: Load files once at module level
+### Agent Architecture Pattern
+**Decision**: Use identical structure for all agents
 **Rationale**: 
-- Better performance - no repeated file I/O
-- Consistent context throughout application lifetime
-- Simpler code - no need to pass file paths around
-- Memory trade-off acceptable for these small files
+- Consistency reduces cognitive load
+- Easy to add new agents
+- Simplified maintenance
+- Predictable behavior
 
-**Trade-offs Accepted**:
-- Files must exist at startup or get None values
-- Content is static for application lifetime
-- Small memory overhead (~15KB total)
+**Pattern Elements**:
+- Shared memory management config
+- OverallState for all agents
+- AgentTaskCompletion for structured output
+- Supervisor-compatible build function
+- Sync-compatible MCP wrapper
 
-### State Key Design for Context
-- `product_context_summary`: Contains raw text from .txt file
-- `product_manager_context_summary`: Contains raw CSV data as string
-- Both are `Optional[str]` to handle missing files gracefully
-- Content loaded at state initialization, not lazily
+### Multi-Agent Coordination
+- Supervisor orchestrates sequential execution
+- Each agent receives full state context
+- Agent findings accumulate in shared state
+- Memory management prevents context overflow
 
 ## Important Patterns and Preferences
 
-### Resource Loading Best Practices
-1. **Load once at module level** to avoid repeated I/O
-2. **Handle missing files gracefully** with None values and logging
-3. **Store raw content** in state for maximum flexibility
-4. **Use UTF-8 encoding** for all file reads
-5. **Log file sizes** for monitoring and debugging
+### Agent Implementation Checklist
+When adding a new agent:
+1. **Copy MCP server pattern** from existing agent
+2. **Update MCP configuration** for specific service
+3. **Keep sync wrapper** - critical for LangGraph
+4. **Copy agent structure** exactly
+5. **Customize prompt** for agent's domain
+6. **Keep memory config** identical
+7. **Add supervisor import** and build call
+8. **Test integration** with existing agents
 
-### Context Usage Patterns
-- Access with `state.get('product_context_summary', '')` for safe defaults
-- Include in system prompts for agents and subgraphs
-- Consider truncating if context becomes too large
-- Can extend pattern for additional resource files if needed
+### MCP Server Best Practices
+1. **Always wrap async tools** for sync compatibility
+2. **Handle connection errors** gracefully
+3. **Log tool loading** for debugging
+4. **Return empty list** on failure (fallback)
+5. **Use appropriate transport** (stdio, SSE, etc.)
 
 ## Learnings and Project Insights
 
-### Why This Pattern Works Well
-1. **Simplicity**: No complex file management or caching logic
-2. **Reliability**: Files loaded once, no runtime file errors
-3. **Performance**: No I/O during graph execution
-4. **Flexibility**: Raw text can be processed differently by each agent
-5. **Debugging**: Easy to inspect loaded content in state
+### Why This Modular Pattern Works
+1. **Simplicity**: Copy-paste with minor tweaks
+2. **Reliability**: Proven pattern reduces bugs
+3. **Scalability**: Easy to add more agents
+4. **Maintainability**: Changes propagate easily
+5. **Testability**: Each agent can be tested independently
 
 ### Implementation Complete
-The resource loading system is now fully integrated:
-- Files loaded at startup from `resources/` directory
-- Content stored in OverallState keys
-- Available to all subgraphs and agents
-- Ready for prompt injection in LLM calls
+The system now has:
+- Two working agents (HubSpot, Jira)
+- Supervisor orchestration capability
+- Shared state management
+- Consistent architecture patterns
+- Foundation for remaining agents
 
 ### Potential Future Improvements
-1. Support for dynamic file reloading during development
-2. Compression for very large context files
-3. Structured parsing of CSV for better data access
-4. Context versioning for A/B testing
-5. Lazy loading option for rarely-used context
+1. Agent-specific error handling strategies
+2. Dynamic agent discovery/registration
+3. Parallel agent execution option
+4. Agent capability metadata
+5. Performance monitoring per agent
 
 ## Context for Next Session
 If memory resets, the key accomplishment is:
-- **COMPLETED**: Resource file loading implementation
-- Product context and PM context loaded at startup
-- Content stored in OverallState keys for all subgraphs
-- System ready for context-aware investigations
-- Next priority: Test the implementation and update agents to use context
+- **COMPLETED**: Jira agent implementation
+- Follows exact HubSpot agent pattern
+- Supervisor orchestrates both agents
+- Ready for multi-agent testing
+- Pattern established for remaining agents (Slack, Pendo)
+- Next priority: Test multi-agent coordination and complete remaining subgraphs

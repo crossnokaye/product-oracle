@@ -115,26 +115,3 @@ async def setup_mcp_tools() -> List[StructuredTool]:
         print(f"Error loading HubSpot MCP tools: {e}")
         # Return empty list as fallback - agent will work without tools but with limited functionality
         return []
-
-
-# Optional: Export specific tool information for documentation
-HUBSPOT_MCP_TOOLS = [
-    "hubspot-get-user-details",  # Check authentication and get account info
-    "hubspot-list-objects",  # List CRM records (contacts, companies, deals, tickets)
-    "hubspot-search-objects",  # Search CRM records with specific criteria
-    "hubspot-batch-read-objects",  # Get multiple records by ID
-    "hubspot-get-schemas",  # Get object type definitions
-    "hubspot-list-properties",  # Get property definitions for objects
-    "hubspot-get-property",  # Get specific property details
-    "hubspot-get-link",  # Generate HubSpot UI links for records
-]
-
-# Pipeline configuration constants
-PRODUCT_PIPELINE_ID = "689603079"
-PRODUCT_PIPELINE_STAGES = {
-    "1009718373": "Product Request",
-    "1009718374": "Under Review",
-    "1009718375": "In Development",
-    "1009718376": "Released",
-    "1009740647": "Not Planned",
-}
