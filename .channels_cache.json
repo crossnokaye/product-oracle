@@ -1,0 +1,6822 @@
+[
+  {
+    "id": "C092G8GKXMX",
+    "name": "mpdm-mason--t.weaver--cary.snyder--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @mason @t.weaver @cary.snyder @j.nelson",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C09A4C7JM54",
+    "name": "mpdm-tanvi.mehta--j.nelson--john.mintsa-1",
+    "topic": "",
+    "purpose": "Group messaging with: @tanvi.mehta @j.nelson @john.mintsa",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C094R2DDVEY",
+    "name": "mpdm-kathryn--office--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @kathryn @office @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C09803D2RNZ",
+    "name": "mpdm-darla--mark.foley--j.nelson--aryan.chopra--lily.chen--ethan.freifeld-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson @aryan.chopra @lily.chen @ethan.freifeld",
+    "memberCount": 6,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C098FGXAYMD",
+    "name": "mpdm-kathryn--lily.chen--mark.foley--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @kathryn @lily.chen @mark.foley @j.nelson",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C092WG1FM6Y",
+    "name": "mpdm-j.nelson--kathryn--emily--mason-1",
+    "topic": "",
+    "purpose": "Group messaging with: @j.nelson @kathryn @emily @mason",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C096D8MTN83",
+    "name": "mpdm-kathryn--emily--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @kathryn @emily @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C093JECNEDN",
+    "name": "mpdm-mark.foley--j.nelson--lily.chen-1",
+    "topic": "",
+    "purpose": "Group messaging with: @mark.foley @j.nelson @lily.chen",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C098PU8SGAU",
+    "name": "mpdm-darla--mark.foley--j.nelson--aryan.chopra--lily.chen--ethan.freifeld--stella-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson @aryan.chopra @lily.chen @ethan.freifeld @stella",
+    "memberCount": 7,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C093RG6RGTY",
+    "name": "mpdm-matt--mark.foley--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @matt @mark.foley @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C09182HRW5D",
+    "name": "mpdm-kathryn--ethan.freifeld--mark.foley--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @kathryn @ethan.freifeld @mark.foley @j.nelson",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C09AJPUMRMK",
+    "name": "mpdm-katiemac--emily--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @katiemac @emily @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C093GLYTEDV",
+    "name": "mpdm-matt--mark.foley--j.nelson--ethan.freifeld--aryan.chopra--lily.chen-1",
+    "topic": "",
+    "purpose": "Group messaging with: @matt @mark.foley @j.nelson @ethan.freifeld @aryan.chopra @lily.chen",
+    "memberCount": 6,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C098JM7AEM8",
+    "name": "mpdm-mason--emily--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @mason @emily @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C098PU4BDMW",
+    "name": "mpdm-darla--mark.foley--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C097WAW3J83",
+    "name": "mpdm-mason--j.nelson--adam546-1",
+    "topic": "",
+    "purpose": "Group messaging with: @mason @j.nelson @adam546",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C097XAAT9EX",
+    "name": "mpdm-darla--mark.foley--j.nelson--aryan.chopra-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson @aryan.chopra",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C098PU5FKNU",
+    "name": "mpdm-darla--mark.foley--j.nelson--aryan.chopra--lily.chen-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson @aryan.chopra @lily.chen",
+    "memberCount": 5,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C0950HHQDTP",
+    "name": "mpdm-brad--j.nelson--emily-1",
+    "topic": "",
+    "purpose": "Group messaging with: @brad @j.nelson @emily",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C093RG7RB5L",
+    "name": "mpdm-matt--mark.foley--j.nelson--ethan.freifeld-1",
+    "topic": "",
+    "purpose": "Group messaging with: @matt @mark.foley @j.nelson @ethan.freifeld",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "D091MMN2153",
+    "name": "@cleary",
+    "topic": "",
+    "purpose": "DM with Cleary",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D099RMMR16F",
+    "name": "@tanvi.mehta",
+    "topic": "",
+    "purpose": "DM with Tanvi Mehta",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D092JAUJHTL",
+    "name": "@katiemac",
+    "topic": "",
+    "purpose": "DM with Katie McFarland",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D08U84GM4B1",
+    "name": "@wf_bot_a05v8cksk28",
+    "topic": "",
+    "purpose": "DM with Welcome Bot",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D0931LTS4CX",
+    "name": "@crossno",
+    "topic": "",
+    "purpose": "DM with Jesse Crossno",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D091VJY1MSS",
+    "name": "@nick",
+    "topic": "",
+    "purpose": "DM with Nick Mason",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D092WFUT068",
+    "name": "@mark.foley",
+    "topic": "",
+    "purpose": "DM with Mark Foley",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D098MNWCKCL",
+    "name": "@jessica",
+    "topic": "",
+    "purpose": "DM with Jessica",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D094VQCLQG1",
+    "name": "@sarahdorny",
+    "topic": "",
+    "purpose": "DM with Sarah Greep",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D091GGB7PB5",
+    "name": "@google_calendar",
+    "topic": "",
+    "purpose": "DM with Google Calendar",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D097Y7SDNMU",
+    "name": "@greg.lanza",
+    "topic": "",
+    "purpose": "DM with Greg Lanza",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D097XNU990E",
+    "name": "@hubspot2",
+    "topic": "",
+    "purpose": "DM with HubSpot",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D093FJ867GA",
+    "name": "@silvestr",
+    "topic": "",
+    "purpose": "DM with Silvestr Zhuk",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D092PG0GP1U",
+    "name": "@timothy",
+    "topic": "",
+    "purpose": "DM with Timothy Hancock",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D08UPR69Z9S",
+    "name": "@j.nelson",
+    "topic": "",
+    "purpose": "DM with Josh Nelson",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D09AZNZFLRF",
+    "name": "@scott.kimlinger",
+    "topic": "",
+    "purpose": "DM with Scott Kimlinger",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D08UKTE9YJ1",
+    "name": "@polly",
+    "topic": "",
+    "purpose": "DM with Polly",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D094CJ75ECQ",
+    "name": "@perry",
+    "topic": "",
+    "purpose": "DM with Perry Evoniuk",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D095HFQSAFJ",
+    "name": "@lauren",
+    "topic": "",
+    "purpose": "DM with Lauren Contreras",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D091XMA7G5V",
+    "name": "@taryn",
+    "topic": "",
+    "purpose": "DM with Taryn",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D093PE07WF7",
+    "name": "@matt",
+    "topic": "",
+    "purpose": "DM with Matt Khachadoorian",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D09865PKBME",
+    "name": "@office1",
+    "topic": "",
+    "purpose": "DM with Borah",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D0928L2GYJV",
+    "name": "@darla",
+    "topic": "",
+    "purpose": "DM with Darla Magnani",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D098P6L6L2V",
+    "name": "@adam546",
+    "topic": "",
+    "purpose": "DM with Adam Austin",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D093NMS6Z9T",
+    "name": "@cary.snyder",
+    "topic": "",
+    "purpose": "DM with F Cary Snyder",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D0938D76S9H",
+    "name": "@josh",
+    "topic": "",
+    "purpose": "DM with Josh Symonds",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D08UPR6989J",
+    "name": "@slackbot",
+    "topic": "",
+    "purpose": "DM with Slackbot",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D096WHC7AG7",
+    "name": "@productoracle",
+    "topic": "",
+    "purpose": "DM with product-oracle",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D09AQLHQMV2",
+    "name": "@danielle",
+    "topic": "",
+    "purpose": "DM with Danielle Edberg",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D091W6DNKPC",
+    "name": "@brad",
+    "topic": "",
+    "purpose": "DM with Brad Deemer",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D093HH4823S",
+    "name": "@mason",
+    "topic": "",
+    "purpose": "DM with Mason Weems",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D0921QY6VA5",
+    "name": "@googledrive",
+    "topic": "",
+    "purpose": "DM with Google Drive",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D090WE3RZV1",
+    "name": "@vacation_calendar",
+    "topic": "",
+    "purpose": "DM with Vacation Calendar",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D092G7LCDLZ",
+    "name": "@t.weaver",
+    "topic": "",
+    "purpose": "DM with Tamara Weaver",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D091V99DFRB",
+    "name": "@tony",
+    "topic": "",
+    "purpose": "DM with Tony Spataro",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D0921R27MG9",
+    "name": "@kathryn",
+    "topic": "",
+    "purpose": "DM with Kathryn Whitten",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D097QSLPFRP",
+    "name": "@natalien",
+    "topic": "",
+    "purpose": "DM with Natalie Nichols",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D092D1CTG64",
+    "name": "@emily",
+    "topic": "",
+    "purpose": "DM with Emily Cardanini",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C01JXAGS7M5",
+    "name": "#bookclub",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C087XA0CM7S",
+    "name": "#quack",
+    "topic": "",
+    "purpose": "Queer @ CK",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PTB49401",
+    "name": "#lineage-vernon-ca-washington-st-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08Q3BNDLKV",
+    "name": "#rfi-east-2",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090FCC5B46",
+    "name": "#deployment-lineage-vernon-e55th2100-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D0921QY6VA5",
+    "name": "@googledrive",
+    "topic": "",
+    "purpose": "DM with Google Drive",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D090WE3RZV1",
+    "name": "@vacation_calendar",
+    "topic": "",
+    "purpose": "DM with Vacation Calendar",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C07GAPV4C9G",
+    "name": "#proj-blast-app",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 42,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07NLKT8TLM",
+    "name": "#proj-gea-compressors",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 13,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090F0YRQUE",
+    "name": "#deployment-lineage-vernon1-44th-3141-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09820ZTG7N",
+    "name": "#deal_conagra",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07PWT7P7J7",
+    "name": "#proj-customer-onboarding",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0901AF7ESJ",
+    "name": "#deployment-lineage-mcfarland-wi",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C093PH6HD6V",
+    "name": "#lineage-kearny-nj-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0959F26HH8",
+    "name": "#boars_head_deak",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 0,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06HJ5YHPL2",
+    "name": "#deployment-us_foods-norwich",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 47,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01N3CW0J64",
+    "name": "#moonwalk",
+    "topic": "Moonwalk Test Environment",
+    "purpose": "Moonwalk Test Environment",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0558RMMGTG",
+    "name": "#fun-lord-of-the-rings",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 12,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05UFFU8SMS",
+    "name": "#slipstream-mnv",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 22,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08MJ83KFCG",
+    "name": "#lineage-bolingbrook-il",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D092G7LCDLZ",
+    "name": "@t.weaver",
+    "topic": "",
+    "purpose": "DM with Tamara Weaver",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C02FZGL79A7",
+    "name": "#agents-nordic-foods",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07QRAW8Y3C",
+    "name": "#product-success",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 53,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C088LGAS26R",
+    "name": "#proj-tyson-offline-app-poc",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PK27PJMR",
+    "name": "#lineage-linden-nj-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RHUSDTDL",
+    "name": "#atlas-rfi-west-2-west-11-cline-geise",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08SEQUUZ1P",
+    "name": "#atlas-rfi-east-67-john-karouzos",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090204EG8N",
+    "name": "#deployment-lineage-dallas-dynasty-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091C4B6FUY",
+    "name": "#deployment-lineage-colton-aguamansa-sams-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03RG5QBZAB",
+    "name": "#dantests",
+    "topic": "",
+    "purpose": "for testing",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08LFMR1A5V",
+    "name": "#deployment-lineage-chicago-w-ann-lurie",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 42,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08V41J5ZGA",
+    "name": "#deal-clemens-food-group---hatfield-pa---renewal",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/38327269918/|Clemens Food Group - Hatfield, PA - Renewal\u003e",
+    "purpose": "",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09954UANTW",
+    "name": "#warroom-bill-testing-incident-create-flow",
+    "topic": "Active",
+    "purpose": "bill testing incident create flow",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D091V99DFRB",
+    "name": "@tony",
+    "topic": "",
+    "purpose": "DM with Tony Spataro",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C027JAK80KD",
+    "name": "#deployment-trident-anacortes",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 26,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03L4PE12DV",
+    "name": "#proj-view-only",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07J18JJK9B",
+    "name": "#team-cs-alerts-non-production",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090FGJEYUW",
+    "name": "#deployment-lineage-mcallen-fresh-frozen-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09143QF280",
+    "name": "#deployment-lineage-denison-ia",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09773403CZ",
+    "name": "#deployment-americold-lancaster-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 23,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02L86C4XKL",
+    "name": "#team-platform",
+    "topic": "Standup at 10:15am:\n\u003chttps://meet.google.com/geo-qcuq-jsy\u003e",
+    "purpose": "Platform team chat",
+    "memberCount": 69,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02MB5G5B6Z",
+    "name": "#ops-product-review",
+    "topic": "",
+    "purpose": "Space to discuss mockups with ops SMEs.",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07MQKG3MQ8",
+    "name": "#deployment-lineage-medley",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 43,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C097WTMRRND",
+    "name": "#deal-americold---enterprise",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02KM4RP030",
+    "name": "#team-user-experience",
+    "topic": "TUX Crew - Keepin’ it classy\n\nStandup at 10:45am:\n\u003chttps://meet.google.com/hjm-gmgj-ndm\u003e",
+    "purpose": "UX team discussion",
+    "memberCount": 67,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04E7BRDG2J",
+    "name": "#deployment-rochelle",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 55,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07L558U8CA",
+    "name": "#deployment-lineage-hartford",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 39,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090EEUJH6W",
+    "name": "#deployment-lineage-columbus-valleyviewdr-oh",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D0921R27MG9",
+    "name": "@kathryn",
+    "topic": "",
+    "purpose": "DM with Kathryn Whitten",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C02QXF80GE7",
+    "name": "#deployment-notification",
+    "topic": "\u003chttp://meet.google.com/crr-jtyx-zye|meet.google.com/crr-jtyx-zye\u003e\nDeployment Schedule:\n\u003chttps://docs.google.com/document/d/1ltevn0LqkCZ2y2OfDjgnm1pungIPr1oq4Qvd5vaPXCY/edit#\u003e",
+    "purpose": "Used to notify ops and other stakeholders of an imminent deploy",
+    "memberCount": 70,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02UZFC2W3E",
+    "name": "#feature-flag-rollouts",
+    "topic": "",
+    "purpose": "Notifications from \u003chttp://split.io|split.io\u003e re: feature flag rollouts",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C055DT1PYEL",
+    "name": "#read-only-enabling",
+    "topic": "",
+    "purpose": "This channel is dedicated to the overall Read-Only Enabling Project.",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04RZSR37KN",
+    "name": "#tooling",
+    "topic": "",
+    "purpose": "Welcome to the general tooling channel.  Detailed discussions for active initiatives will take place in their own channels. See links in dashboard below.",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07P0RF77RD",
+    "name": "#proj-production-discovery",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 35,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090C2R2X8D",
+    "name": "#deployment-lineage-jackson-richland-ms",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091BME5QDN",
+    "name": "#deployment-lineage-portofoakland-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08Q40FG119",
+    "name": "#atlas-rfi-east-3",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C098N7E2QAK",
+    "name": "#warroom-bill-t3",
+    "topic": "Active",
+    "purpose": "testing 3",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D097QSLPFRP",
+    "name": "@natalien",
+    "topic": "",
+    "purpose": "DM with Natalie Nichols",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C01382SKQ4X",
+    "name": "#war-room",
+    "topic": "Incident Runbook:\n\u003chttps://script.google.com/a/macros/crossnokaye.com/s/AKfycbw372YQGRTXqkQcviAE1qZTC2qnOIMweTF0707RH9vkCsqLtptHvXqDTnJM9sqK7Z8R/exec\u003e",
+    "purpose": "For fighting fires in Production.",
+    "memberCount": 77,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C042ES5E76F",
+    "name": "#team-ops",
+    "topic": "",
+    "purpose": "Field Ops",
+    "memberCount": 72,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05UDCV53FG",
+    "name": "#sales-enablement",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06ENLCLHD2",
+    "name": "#fun-books",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 25,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08S0BK1D63",
+    "name": "#deal-jbs---energy-conservation",
+    "topic": "Associated deal record: JBS - Prepared Foods",
+    "purpose": "Associated deal record: JBS - Prepared Foods",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090LQ6DBFX",
+    "name": "#deployment-lineage-portland-sacramentostreet-or",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C092VUVVB8C",
+    "name": "#deal-arcadia-cold-storage",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03PB5SNMJ8",
+    "name": "#proj-simulation-report",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04T01K2WGK",
+    "name": "#jobs_sr-software-engineer-platforms",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08LTDB5V6C",
+    "name": "#customer-training-and-webinars",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091V92SR0E",
+    "name": "#deal-tyson---amarillo-forward-warehouse-tx",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/39037043318/|Tyson - Amarillo (Forward Warehouse), TX\u003e",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D092D1CTG64",
+    "name": "@emily",
+    "topic": "",
+    "purpose": "DM with Emily Cardanini",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C090C94EHQV",
+    "name": "#deployment-lineage-grandisland-ne",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090EV5CQN6",
+    "name": "#deployment-lineage-pasco-industrialway-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091364BNLC",
+    "name": "#proj-ticketing-flow",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 14,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03Q4BPUHKQ",
+    "name": "#proj-carbon",
+    "topic": "",
+    "purpose": "Project to correlate carbon emissions savings w/ energy savings",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03R61LAMEK",
+    "name": "#proj-entitlements",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C044A57GJTV",
+    "name": "#fun-cat-people",
+    "topic": "",
+    "purpose": "For those practicing the 5000-year tradition of cat domestication :black_cat:",
+    "memberCount": 34,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07QRJ763TR",
+    "name": "#deployment-dualcool-steelharbor",
+    "topic": "",
+    "purpose": "Adding a hardware agent to the test rack, with access to hardware controllers",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08QYP3B2JH",
+    "name": "#deal-tyson---council-bluffs-prepared-ia",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/22794475325/|Tyson - Council Bluffs Prepared, IA\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/22794475325/|Tyson - Council Bluffs Prepared, IA\u003e",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RT51BXFC",
+    "name": "#atlas-rfi-east-9-justin-benfield",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08VCLXDGHM",
+    "name": "#deployment-lineage-laporte-houstonport-porter-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090QRSE66M",
+    "name": "#deployment-lineage-conklin-215broomecp-dardenconklin-foodservice-ny",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03FPAR5822",
+    "name": "#fun-pickleball",
+    "topic": "",
+    "purpose": "for those CK Pickleball players, the #1 growing sport in America",
+    "memberCount": 21,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0906UU9YKG",
+    "name": "#deployment-lineage-chicago-geneva-il",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09515MNZE1",
+    "name": "#lineage-logan-twp-nj-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0145PC3REX",
+    "name": "#pulse",
+    "topic": "",
+    "purpose": "keep an eye on whats happening around CrossnoKaye",
+    "memberCount": 105,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08R9DBMZAP",
+    "name": "#lineage-brockport-2-bic-ny-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RX2RMABT",
+    "name": "#atlas-rfi-west-1-and-8-aaron-hawkins",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09091TT5B4",
+    "name": "#deployment-lineage-college-park-atlanta-ga",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09ALMBQYBC",
+    "name": "#lineage-fall-river-ma-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0404GQK9GW",
+    "name": "#deployment-logansport",
+    "topic": "",
+    "purpose": "Lineage Logansport Installation Channel",
+    "memberCount": 49,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C068KF76138",
+    "name": "#deployment-pac-notifications",
+    "topic": "",
+    "purpose": "Channel to track PAC deploys for sites, and info on how to rollback if needed.",
+    "memberCount": 37,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02EW6RKCMD",
+    "name": "#cloud-platform",
+    "topic": "",
+    "purpose": "Notifications from the `platform` Cloud cluster",
+    "memberCount": 14,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0496HDQUAJ",
+    "name": "#carnot-cyclers",
+    "topic": "",
+    "purpose": "\u003c@U03V93Z5F9S\u003e’s greatest naming achievement.",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07EJC683LP",
+    "name": "#deployment-lineage-henry-clay",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 44,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0906P2MUP5",
+    "name": "#deployment-lineage-universitypark-il",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C099LHJ4J8N",
+    "name": "#deal_boarshead",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090XD6M8HW",
+    "name": "#deployment-lineage-richland-polar-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09104TTX8R",
+    "name": "#deployment-lineage-seattle-michigan-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08S3P3NYHY",
+    "name": "#deal-cold-link-logistics---sioux-city-pilot",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08T7ECEKL3",
+    "name": "#configuration-errors",
+    "topic": "",
+    "purpose": "This is the place to discuss any configuration errors encountered while creating site narrative",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08UZCVS83X",
+    "name": "#deployment-lineage-linden-nj",
+    "topic": "",
+    "purpose": "tent UAT date: week of 6/9",
+    "memberCount": 61,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09097QEZ8A",
+    "name": "#deployment-lineage-chicago-damen-il",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 26,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090L282RU7",
+    "name": "#deal-albertsons---atlas-for-dcs",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/38774289019/|Albertsons - ATLAS for DC's\u003e",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C036E9Z8U3S",
+    "name": "#sme-feedback",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 59,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03BVCXQ3N3",
+    "name": "#fullstory",
+    "topic": "",
+    "purpose": "this channel is a place to post fullstory recordings of our customers using our product to solve problems",
+    "memberCount": 18,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C046ZD4NSKB",
+    "name": "#team-control-systems-alerts",
+    "topic": "",
+    "purpose": "Channel for production alerts specific to the Control Systems team",
+    "memberCount": 32,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05B21M2KGE",
+    "name": "#proj-temp-report",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05SVC5G490",
+    "name": "#proj-mnv",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 27,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08U0ANLL22",
+    "name": "#deal_gordon_food_services",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D091MMN2153",
+    "name": "@cleary",
+    "topic": "",
+    "purpose": "DM with Cleary",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C01BTNN38B0",
+    "name": "#ops-atlas-userdocs",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 19,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04J4PYGK6W",
+    "name": "#deployment-us_foods-loveland_co",
+    "topic": "",
+    "purpose": "US Foods Loveland CO",
+    "memberCount": 55,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0906V6RM2S",
+    "name": "#deployment-lineage-unadilla-ga",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090LABCVPF",
+    "name": "#deployment-lineage-elpaso-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D099RMMR16F",
+    "name": "@tanvi.mehta",
+    "topic": "",
+    "purpose": "DM with Tanvi Mehta",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D092JAUJHTL",
+    "name": "@katiemac",
+    "topic": "",
+    "purpose": "DM with Katie McFarland",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D08U84GM4B1",
+    "name": "@wf_bot_a05v8cksk28",
+    "topic": "",
+    "purpose": "DM with Welcome Bot",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C01ANCRSX43",
+    "name": "#innovationsummit",
+    "topic": "Discuss updates, planning and ideas for the 2025 Innovation Summit on February 18-20th!",
+    "purpose": "",
+    "memberCount": 31,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03S2AP61HU",
+    "name": "#savings-oxnard",
+    "topic": "",
+    "purpose": "testing purposes for automating energy savings calculation",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06R0CEST7Y",
+    "name": "#deployment-lineage-sharon",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 39,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08NTKR2G4F",
+    "name": "#deal-dfa---atlas",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/36134987180/|DFA - Atlas\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/36134987180/|DFA - Atlas\u003e",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090A7BLEMT",
+    "name": "#deployment-lineage-jacksonville-doolittle-fl",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C092T7HHVH7",
+    "name": "#deployment-lineage-vernon5-e-vernon2035-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D0931LTS4CX",
+    "name": "@crossno",
+    "topic": "",
+    "purpose": "DM with Jesse Crossno",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C02B9R6NV9U",
+    "name": "#tech-it-security",
+    "topic": "",
+    "purpose": "IT and security discussion",
+    "memberCount": 13,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04R4619DJ4",
+    "name": "#proj-lab-test-system",
+    "topic": "",
+    "purpose": "Channel to discuss the the build out of a complete test control system, for testing and troubleshooting.",
+    "memberCount": 15,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C085NLH5T3P",
+    "name": "#product-feedback-tracker",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0905V668M9",
+    "name": "#deployment-lineage-mcdonough-200kingmill-ga",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D091VJY1MSS",
+    "name": "@nick",
+    "topic": "",
+    "purpose": "DM with Nick Mason",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C03ND91QF46",
+    "name": "#proj-condenser-refactor",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08UU5DNSLU",
+    "name": "#deal-smithfield-foods",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/38264011119/|Smithfield Foods\u003e",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09094WUXS6",
+    "name": "#deployment-lineage-orefield-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 36,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03LHLNE069",
+    "name": "#proj-bip-button",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0440HDBBEH",
+    "name": "#fun-this-old-house",
+    "topic": "",
+    "purpose": "Support group for those that own (or have owned) an old house :smile:",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C051HBL70RK",
+    "name": "#proj-io-status",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 33,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05JMJQJQGZ",
+    "name": "#discovery-science-automation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05U8D7CNSH",
+    "name": "#proj-mobile",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 12,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08KTF8FV9T",
+    "name": "#proj-blueprint-first-adoption",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 30,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08M85CS3PW",
+    "name": "#proj-agent-resiliency",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 17,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01BD0P8M8X",
+    "name": "#product-customer-interviews",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 20,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02MLG1TT7F",
+    "name": "#cloud-datascience",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06Q59CS5QT",
+    "name": "#deployment-lineage-rialto",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 41,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07E5E5RNP7",
+    "name": "#proj-mega-squad",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 64,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090EH27U58",
+    "name": "#deployment-lineage-chicago-batavia-il",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08VBF2DRL7",
+    "name": "#deployment-lineage-conklin-101broomecp-foodservice-ny",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0944N0JXV0",
+    "name": "#lineage-louisville-ky-industry-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09AGJ44L9Y",
+    "name": "#cloud-kubero",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04HT7D3DNU",
+    "name": "#deployment-watsonville-hilltop",
+    "topic": "",
+    "purpose": "Channel for Lineage Watsonville Hilltop agent, to be installed in 2023 concurrent to new control panels provided by Preston Refrigeration and Nelson Electric",
+    "memberCount": 52,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PMBH0ERG",
+    "name": "#lineage-portsmouth-va-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090NTJCE7L",
+    "name": "#deployment-lineage-seattle-garfieldbld391-392-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0912948Q48",
+    "name": "#deployment-lineage-hialeah-gardens-miami4-fl",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04J4JAJR35",
+    "name": "#sowsandpos",
+    "topic": "",
+    "purpose": "Here's where we will post signed SOW's, PO's and CER's",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PD3Q9BS7",
+    "name": "#deal-americold---anaheim-ca",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/34494924555/|Americold - Anaheim, CA\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/34494924555/|Americold - Anaheim, CA\u003e",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08V6MVMSJK",
+    "name": "#deployment-lineage-quincy-columbia-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RNPTRD9C",
+    "name": "#atlas-rfi-west-12-13-matthew-lee",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0942AH3LCV",
+    "name": "#deployment-another-test-site---ck",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C097JTJRPND",
+    "name": "#deal-conagra",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RYDGFGKE",
+    "name": "#atlas-rfi-d2c-east-6-leased-derek-troha",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03RNEZELKH",
+    "name": "#proj-tls",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04J4Q35LJE",
+    "name": "#deployment-us_foods-indianapolis",
+    "topic": "",
+    "purpose": "US Foods Indianapolis IN\n(sometimes referred to as Fishers IN)",
+    "memberCount": 57,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C052W4UD4BA",
+    "name": "#tooling_agent-initialization",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07TU47FTM1",
+    "name": "#proj-compressor-sequencer",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C093QA5EYDD",
+    "name": "#deal-test-site---ck",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C099XS3FCK1",
+    "name": "#warroom-testing-next-phase",
+    "topic": "Incident: testing next phase",
+    "purpose": "Incident management channel for testing next phase",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D092WFUT068",
+    "name": "@mark.foley",
+    "topic": "",
+    "purpose": "DM with Mark Foley",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C08R6MW2XPG",
+    "name": "#deal-labatt-food-services",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/36893011019/|Labatt Food Services\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/36893011019/|Labatt Food Services\u003e",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0906DFQ606",
+    "name": "#deployment-lineage-elizabeth-nj",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06AJDX2SSJ",
+    "name": "#deployment-lineage-everett",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 48,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0916RJK0MC",
+    "name": "#proj-deploy-system",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 17,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D098MNWCKCL",
+    "name": "@jessica",
+    "topic": "",
+    "purpose": "DM with Jessica",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D094VQCLQG1",
+    "name": "@sarahdorny",
+    "topic": "",
+    "purpose": "DM with Sarah Greep",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C03DL2GLZQA",
+    "name": "#site-pipeline-info",
+    "topic": "",
+    "purpose": "All info related to sites",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C059BEXS84E",
+    "name": "#proj-dave-ai",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 15,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05K0FE4AUU",
+    "name": "#proj-equipment-libraries",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 14,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08U1704596",
+    "name": "#lineage-macon-ga-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090F5WQX9Q",
+    "name": "#deployment-clemens-hatfield-pa",
+    "topic": "",
+    "purpose": "Tent. UAT: August",
+    "memberCount": 41,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C033LHGQUTC",
+    "name": "#deployment-innovative",
+    "topic": "",
+    "purpose": "Discussion channel for Innovative Cold site deployment",
+    "memberCount": 54,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04RNCDRH4J",
+    "name": "#proj-condenser-sequencer",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 23,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07STGP1RCY",
+    "name": "#proj-alarm-setpoint-editor",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08H8UYSBLY",
+    "name": "#proj-agent-kick",
+    "topic": "",
+    "purpose": "Working group to plan and execute Agent resets on existing ATLAS sites. (and Lineage IT-related requirement updates)",
+    "memberCount": 15,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PCFQ7JQ5",
+    "name": "#deal-americold---ontario-ca-building-1",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/21006158701/|Americold - Ontario, CA (Building 1)\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/21006158701/|Americold - Ontario, CA (Building 1)\u003e",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RK7MHW9L",
+    "name": "#atlas-rfi-east-10",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RSFX20GM",
+    "name": "#atlas-rfi-d2c-west-3-carlos-vazquez",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090NV8GNE6",
+    "name": "#deployment-lineage-manteca-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05N1469D2Q",
+    "name": "#atlas-lineage-api-internal",
+    "topic": "\u003chttps://docs.google.com/document/d/1BmF0nxufn5LFAXUu5BfuwADtc5JupmsKFD_tymS6YNI/edit?usp=sharing\u003e",
+    "purpose": "",
+    "memberCount": 20,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C097CKYLE9G",
+    "name": "#lineage-boonville-in-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09AZ07E5HP",
+    "name": "#lineage-milwaukee-wi-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D091GGB7PB5",
+    "name": "@google_calendar",
+    "topic": "",
+    "purpose": "DM with Google Calendar",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C04KL6M7553",
+    "name": "#proj-calibration-page",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 17,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C061KVAADFU",
+    "name": "#hubspot-ticketing",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 34,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08QSLKMCUA",
+    "name": "#proj-gaia-equipment-browser",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 23,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08R90YLW9M",
+    "name": "#atlas-rfi-west-7-10-lfss",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09098R159Q",
+    "name": "#deployment-lineage-lithia-springs-watlanta-ga",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C047YGSJ1A4",
+    "name": "#proj-power-metering",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 34,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0829DZBTLY",
+    "name": "#proj-lineage-offline-issues",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090010SY81",
+    "name": "#deployment-lineage-jersey-city-100-nj",
+    "topic": "",
+    "purpose": "UAT planned for week of 6/9",
+    "memberCount": 57,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0901QQJTDL",
+    "name": "#deployment-lineage-gadsden-al",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02GHLE3C3X",
+    "name": "#remotefolks",
+    "topic": "",
+    "purpose": "wanted to make an easy way to communicate with remote employees",
+    "memberCount": 48,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C089V3ZMU4B",
+    "name": "#proj-beyond-energy-savings",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PP0KPQCS",
+    "name": "#deployment-tyson-rogers-tdc",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 29,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08Q9CSND8C",
+    "name": "#dashboard-showcase",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090ETLFNLA",
+    "name": "#deal-congebec---atlas",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/38615277064/|Congebec - ATLAS\u003e",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090RNCQXUH",
+    "name": "#deployment-lineage-columbus-lockbournerd-oh",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091DC9KLJC",
+    "name": "#proj-hubspot-user-integration",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09370GFFDM",
+    "name": "#deployment-americold-victorville-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 38,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03DP1VNEUF",
+    "name": "#agents-cold-link",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08QAEXLBDM",
+    "name": "#deal-us-foods--seabrook-nh",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/34234637666/|US Foods – Seabrook, NH\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/34234637666/|US Foods – Seabrook, NH\u003e",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09069ARZNF",
+    "name": "#deployment-lineage-allentown-ruppsville-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C095B54PNTE",
+    "name": "#boars_head_deal",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D097Y7SDNMU",
+    "name": "@greg.lanza",
+    "topic": "",
+    "purpose": "DM with Greg Lanza",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D097XNU990E",
+    "name": "@hubspot2",
+    "topic": "",
+    "purpose": "DM with HubSpot",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D093FJ867GA",
+    "name": "@silvestr",
+    "topic": "",
+    "purpose": "DM with Silvestr Zhuk",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C015AQ1HRM4",
+    "name": "#revops-archive",
+    "topic": "",
+    "purpose": "revops + CK surf team",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C015YM5SB54",
+    "name": "#product",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 56,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03LKHZ8HMG",
+    "name": "#proj-fault-standardization",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 12,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03NEJQL3DF",
+    "name": "#proj-quantum-hd-translation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06NMB84BKP",
+    "name": "#customer-conversations",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PGRUM5T2",
+    "name": "#deal-us-foods---albany-ny",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/22935325797/|US Foods - Albany, NY\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/22935325797/|US Foods - Albany, NY\u003e",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08UYE2R5JR",
+    "name": "#deal--americold---manchester-pa",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/29371095164/| Americold - Manchester, PA\u003e",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091PTAKFEJ",
+    "name": "#deployment-lineage-mcdonough-350kingmill-ga",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02GP1067TJ",
+    "name": "#deployment-nordic",
+    "topic": "\u003chttps://crossnokaye.atlassian.net/issues/?filter=10067\u003e",
+    "purpose": "",
+    "memberCount": 51,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03SRH1C29W",
+    "name": "#proj-eai",
+    "topic": "",
+    "purpose": "This channel is to discuss the productization of EAI",
+    "memberCount": 70,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09AG8RQ6CA",
+    "name": "#warroom-migration-test",
+    "topic": "Incident: migration test",
+    "purpose": "Incident management channel for migration test",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01TR7SA9MG",
+    "name": "#agents-crossnokaye",
+    "topic": "",
+    "purpose": "Agent communications",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06ESFX0HR8",
+    "name": "#proj-ux-facility-configs",
+    "topic": "Improvements, enhancements, \u0026amp; eventual replacement of the GitHub repo.",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06Q132FGN9",
+    "name": "#proj-compressed-air-systems",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090Y8E4EP2",
+    "name": "#deployment-lineage-sandston-corrugated-va",
+    "topic": "",
+    "purpose": "Target UAT is August",
+    "memberCount": 34,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01J38DEM6U",
+    "name": "#applied-science",
+    "topic": "\u003chttps://meet.google.com/yex-tzqu-bfv\u003e\n\nInfrastructure: \u003chttps://meet.google.com/rkp-wwtq-mmn\u003e\nPlatform: \u003chttps://meet.google.com/geo-qcuq-jsy\u003e\nControl Systems: \u003chttps://meet.google.com/jhg-dqst-azd\u003e\nUser Exp: \u003chttps://meet.google.com/hjm-gmgj-ndm\u003e",
+    "purpose": "",
+    "memberCount": 75,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C024ZFFDACU",
+    "name": "#agents-lineage",
+    "topic": "",
+    "purpose": "Lineage Agents",
+    "memberCount": 12,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RT6UJKV3",
+    "name": "#atlas-rfi-east-478191113-and-d2c-ray-urban",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090F28KCCS",
+    "name": "#deployment-lineage-mountpleasant-ia",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0176013EBS",
+    "name": "#deployment-riverside",
+    "topic": "The channel that is no longer missing a 't'.",
+    "purpose": "",
+    "memberCount": 73,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03DBHMHBEJ",
+    "name": "#bird-buddies",
+    "topic": "",
+    "purpose": "This is the place for people who like birds!",
+    "memberCount": 23,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04G0PD4KR7",
+    "name": "#fun-tabletop-rpgs",
+    "topic": "",
+    "purpose": "A channel for talking about tabletop RPGs like D\u0026amp;D.",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06SEBMH613",
+    "name": "#proj-facility-health",
+    "topic": "",
+    "purpose": "\u003chttps://meet.google.com/opa-vvtv-cte\u003e",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08M7DC3VTN",
+    "name": "#proj-savant-rules",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06UHJSUX09",
+    "name": "#fun-ai-art",
+    "topic": "Please make sure to include the software and prompt you used to create the art!",
+    "purpose": "",
+    "memberCount": 15,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08UC00U7LM",
+    "name": "#agent-team",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08VCL1KZB9",
+    "name": "#deployment-lineage-neworleans-jourdan-la",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02DU6B4SSK",
+    "name": "#cloud-sandbox",
+    "topic": "",
+    "purpose": "Notifications from the `sandbox`, `janeway`, and `datascience` Cloud clusters",
+    "memberCount": 39,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02G1QSB5KN",
+    "name": "#agents-trident",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0503TTC4F2",
+    "name": "#deployment-us_cold-denton_tx",
+    "topic": "NOTE: Denton is not under Atlas Control.",
+    "purpose": "Channel for US Cold facility in Denton TX -- NOTE: NO LONGER UNDER ATLAS CONTROL.",
+    "memberCount": 55,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05PUA69HMG",
+    "name": "#proj-uat-plan",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C086V7AS3QT",
+    "name": "#proj-narrative-templates-functions",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 25,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08H3PGALHZ",
+    "name": "#ck-sails",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 23,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RX0T2SRG",
+    "name": "#atlas-rfi-d2c-west-3-carlos-vazquez",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0905ULK0S1",
+    "name": "#deployment-lineage-tacoma-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C042Y00B7LM",
+    "name": "#proj-tech-room",
+    "topic": "",
+    "purpose": "Fixes for the tech room",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04TL89NGV7",
+    "name": "#why-saas",
+    "topic": "",
+    "purpose": "Developing the commercial case for SaaS controls.",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05AB9BJGQM",
+    "name": "#monthly-atlas-email",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05PKTT8BPD",
+    "name": "#proj-site-tuning",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 19,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0686JMFPU4",
+    "name": "#advent-of-code-2023",
+    "topic": "",
+    "purpose": "2023 Advent of Code: \u003chttps://adventofcode.com/2023/leaderboard\u003e\nLeaderboard ID: 3310919-2cc370d0",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07MGP57S8G",
+    "name": "#americold-corporate",
+    "topic": "",
+    "purpose": "Americold Corporate channel created to log conversations about the ATLAS roll out to other Americold sites.",
+    "memberCount": 37,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08N2SMEPEZ",
+    "name": "#reta-nwa-conference",
+    "topic": "",
+    "purpose": "Planning for RETA NWA April 23-25 in Springdale, Arkansas",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08VCJD1QJ3",
+    "name": "#deployment-lineage-twinfalls-southpark-id",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03C33GP02X",
+    "name": "#proj-optimized-suction-pressure",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06NT16S1K9",
+    "name": "#proj-building-shutdown",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 25,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0905G9AJ14",
+    "name": "#deployment-lineage-hialeah-gardens-miami3-fl",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0912R7SMR6",
+    "name": "#deployment-lineage-wilmington-designfrozen-redistribution-il",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06207RHYUC",
+    "name": "#crossnokaye-imply",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 36,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D092PG0GP1U",
+    "name": "@timothy",
+    "topic": "",
+    "purpose": "DM with Timothy Hancock",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C04PZSDP682",
+    "name": "#jobs_customer-service-manager_hire",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05MGJTAPGT",
+    "name": "#proj-ds",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 29,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08R41TMVB6",
+    "name": "#lineage-brockport-3-sic-ny-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090R58D4GZ",
+    "name": "#deployment-lineage-jacksonville-dignan-fl",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D08UPR69Z9S",
+    "name": "@j.nelson",
+    "topic": "",
+    "purpose": "DM with Josh Nelson",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C02EMJ1CR0R",
+    "name": "#cloud-production",
+    "topic": "",
+    "purpose": "Notifications from the `production` Cloud cluster",
+    "memberCount": 46,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05426FDZJ4",
+    "name": "#deployment-watsonville-cascade",
+    "topic": "",
+    "purpose": "All things related to the ATLAS agent controlling the Lineage Watsonville building on Cascade",
+    "memberCount": 61,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05AN8NPZDM",
+    "name": "#deployment-san-leandro",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 47,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C063VD9S5UK",
+    "name": "#proj-training",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06DFKKCS85",
+    "name": "#ai-tools",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 20,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C076QAGAL5B",
+    "name": "#deployment-lineage-macon",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 20,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08Q0EBCAMT",
+    "name": "#deal-americold---victorville-ca",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/21006498227/|Americold - Victorville, CA\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/21006498227/|Americold - Victorville, CA\u003e",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "CV7JJ7DGR",
+    "name": "#tech-github",
+    "topic": "",
+    "purpose": "Activity from Github",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03MEBL5FQC",
+    "name": "#proj-agent-services",
+    "topic": "",
+    "purpose": "Discussion around agent service implementations",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08M8A3CUBC",
+    "name": "#deployment-tyson-ottawa-dc-il",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 52,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090EJZL327",
+    "name": "#deployment-lineage-omaha-renfrowest-ne",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090ERD6A58",
+    "name": "#deployment-lineage-louisville-winstead-ky",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03MR62UTQE",
+    "name": "#sales-deck",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03TURDT2LU",
+    "name": "#platform-science",
+    "topic": "\u003chttps://docs.google.com/spreadsheets/d/1xthJrNOmLzXDOnLPQpF57u7__prkJfB1E95BnxgIzRQ/edit?usp=sharing\u003e",
+    "purpose": "",
+    "memberCount": 44,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07H4E978PM",
+    "name": "#fun-holidaypartybadge",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090787EWRL",
+    "name": "#deployment-lineage-dallas-sunnyvale-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0907EWJXJB",
+    "name": "#deployment-lineage-terrell-airportroad-dardendallas-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C021T1HFB6Y",
+    "name": "#facility-config",
+    "topic": "",
+    "purpose": "team space for determining how to speed up facility configuration and setup",
+    "memberCount": 12,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06L85R55SP",
+    "name": "#deployment-lineage-vernon",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 42,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08HKUD3PMF",
+    "name": "#journal-club",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09225PL24A",
+    "name": "#deal-americold---allentown-pa---renewal-2025---renewal",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/39037735726/|Americold - Allentown, PA - Renewal (2025) - Renewal\u003e",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0937RDNTA5",
+    "name": "#deal-americold---ontario-ca-building-1---first-renewal",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/39252522286/|Americold - Ontario, CA (Building 1) - First Renewal\u003e",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08MUTP85LH",
+    "name": "#install-costing",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08QBUB5NHX",
+    "name": "#lineage-vernon-ca-bandini-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C012Q0APDMH",
+    "name": "#tech-golang",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 34,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C020P50SMUM",
+    "name": "#agents-office",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 15,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06ART6F8PN",
+    "name": "#proj-dr-houston",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090FRP38B0",
+    "name": "#deployment-lineage-sanantonio-profit-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0945FWCWBW",
+    "name": "#deal-test-facility---crossnokaye",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C094JSD8ZM1",
+    "name": "#deal-americold---sioux-city-2900-murray-ia",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C8W1H07UY",
+    "name": "#random",
+    "topic": "Non-work banter and water cooler conversation",
+    "purpose": "A place for non-work-related flimflam, faffing, hodge-podge or jibber-jabber you'd prefer to keep out of more focused work-related channels.",
+    "memberCount": 111,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08SJEF7J3W",
+    "name": "#atlas-rfi-west-5-lfss-redi-ralph-fico",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0937QZ1TLH",
+    "name": "#deal-americold---victorville-ca---first-renewal",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/39236575642/|Americold - Victorville, CA - First Renewal\u003e",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0939VDFZ8C",
+    "name": "#shoutouts",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 107,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03A90RJ9PA",
+    "name": "#intelligent-defrost",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C098ZT9QDJP",
+    "name": "#warroom-bill-testing-even-more-funkiness",
+    "topic": "Active",
+    "purpose": "Progress on some things though",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05MXDF054N",
+    "name": "#proj-base-control-eai-interface",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 21,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08NX97R49G",
+    "name": "#deployment-tyson---eagle-mountain-ut",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/22803415159/|Tyson - Eagle Mountain, UT\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/22803415159/|Tyson - Eagle Mountain, UT\u003e",
+    "memberCount": 41,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0906Q61CHL",
+    "name": "#deployment-lineage-olathe-167street-shedgelane-ks",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D09AZNZFLRF",
+    "name": "@scott.kimlinger",
+    "topic": "",
+    "purpose": "DM with Scott Kimlinger",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C04H91RH8QP",
+    "name": "#team-revops",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 27,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06KP7SFAP7",
+    "name": "#re-e2e",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C089CD6P93J",
+    "name": "#fun-3d-printing",
+    "topic": "",
+    "purpose": "CK 3D Printing enthusiasts",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09062Z1JLF",
+    "name": "#deployment-lineage-centralia-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06AT8BKKLM",
+    "name": "#product-tickets",
+    "topic": "",
+    "purpose": "Notifications for when Zendesk Tickets get tagged for product",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PNKZJJ9Y",
+    "name": "#pr-comms",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RXMSN3B4",
+    "name": "#atlas-rfi-west-4-gary-griffis",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01EEGDU3GX",
+    "name": "#sb-in-office",
+    "topic": "",
+    "purpose": "Anything relating to the Santa Barbara office",
+    "memberCount": 70,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07657T6D7V",
+    "name": "#proj-econopt",
+    "topic": "",
+    "purpose": "To coordinate economic optimization app development + sharing progress with everyone. Link to current dashboard: \u003chttp://abstractfactory:8050/econ-opt-dashboard\u003e",
+    "memberCount": 14,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07LM9L96HM",
+    "name": "#deployment-lineage-stevens-point",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 20,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0907B1JU30",
+    "name": "#deployment-lineage-fortworth-goldspike-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090NQXGC64",
+    "name": "#deployment-lineage-newark-nj",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 33,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C099JPB95MJ",
+    "name": "#4th-floor-ck",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 17,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C016HTDGA87",
+    "name": "#test-spam",
+    "topic": "",
+    "purpose": "test team",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02GDHJJUD8",
+    "name": "#alerts-non-production",
+    "topic": "",
+    "purpose": "Non-production alerts",
+    "memberCount": 21,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07LYV8R2KF",
+    "name": "#deployment-lineage-hart",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 35,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C098NELMJBZ",
+    "name": "#warroom-bill-testing-more-stuff",
+    "topic": "Active",
+    "purpose": "Bill testing more stuff",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03EJE3Q7EJ",
+    "name": "#deployment-watsonville-walker",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 49,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0993TT352Q",
+    "name": "#warroom-bill-test-t4",
+    "topic": "Active",
+    "purpose": "Yet another test of incident channel creation",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D08UKTE9YJ1",
+    "name": "@polly",
+    "topic": "",
+    "purpose": "DM with Polly",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C01CSDG5011",
+    "name": "#alerts",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 27,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02REUXU24F",
+    "name": "#deployment-henderson",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 57,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03MF4HF3EG",
+    "name": "#proj-process-view",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 21,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08SESUBJ2V",
+    "name": "#atlas-rfi-east-3-4-5",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09013UQC03",
+    "name": "#deployment-lineage-hillsborough-sunnymeade-nj",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 19,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090170S33M",
+    "name": "#deployment-lineage-springfield-oh",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 28,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C049G1835C7",
+    "name": "#proj-gemini",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 37,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05HNDGHKPV",
+    "name": "#ck-parents",
+    "topic": "",
+    "purpose": "Our mission is to create a supportive and connected community for parents, where we can share experiences, provide advice, and offer encouragement as we navigate the joys and challenges of parenting together.",
+    "memberCount": 14,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05R96J5Q6P",
+    "name": "#proj-pid",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 21,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C094SD7GLMA",
+    "name": "#deal-americold---sioux-city-2640-murray-ia",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01MD5VR9PE",
+    "name": "#cust-tyson",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C077ABXSZED",
+    "name": "#deployment-lineage-smithfield",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 51,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C078BBN44MN",
+    "name": "#proj-dashboard",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07PXQS37DY",
+    "name": "#proj-caml-diff",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0905VDUMAA",
+    "name": "#deployment-lineage-cranberry-township-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0906KCB0Q5",
+    "name": "#deployment-lineage-fall-river-ma",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 36,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02DU7Y9RFZ",
+    "name": "#cloud-office",
+    "topic": "",
+    "purpose": "Notifications from the `office` Cloud cluster",
+    "memberCount": 44,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03MSQZSWVA",
+    "name": "#monthly-data-and-analytics",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C046WRLAF3L",
+    "name": "#sig-infrastructure-alerts",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 14,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0650D8FC8Y",
+    "name": "#walmart",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08D08S7LCQ",
+    "name": "#proj-customer-journey",
+    "topic": "",
+    "purpose": "Confirming customer touchpoints currently, working towards optimization. (SOW signature \u0026gt; UAT \u0026gt; Ongoing support)",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0906C62Q1H",
+    "name": "#deployment-lineage-hazleton-northparkdrive-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0912NDB73J",
+    "name": "#deployment-lineage-newcastle-ecommerce-de",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D094CJ75ECQ",
+    "name": "@perry",
+    "topic": "",
+    "purpose": "DM with Perry Evoniuk",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C0901TU1JES",
+    "name": "#uat-lineage-new-castle-de",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0906UCPG83",
+    "name": "#deployment-lineage-laporte-hwy225westgulf-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090KNZHGCD",
+    "name": "#deployment-lineage-lynden-curtmaberry-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C099K833ND7",
+    "name": "#warroom-bill-streamlining-test",
+    "topic": "Active",
+    "purpose": "bill streamlining test",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C015RL04Q64",
+    "name": "#revops-marketing",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01RS0DLT7V",
+    "name": "#deployment-oxnard",
+    "topic": "\u003chttps://docs.google.com/document/d/1U7D51l5-QK5LZOEhlepLin2rdXVWBxWT3aNVBKsmzGw/view\u003e\n\n\u003chttps://meet.google.com/gmn-cvwg-gcy?authuser=0\u003e",
+    "purpose": "",
+    "memberCount": 65,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05H16C2HF1",
+    "name": "#sb-half-marathon",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 28,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08V7SVKPT4",
+    "name": "#deal-perdue---southeast-atlas",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/38370330641/|Perdue - SouthEast ATLAS\u003e",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0913R684NL",
+    "name": "#deployment-lineage-perth-amboy-fayette-nj",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "CPXEPNGNP",
+    "name": "#fun-statsclub",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 32,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05QRQ338KW",
+    "name": "#plots-that-tell-a-story",
+    "topic": "ADS and PID Tuning",
+    "purpose": "This channel is for sharing plots where the only conclusion that can be drawn is so evident and striking that it virtually tells its own story. Stories of tight control, vast energy savings, and omniscient EnergyAI are particularly sought after.",
+    "memberCount": 42,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08UMSY2CLF",
+    "name": "#deployment-lineage-logan-twp-nj",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 60,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03Q64Y1PNG",
+    "name": "#proj-tooltips",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04FJHEUWHE",
+    "name": "#sig-reliability-enablement",
+    "topic": "",
+    "purpose": "Sig-Reliability-Enablement worries about things that might go wrong",
+    "memberCount": 42,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08T5FRQKGE",
+    "name": "#lineage-westfield-ma-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08V70XHK0X",
+    "name": "#deployment-lineage-savannah-tremont-ga",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090FRJEWH1",
+    "name": "#deployment-lineage-sanantonio-frostbank-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D095HFQSAFJ",
+    "name": "@lauren",
+    "topic": "",
+    "purpose": "DM with Lauren Contreras",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C058A4WAR9C",
+    "name": "#ucsb-control-theory-and-optimization",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05V2BF4VGU",
+    "name": "#proj-control-config",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 59,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PMG835S7",
+    "name": "#lineage-chicago-il-ann-lurie-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090F2TFQHG",
+    "name": "#deployment-lineage-dodge-city-ks",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06QSDXQ2BD",
+    "name": "#proj-weekly-site-deploys",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C044ASG6AQJ",
+    "name": "#dog-people",
+    "topic": "",
+    "purpose": "A place for dog people to share pictures, videos, and any other dog related content.",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C065U75UFLL",
+    "name": "#deployment-salem-henningsen",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 56,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09458U3T8C",
+    "name": "#deal-test-deal---crossnokaye",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05AEH8D35L",
+    "name": "#proj-matterport",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08V6SAUPHU",
+    "name": "#deployment-lineage-new-castle-de",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 36,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09A49J5NHZ",
+    "name": "#warroom-testing-major-regression",
+    "topic": "Incident: testing major regression",
+    "purpose": "Incident management channel for testing major regression",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05PDTPFYMC",
+    "name": "#proj-org-facility-agent-management",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 22,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07P2MS4CV6",
+    "name": "#deployment-lineage-portsmouth",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 33,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08NJDM5RC6",
+    "name": "#deal---tyson---rogers-chickn-quick-ar",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/35893996586/|Tyson - Rogers (Chick'n Quick), AR\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/35893996586/|Tyson - Rogers (Chick'n Quick), AR\u003e",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C051L6GSVNF",
+    "name": "#proj-user-management",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 47,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0907CDRGUE",
+    "name": "#deployment-lineage-iowacity-ia",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090LH48QUR",
+    "name": "#deployment-lineage-charleston-remount-sc",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D091XMA7G5V",
+    "name": "@taryn",
+    "topic": "",
+    "purpose": "DM with Taryn",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C04ME43TT2A",
+    "name": "#proj-left-nav",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07L1TEL2MB",
+    "name": "#deployment-lineage-sodus",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 39,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090S4A1HTK",
+    "name": "#deployment-lineage-othello-eastlee-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C092EJ43KD0",
+    "name": "#deployment-lineage-edgerton-181ststreet-ks",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0949974KMY",
+    "name": "#deal-crossnokaye---santa-barbara-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D093PE07WF7",
+    "name": "@matt",
+    "topic": "",
+    "purpose": "DM with Matt Khachadoorian",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C01GDKHJV97",
+    "name": "#alerts-working-group",
+    "topic": "Runbook on facility alerts:\n\u003chttps://docs.google.com/document/d/19iCIlmW4WN-8fimPiva33Oh1uZ5Duq_Qf_j_ahta2yk/edit#heading=h.x43yfo8rc1gg\u003e",
+    "purpose": "This is the group of people across Science, Engineering, Product, and Design that will continue to work on Alerts. These people need to be informed when changes are made.",
+    "memberCount": 20,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03H3LK9Y4W",
+    "name": "#user-feedback",
+    "topic": "",
+    "purpose": "Let’s use this channel as a location to share *user feedback received that can be fed directly into the product.\n\n*user = current \u0026amp; prospective!",
+    "memberCount": 15,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090PTA2918",
+    "name": "#deployment-lineage-woodland-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02V64ZDLT1",
+    "name": "#product-inspiration",
+    "topic": "",
+    "purpose": "This channel is to snap and share neat, inspiring things we all see and experience out in the world THAT made spark an idea for what we can do for our customers. ",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05TYHHFVR7",
+    "name": "#deployment-panatrol-workshop",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07LYVDPPQV",
+    "name": "#deployment-lineage-raynham",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 30,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08VC13VALX",
+    "name": "#deployment-lineage-allentown-hpp-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09018MGYUT",
+    "name": "#deployment-lineage-boonville-in",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 35,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090NSDGS84",
+    "name": "#deployment-lineage-luverne-mn",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0991GF6269",
+    "name": "#warroom-bill-testing-annoying-things",
+    "topic": "Active",
+    "purpose": "bill testing annoying things about slack's API ",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01JB53BL4C",
+    "name": "#sig-infrastructure",
+    "topic": "All things DevOps: infrastructure, CI/CD, kubernetes, etc.\n\nStandup at 10am:\n\u003chttps://meet.google.com/rkp-wwtq-mmn\u003e",
+    "purpose": "All things devops: infrastructure, CI/CD, kubernetes, etc.",
+    "memberCount": 62,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C092DK6TJ13",
+    "name": "#deployment-lineage-sioux-falls-sd",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090EC5LX2N",
+    "name": "#deployment-lineage-philadelphia-s3rd-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090Y5BDLG0",
+    "name": "#deployment-lineage-louisville-industry-ky",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 37,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C097HPGUG6N",
+    "name": "#deal-us-foods---enterprise",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C048ZB2UQJZ",
+    "name": "#energy-reports",
+    "topic": "",
+    "purpose": "Creating this channel for us to share results, ask report-related questions and finalize the report",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07H9659SBU",
+    "name": "#team-user-experience-alerts",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090747A3UN",
+    "name": "#deployment-lineage-charleston-sc",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02LA7C38N4",
+    "name": "#product-progress",
+    "topic": "",
+    "purpose": "A channel for seeing tickets that Product is tracking move to Done.",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03DUBT796E",
+    "name": "#deployment-cold-link",
+    "topic": "\u003chttps://meet.google.com/fjm-kuxj-xpd\u003e",
+    "purpose": "\u003chttps://meet.google.com/fjm-kuxj-xpd\u003e",
+    "memberCount": 48,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06U16CH1L4",
+    "name": "#proj-bottom-up-power",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 45,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04JA095W1M",
+    "name": "#fun-music-mayhem",
+    "topic": "",
+    "purpose": "The coolest club around to share what we’re jamming out to",
+    "memberCount": 32,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05TF0W1WSD",
+    "name": "#proj-logix-interface",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06T5TKVD8U",
+    "name": "#vulcan",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08S46B6FC2",
+    "name": "#atlas-rfi-east-8-kyle-domitrowski",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08V6RLE0T0",
+    "name": "#deployment-lineage-kearny-nj",
+    "topic": "",
+    "purpose": "Target UAT: week of June 30",
+    "memberCount": 43,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09067D5PCN",
+    "name": "#deployment-lineage-savannah-rincon-ga",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0911CF58NM",
+    "name": "#deployment-lineage-tremonton-ut",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D09865PKBME",
+    "name": "@office1",
+    "topic": "",
+    "purpose": "DM with Borah",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C02KWBQE2J1",
+    "name": "#product-requests",
+    "topic": "",
+    "purpose": "Product User Stories are filed here for triage by Carey onto the Product Backlog.",
+    "memberCount": 14,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C068SG13LH5",
+    "name": "#proj-offline-mode",
+    "topic": "CS-1502: Local Online Experience",
+    "purpose": "",
+    "memberCount": 46,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D0928L2GYJV",
+    "name": "@darla",
+    "topic": "",
+    "purpose": "DM with Darla Magnani",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C0450PXMEGY",
+    "name": "#fun-pet-peeps",
+    "topic": "",
+    "purpose": "A place to share all pet related content - Pictures, Videos, Questions, Stories, etc.",
+    "memberCount": 37,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04DTB48TBR",
+    "name": "#deployment-joliet",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 61,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05M9TEPFC3",
+    "name": "#honeycomb-science",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 29,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C071EDKMJP5",
+    "name": "#compliance",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07EDQ3EG59",
+    "name": "#deployment-lineage-mira-loma",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 60,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07M4A1U5BN",
+    "name": "#deployment-lineage-westfield",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 31,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C085Z9J28DB",
+    "name": "#proj-oregon-trail",
+    "topic": "Site migrations to Site Narrative and Bedrock migrations to Pure Templates",
+    "purpose": "Project Channel to handle all of the communication and planning for the upcoming slate of migration work.",
+    "memberCount": 45,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C069Z25UB63",
+    "name": "#deployment-tyson-pottsville-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 58,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091C542S1W",
+    "name": "#deployment-lineage-colton-aguamansa-crossdock-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0991E9PJR3",
+    "name": "#warroom-bill-testing-slack-functions",
+    "topic": "Active",
+    "purpose": "bill testing slack functions",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D098P6L6L2V",
+    "name": "@adam546",
+    "topic": "",
+    "purpose": "DM with Adam Austin",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D093NMS6Z9T",
+    "name": "@cary.snyder",
+    "topic": "",
+    "purpose": "DM with F Cary Snyder",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "CKT1XGPB7",
+    "name": "#fun-snackattack",
+    "topic": "",
+    "purpose": "to request office snacks and for input on the breakroom",
+    "memberCount": 22,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05GXF9RH1U",
+    "name": "#eai-base-class",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08547XH5K9",
+    "name": "#omrequests",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090F5MT11S",
+    "name": "#deployment-lineage-prosser-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090S3DDG8Z",
+    "name": "#deployment-lineage-richland-saintstreet-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C097Q3Q9W9W",
+    "name": "#lineage-sandston-va-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01ER617C5U",
+    "name": "#tech-architecture",
+    "topic": "archi discussion - all CK folks welcome!  Decision Log: \u003chttps://docs.google.com/document/d/1e8BYKhzpB3GjzC-vQk4_JIVQ31l6VtXzxQzZzpzs8rU/edit#\u003e",
+    "purpose": "architecture discussion - all CK staff welcome!",
+    "memberCount": 47,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C063BU05TSB",
+    "name": "#deployment-cheektowaga-broadway-buffalo-1",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 45,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06RS03T8H3",
+    "name": "#tech-honeycomb",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 33,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06TCCNLC7J",
+    "name": "#ask-lcars",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 45,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07N78NB62J",
+    "name": "#deployment-lineage-milwaukee",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 22,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090Y9V00RE",
+    "name": "#deployment-lineage-charlotte-nc",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06J5NM06G4",
+    "name": "#proj-atlas-next-gen",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 18,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C076175JMGR",
+    "name": "#proj-cp",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 53,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090C8LB6BF",
+    "name": "#deployment-lineage-ottumwa-ia",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090PU1GDH8",
+    "name": "#deployment-lineage-forestgrove-24thave-or",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05PC7YUESW",
+    "name": "#sme-branch-feedback",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06GWPFNLDV",
+    "name": "#proj-pendo-resource-center",
+    "topic": "",
+    "purpose": "This channel is for discussing and de-risking the launch of the Pendo Resource Center.  Limited module set for v1 release scheduled for end of Q1.",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090F59CJ20",
+    "name": "#deployment-lineage-grandview-grandridgerd-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C092GGEE62J",
+    "name": "#lineage-orefield-pa-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02LWMPDXFB",
+    "name": "#deployment-butterball",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 59,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04EKEWG810",
+    "name": "#deployment-midland",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 21,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06MB4ZN49H",
+    "name": "#scalability-hindrances",
+    "topic": "",
+    "purpose": "A place to jot down and talk about anything that slows our scalability down. Don’t be afraid to write down even the smallest inconveniences imaginable; here, we document everything to identify the major common causes.",
+    "memberCount": 48,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08P0B9C8DD",
+    "name": "#lineage-bolingbrook-il-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RNE949NY",
+    "name": "#lineage-bulk-install",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090S0PT881",
+    "name": "#deployment-lineage-kansascity-edwardsville-ks",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C044FNFPMC2",
+    "name": "#proj-gridservices-discovery",
+    "topic": "",
+    "purpose": "This channel is for discussions around developing a grid services solution",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RS4W50HG",
+    "name": "#atlas-rfi-west-14-brian-earith",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090FAQF03G",
+    "name": "#deployment-lineage-labigbear-lospalos-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0932MR6N56",
+    "name": "#deployment-lineage-los-angeles-washington-ca",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06GA3V393J",
+    "name": "#proj-facility-survey",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C073HLFHBGU",
+    "name": "#deployment-americold-allentown",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 63,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08BQC4R469",
+    "name": "#lineage-it-issues",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08UUTLLEMC",
+    "name": "#deployment-americold---hatfield-pa",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/19985652040/|Americold - Hatfield, PA\u003e",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08V2JLS8VA",
+    "name": "#deployment-americold---lancaster-1-pa",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/34494806885/|Americold - Lancaster-1, PA\u003e",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09124JNTUG",
+    "name": "#deployment-lineage-jacksonville-beaver-fl",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07LRUJ5PPV",
+    "name": "#clemens-hatfield",
+    "topic": "",
+    "purpose": "Clemens Food Group - Hatfield, PA - pork processing plants. Piloting ATLAS in the freezer to start. Site has 6 engine rooms \u0026amp; 7th engine room to be built. PPL is pre-approving energy incentives.",
+    "memberCount": 22,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0907CGULSK",
+    "name": "#deployment-lineage-salem-madronaavenue-or",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03MJR0S9EF",
+    "name": "#oxnard_b4_evap_mode_changed",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08UZ7Z2W1F",
+    "name": "#deal-americold---allentown-pa---renewal-2025",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/22866473327/|Americold - Allentown, PA - Renewal (2025)\u003e",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09621UBQ14",
+    "name": "#deal-americold---gouldsboro-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C05AW5SPCVC",
+    "name": "#deployment-pasadena-houston-gulf",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 47,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08NSMRTCB0",
+    "name": "#deal-tyson---pottsville-pa---renewal-2026",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/36026599967/|Tyson - Pottsville, PA - Renewal (2026)\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/36026599967/|Tyson - Pottsville, PA - Renewal (2026)\u003e",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08U48L1HEH",
+    "name": "#deal-dairy-farmers-of-america---atlas-energy",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/38063704634/|Dairy Farmers of America - Atlas Energy\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/38063704634/|Dairy Farmers of America - Atlas Energy\u003e",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D0938D76S9H",
+    "name": "@josh",
+    "topic": "",
+    "purpose": "DM with Josh Symonds",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C034DV8D47Q",
+    "name": "#hackathon",
+    "topic": "HACKATHON SLIDE FOLDER: \u003chttps://drive.google.com/drive/folders/1ukszKmtx9cSHqwcgc4jz_zNyO-mM0Cgx\u003e\nHACKATHON SHARED DRIVE: \u003chttps://drive.google.com/drive/folders/1acvyQin8M76ppqRuT7SBpXnKszaXQBGI\u003e",
+    "purpose": "",
+    "memberCount": 73,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08LBS77RFS",
+    "name": "#proj-utility-bill-ingestion",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D08UPR6989J",
+    "name": "@slackbot",
+    "topic": "",
+    "purpose": "DM with Slackbot",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "CGERC234M",
+    "name": "#revops-market_research",
+    "topic": "",
+    "purpose": "Discussions about different industries for our controls product and their 1) Incumbents -our competition, 2) APC penetration in that industry, and 3) new companies with young hotshot CEO's that wish they were Bryan",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04K91R12LR",
+    "name": "#deployment-bedford",
+    "topic": "",
+    "purpose": "Lineage Bedford Park IL - P1 \u0026amp; P2",
+    "memberCount": 60,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06MDPXSREU",
+    "name": "#metropower-testing",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07PP6BPJ0N",
+    "name": "#fitness-challenge",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 14,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0909102EDQ",
+    "name": "#deployment-lineage-lakeland-countyline-fl",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C093GRXDFDM",
+    "name": "#tech-llm",
+    "topic": "Don't anthropomorphize LLMs; they hate that!",
+    "purpose": "Discussion, help, and pointers on the use of large language models for software development.",
+    "memberCount": 33,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C01AN2S3RT6",
+    "name": "#point-config-changes",
+    "topic": "\u003chttps://docs.google.com/spreadsheets/d/1axsD9_oP85MYJLLZpkBWxJaqzGVAuHbgCh78ftAB70E/edit\u003e",
+    "purpose": "to keep track of who changes what through what interface",
+    "memberCount": 22,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C046E4W84J2",
+    "name": "#team-platform-alerts",
+    "topic": "",
+    "purpose": "Channel for production alerts specific to the Platform team",
+    "memberCount": 20,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D096WHC7AG7",
+    "name": "@productoracle",
+    "topic": "",
+    "purpose": "DM with product-oracle",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C03JP4NKSKY",
+    "name": "#proj-group-control",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C049S8LNB2R",
+    "name": "#revops-steve-valesko",
+    "topic": "",
+    "purpose": "Channel to communicate with Steve V.",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04GWGL8AQ3",
+    "name": "#tech-aws-support",
+    "topic": "",
+    "purpose": "AWS Support",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06EJNS7EF4",
+    "name": "#proj-time-of-day-defrost",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 35,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C071VU8C7NC",
+    "name": "#proj-demux-detox",
+    "topic": "",
+    "purpose": "The time has come to replace all Demuxing everywhere!!!!",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07L1RXDNJH",
+    "name": "#deployment-lineage-brockport",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 48,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C092ETKTFD2",
+    "name": "#deployment-lineage-allentown-mitchell-avenue-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0298DPMB0S",
+    "name": "#bug-triage",
+    "topic": "",
+    "purpose": "Used to triage new bugs across teams. Jira will place new bugs here and team members can use to prioritize.",
+    "memberCount": 14,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090NPE5Z18",
+    "name": "#deployment-lineage-seattle-garfield-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C070E4762T1",
+    "name": "#deployment-lineage-baltimore",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 65,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07MBAANFS9",
+    "name": "#proj-eai-strategy-selection",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090NLR2BAN",
+    "name": "#deployment-lineage-altoona-adventureland-ia",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0941843AQZ",
+    "name": "#lineage-springfield-oh-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09AZ29TFCH",
+    "name": "#lineage-new-castle-de-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C037DRH2327",
+    "name": "#science-experiments-with-ops",
+    "topic": "This channel will be used for planning and coordinating science experiments with the ops team.",
+    "purpose": "",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0793SJSL5P",
+    "name": "#team-platform-non-prod-alerts",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08SNNYGUSK",
+    "name": "#deal-hormel---energy-ai",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/37425435790/|Hormel - Energy AI\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/37425435790/|Hormel - Energy AI\u003e",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090EK31RU2",
+    "name": "#deployment-lineage-perth-amboy-elm-nj",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090Q21CQ58",
+    "name": "#deployment-lineage-windsor-greatwestern-co",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0911C4LDFB",
+    "name": "#deployment-lineage-greeley-co",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D09AQLHQMV2",
+    "name": "@danielle",
+    "topic": "",
+    "purpose": "DM with Danielle Edberg",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "D091W6DNKPC",
+    "name": "@brad",
+    "topic": "",
+    "purpose": "DM with Brad Deemer",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C041UL143RU",
+    "name": "#proj-atlas-enclosure",
+    "topic": "",
+    "purpose": "develop the scope and specification of the ATLAS Agent Enclosure",
+    "memberCount": 31,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07BEL957K2",
+    "name": "#rockelane-test",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 0,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08S78VKANM",
+    "name": "#atlas-rfi-west-5-6",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090EJWTELW",
+    "name": "#deployment-lineage-sandston-airport-va",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091G5DN6SK",
+    "name": "#lineage-avenel-nj-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0575BFAW67",
+    "name": "#proj-dr-coldlink",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06EZEHENFR",
+    "name": "#proj-serial-comms",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08LZ01GCMQ",
+    "name": "#deployment-lineage-chicago-s-wood",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 40,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PVDE0E9J",
+    "name": "#deployment-lineage-bolingbrook-il",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 40,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RZJR07QV",
+    "name": "#atlas-rfi-east-10-11-tim-miller",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09015GUYN7",
+    "name": "#deployment-lineage-avon-ma",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090Q29PPM2",
+    "name": "#deployment-lineage-grandforks-11thavenue-nd",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C094L7S1Q5A",
+    "name": "#proj-equip-browser-config",
+    "topic": "Equipment Browser Configuration",
+    "purpose": "Let's discuss configuration details here to avoid polluting the main channel",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C056D2DJXR6",
+    "name": "#ck-memes",
+    "topic": "",
+    "purpose": "the SFW place to share memes and a laugh",
+    "memberCount": 30,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07M1NZPXHR",
+    "name": "#deployment-lineage-lyndhurst",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C051SUFL5FH",
+    "name": "#proj-per-agent-config",
+    "topic": "Per Agent Config (PAC) enables Ops Control Engineers like AJ to generate and configurations themselves.",
+    "purpose": "",
+    "memberCount": 23,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C085UQL1LFN",
+    "name": "#office_manager_requests",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 38,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06SJJRHG0Y",
+    "name": "#proj-user-access-triage",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 25,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C087SNFBC9M",
+    "name": "#proj-synthetic-readings",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 34,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08VB9BLSR3",
+    "name": "#deployment-lineage-avenel-nj",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 36,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091CETNG3S",
+    "name": "#deployment-lineage-mcallen-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C043KCLFMPU",
+    "name": "#trademarks",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C046LT6541E",
+    "name": "#proj-attribute-standarization",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04TDAEEU57",
+    "name": "#proj_uat_dashboard",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 19,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07L5771B3M",
+    "name": "#travel-savvy",
+    "topic": "",
+    "purpose": "Channel for sharing advice about different travel promotions, deals and advice from fellow Tarmac Troopers.",
+    "memberCount": 38,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RSM9E2FP",
+    "name": "#atlas-rfi-ec2-west-9-west-14-tony-rau",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08VCLR1KGF",
+    "name": "#deployment-lineage-houston-express-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090NJC3402",
+    "name": "#deployment-lineage-attalla-al",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C092B76P1FV",
+    "name": "#cp-notifications",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 13,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07DBEVN7JA",
+    "name": "#ask-carlos",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090C9G8TDK",
+    "name": "#deployment-lineage-lincoln-ne",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C096TRJ6MUJ",
+    "name": "#deployment-americold-hatfield-pa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 28,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C071V88C8M6",
+    "name": "#cleary-crossnokaye",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "D093HH4823S",
+    "name": "@mason",
+    "topic": "",
+    "purpose": "DM with Mason Weems",
+    "memberCount": 2,
+    "mpim": false,
+    "im": true,
+    "private": false
+  },
+  {
+    "id": "C8WLMBQ9G",
+    "name": "#general",
+    "topic": "Company-wide announcements and work-based matters",
+    "purpose": "This channel is for workspace-wide communication and announcements. All members are in this channel.",
+    "memberCount": 111,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06GZBS2649",
+    "name": "#proj-platform-rates",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 22,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08TDNDJCUS",
+    "name": "#lineage-henry-clay-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08PW87HS9X",
+    "name": "#lineage-chicago-il-south-wood-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090DQN027L",
+    "name": "#deployment-lineage-taunton-constitutiondr-ma",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090ETF3T60",
+    "name": "#deployment-lineage-statesville-nc",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04BNFG6HBR",
+    "name": "#proj-impact-reports",
+    "topic": "",
+    "purpose": "Creating this channel to brainstorm, standardize and scale impact reports",
+    "memberCount": 27,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06RAUW7LV7",
+    "name": "#null",
+    "topic": "",
+    "purpose": "A channel for testing usage of the Github Actions General slack app.",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07NDRBPA2X",
+    "name": "#deployment-lineage-houston-express",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 17,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090LLRV6TT",
+    "name": "#deployment-lineage-batonrouge-la",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 39,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08S7QHQKDX",
+    "name": "#atlas-rfi-east-3-mike-pethe",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C083J99U9MY",
+    "name": "#product-launches",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 15,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0909P79T3N",
+    "name": "#deployment-lineage-gaston-sc",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C014Q4JKJAF",
+    "name": "#tech",
+    "topic": "\u003chttps://meet.google.com/idr-ydpd-krv\u003e",
+    "purpose": "",
+    "memberCount": 76,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C02M4RTBAQZ",
+    "name": "#team-control-systems",
+    "topic": "Standup at 10:30am:\n\u003chttps://meet.google.com/yce-cvsr-rkh\u003e",
+    "purpose": "",
+    "memberCount": 72,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C035LC86UHY",
+    "name": "#tux-test",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0382V57M6G",
+    "name": "#fun-recipes",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 17,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090FFCTEDU",
+    "name": "#deployment-lineage-friona-tx",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04DKSWNYAF",
+    "name": "#advent-of-code-2022",
+    "topic": "",
+    "purpose": "Come join us with advent-calendar-coding fun!",
+    "memberCount": 5,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C04JRP1HTT6",
+    "name": "#matrix-team",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08Q9G4Q4E4",
+    "name": "#deal-national-beef---pilot-liberal-ks",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/34918418833/|National Beef - Pilot (Liberal, KS)\u003e",
+    "purpose": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/34918418833/|National Beef - Pilot (Liberal, KS)\u003e",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08V7EVSNQP",
+    "name": "#deployment-lineage-jessup-md",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09144276GG",
+    "name": "#deployment-lineage-desmoines-ia",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03FZNY4BPZ",
+    "name": "#plant-people",
+    "topic": "",
+    "purpose": "This is THE place for the plant obsessed \u0026amp; those that wish to learn more about plants! :herb:",
+    "memberCount": 16,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08NZGXKKGF",
+    "name": "#lineage-jersey-city-1-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08RSNDU5HT",
+    "name": "#atlas-rfi-east-5-jim-bremmer",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08SD0NJJD6",
+    "name": "#cold_link_logisitcs_deal",
+    "topic": "",
+    "purpose": "\u003chttps://mandichgroup.com/new-facilities/sioux-city-iowa/\u003e",
+    "memberCount": 6,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0901F1BD7G",
+    "name": "#deployment-lineage-hainescity-fl",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090F9UE82Y",
+    "name": "#deployment-lineage-omaha-gomezsouth-ne",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C093K83RGKX",
+    "name": "#deployment-americold-ontario-ca-b1",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 41,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C03SSK43TMW",
+    "name": "#iiar_sustainabilty_metrics",
+    "topic": "",
+    "purpose": "Industry metrics for sustainability ",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06TF01D481",
+    "name": "#fun-cinephiles",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C088MQJ6YEB",
+    "name": "#team-product",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08AGUP8QHL",
+    "name": "#proj-controls-lab",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09876BPBCL",
+    "name": "#design-and-tux-best-friends-forever",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C098GV5RMRR",
+    "name": "#proj-solar",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09AJ01MT41",
+    "name": "#warroom-testing-testing-123",
+    "topic": "Active",
+    "purpose": "testing-testing-123",
+    "memberCount": 2,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0909AP8WBE",
+    "name": "#deployment-lineage-salem-ewald-or",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C011CMH34DU",
+    "name": "#appliedscience-lightboard",
+    "topic": "\u003chttps://meet.google.com/fyw-rnbd-nho\u003e",
+    "purpose": "A place to discuss lightboard projects, large or small.",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C039SSXCG2D",
+    "name": "#sales-marketing-design-feedback",
+    "topic": "",
+    "purpose": "Review design deliverables regarding the creation of sales/marketing collateral and templates.",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C09106W2W3T",
+    "name": "#deployment-lineage-burien-s146th-wa",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C06FQE05G4F",
+    "name": "#proj-alarm-ack-by",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 7,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08QFS0M54G",
+    "name": "#deployment-tyson-haltom-city-mc-tx",
+    "topic": "",
+    "purpose": "Target UAT in July!",
+    "memberCount": 48,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C090LSVM7C5",
+    "name": "#deployment-lineage-stilwell-paulmeadroad-ok",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C0910CNC1UH",
+    "name": "#tyson-it-issues",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 9,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C092SEZL3CG",
+    "name": "#lineage-newark-nj-atlas-implementation",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 1,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C062ZG3HLF4",
+    "name": "#proj-druid-poc",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 10,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C07RJPVNS6M",
+    "name": "#deployment-tyson-san-lorenzo",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 23,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C08HY0RA5KK",
+    "name": "#tech-golden-path",
+    "topic": "\u003chttps://guide.atlasinternal.io\u003e",
+    "purpose": "Where we discuss, develop, and refine our engineering golden path. Share feedback on \u003chttp://guide.atlasinternal.io|guide.atlasinternal.io\u003e, propose improvements to our standards, and collaborate on best practices for a seamless developer experience.",
+    "memberCount": 15,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C091333M9NU",
+    "name": "#deployment-lineage-albany2-worth-ga",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 4,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C092QL6AYAC",
+    "name": "#deal-tyson---russellville-tvdc-ar",
+    "topic": "Associated deal record: \u003chttps://app.hubspot.com/contacts/21770553/record/0-3/39015463004/|Tyson - Russellville (TVDC), AR\u003e",
+    "purpose": "",
+    "memberCount": 3,
+    "mpim": false,
+    "im": false,
+    "private": false
+  },
+  {
+    "id": "C098PU5FKNU",
+    "name": "mpdm-darla--mark.foley--j.nelson--aryan.chopra--lily.chen-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson @aryan.chopra @lily.chen",
+    "memberCount": 5,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C0950HHQDTP",
+    "name": "mpdm-brad--j.nelson--emily-1",
+    "topic": "",
+    "purpose": "Group messaging with: @brad @j.nelson @emily",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C093RG7RB5L",
+    "name": "mpdm-matt--mark.foley--j.nelson--ethan.freifeld-1",
+    "topic": "",
+    "purpose": "Group messaging with: @matt @mark.foley @j.nelson @ethan.freifeld",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C092G8GKXMX",
+    "name": "mpdm-mason--t.weaver--cary.snyder--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @mason @t.weaver @cary.snyder @j.nelson",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C09A4C7JM54",
+    "name": "mpdm-tanvi.mehta--j.nelson--john.mintsa-1",
+    "topic": "",
+    "purpose": "Group messaging with: @tanvi.mehta @j.nelson @john.mintsa",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C094R2DDVEY",
+    "name": "mpdm-kathryn--office--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @kathryn @office @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C09803D2RNZ",
+    "name": "mpdm-darla--mark.foley--j.nelson--aryan.chopra--lily.chen--ethan.freifeld-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson @aryan.chopra @lily.chen @ethan.freifeld",
+    "memberCount": 6,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C098FGXAYMD",
+    "name": "mpdm-kathryn--lily.chen--mark.foley--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @kathryn @lily.chen @mark.foley @j.nelson",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C092WG1FM6Y",
+    "name": "mpdm-j.nelson--kathryn--emily--mason-1",
+    "topic": "",
+    "purpose": "Group messaging with: @j.nelson @kathryn @emily @mason",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C096D8MTN83",
+    "name": "mpdm-kathryn--emily--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @kathryn @emily @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C093JECNEDN",
+    "name": "mpdm-mark.foley--j.nelson--lily.chen-1",
+    "topic": "",
+    "purpose": "Group messaging with: @mark.foley @j.nelson @lily.chen",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C098PU8SGAU",
+    "name": "mpdm-darla--mark.foley--j.nelson--aryan.chopra--lily.chen--ethan.freifeld--stella-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson @aryan.chopra @lily.chen @ethan.freifeld @stella",
+    "memberCount": 7,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C026W48U2JY",
+    "name": "#product-team",
+    "topic": "",
+    "purpose": "small group product team chats musings and general discussions",
+    "memberCount": 15,
+    "mpim": false,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C093JEDA9R6",
+    "name": "#interns-group-chat",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 8,
+    "mpim": false,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C093RG6RGTY",
+    "name": "mpdm-matt--mark.foley--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @matt @mark.foley @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C09182HRW5D",
+    "name": "mpdm-kathryn--ethan.freifeld--mark.foley--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @kathryn @ethan.freifeld @mark.foley @j.nelson",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C09AJPUMRMK",
+    "name": "mpdm-katiemac--emily--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @katiemac @emily @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C093GLYTEDV",
+    "name": "mpdm-matt--mark.foley--j.nelson--ethan.freifeld--aryan.chopra--lily.chen-1",
+    "topic": "",
+    "purpose": "Group messaging with: @matt @mark.foley @j.nelson @ethan.freifeld @aryan.chopra @lily.chen",
+    "memberCount": 6,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C098JM7AEM8",
+    "name": "mpdm-mason--emily--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @mason @emily @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C098PU4BDMW",
+    "name": "mpdm-darla--mark.foley--j.nelson-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C0901L4839U",
+    "name": "#ck-interns-2025",
+    "topic": "",
+    "purpose": "",
+    "memberCount": 11,
+    "mpim": false,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C097WAW3J83",
+    "name": "mpdm-mason--j.nelson--adam546-1",
+    "topic": "",
+    "purpose": "Group messaging with: @mason @j.nelson @adam546",
+    "memberCount": 3,
+    "mpim": true,
+    "im": false,
+    "private": true
+  },
+  {
+    "id": "C097XAAT9EX",
+    "name": "mpdm-darla--mark.foley--j.nelson--aryan.chopra-1",
+    "topic": "",
+    "purpose": "Group messaging with: @darla @mark.foley @j.nelson @aryan.chopra",
+    "memberCount": 4,
+    "mpim": true,
+    "im": false,
+    "private": true
+  }
+]
