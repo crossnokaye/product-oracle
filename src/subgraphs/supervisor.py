@@ -212,6 +212,7 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         from src.agents.hubspot_agent import build_hubspot_supervisor_compatible_agent
         from src.agents.jira_agent import build_jira_supervisor_compatible_agent
         from src.agents.slack_agent import build_slack_supervisor_compatible_agent
+        from src.agents.pendo_agent import build_pendo_supervisor_compatible_agent
 
         # Build the HubSpot agent - this function calls asyncio.run() internally
         # so it must be called from outside any active event loop
@@ -235,7 +236,14 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         if hasattr(slack_agent, "compile"):
             slack_agent = slack_agent.compile()
 
-        agents = [hubspot_agent, jira_agent, slack_agent]
+        # Build the Pendo agent - also calls asyncio.run() internally
+        pendo_agent = build_pendo_supervisor_compatible_agent()
+        
+        # Compile if needed
+        if hasattr(pendo_agent, "compile"):
+            pendo_agent = pendo_agent.compile()
+
+        agents = [hubspot_agent, jira_agent, slack_agent, pendo_agent]
 
     except ImportError as e:
         print(f"Warning: Agent import failed: {e}")
