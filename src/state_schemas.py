@@ -35,7 +35,7 @@ class OverallState(TypedDict):
     agent_call_history: List[str]
     investigation_complete: bool
     date: str
-    tool_call_count: Optional[int]
+    tool_call_count: Optional[Dict[str, int]]
     
     # ===== Brainstorm Subgraph Keys =====
     context_questions: Optional[List[str]]

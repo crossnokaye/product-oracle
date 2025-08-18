@@ -23,10 +23,28 @@ from src.mcp_servers.jira_mcp import setup_mcp_tools
 
 async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableConfig) -> Dict[str, Any]:
     """
-    Custom pre_model_hook to manage large tool outputs.
-    Examines last 5 messages for context and summarizes tool outputs over 2500 tokens.
+    Custom pre_model_hook to manage large tool outputs and enforce tool call limits.
+    - Uses dict-based tool counting with agent name as key for self-detecting resets
+    - Tracks tool call count and enforces a limit of 10 calls per agent
+    - Summarizes tool outputs over 2500 tokens for memory management
     """
+    from langchain_core.messages import SystemMessage
     messages = state.get("messages", [])
+    AGENT_NAME = "jira"
+    TOOL_CALL_LIMIT = 10
+    
+    # Initialize or check tool call counter dict
+    if state.get("tool_call_count") is None:
+        # First time ever - initialize with this agent
+        state["tool_call_count"] = {AGENT_NAME: 0}
+        print(f"[{AGENT_NAME}] Initializing tool_call_count: {state['tool_call_count']}")
+    else:
+        # Check if a different agent was running (auto-reset detection)
+        current_agent_key = list(state["tool_call_count"].keys())[0]
+        if current_agent_key != AGENT_NAME:
+            # Different agent was running - reset counter for this agent
+            state["tool_call_count"] = {AGENT_NAME: 0}
+            print(f"[{AGENT_NAME}] Detected agent switch from '{current_agent_key}' - resetting tool_call_count: {state['tool_call_count']}")
     
     if not messages:
         return state
@@ -34,16 +52,36 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
     # Get the last message
     last_message = messages[-1]
     
-    # Only process ToolMessages
-    if not isinstance(last_message, ToolMessage):
-        return state
-    
-    # Count tokens in the tool output
-    content = last_message.content if isinstance(last_message.content, str) else str(last_message.content)
-    token_count = count_tokens_approximately(content)
-    
-    # If under threshold, return unchanged
-    if token_count <= 2500:
+    # Check if a tool was just called (last message is ToolMessage)
+    if isinstance(last_message, ToolMessage):
+        # Increment tool call counter for this agent
+        state["tool_call_count"][AGENT_NAME] = state["tool_call_count"].get(AGENT_NAME, 0) + 1
+        current_count = state["tool_call_count"][AGENT_NAME]
+        
+        print(f"[{AGENT_NAME}] Tool call #{current_count} completed")
+        
+        # Check if limit reached
+        if current_count >= TOOL_CALL_LIMIT:
+            # Add human message to force completion without more tools (avoids multiple system message error)
+            from langchain_core.messages import HumanMessage
+            limit_msg = HumanMessage(
+                content=f"TOOL CALL LIMIT REACHED: You have reached the maximum of {TOOL_CALL_LIMIT} tool calls. "
+                        "You must now provide your final findings and complete the task WITHOUT making any more tool calls. "
+                        "Summarize what you've discovered and provide your conclusions based on the data gathered so far."
+            )
+            state["messages"] = messages + [limit_msg]
+            print(f"[{AGENT_NAME}] LIMIT REACHED - injecting completion message")
+            return state  # Skip summarization when limit is reached
+        
+        # Continue with existing memory management for large outputs
+        content = last_message.content if isinstance(last_message.content, str) else str(last_message.content)
+        token_count = count_tokens_approximately(content)
+        
+        # If under threshold, return unchanged
+        if token_count <= 2500:
+            return state
+    else:
+        # Not a ToolMessage, return unchanged
         return state
     
     try:
@@ -114,14 +152,52 @@ Data Completeness: {summary_result.data_completeness:.0%}"""
 
 def create_agent_prompt():
     """
-    Create Jira-specific investigation prompt with project management focus.
+    Create dynamic Jira-specific investigation prompt with tool call limiting.
 
     Returns:
-        str: Formatted prompt for Jira agent
+        Callable: Dynamic prompt function that injects tool call count
     """
-    # date = state.get("date", "")
-    return f"""You are a specialized Jira investigation agent working as part of a multi-agent system.
+    
+    def dynamic_prompt(state: Dict[str, Any], config: RunnableConfig) -> list[AnyMessage]:
+        """
+        Dynamic prompt that includes tool call count and enforces efficiency.
+        Uses dict-based tool counting with agent name as key.
+        """
+        AGENT_NAME = "jira"
+        TOOL_LIMIT = 10
+        
+        # Get current tool call count from dict
+        tool_count_dict = state.get("tool_call_count", {AGENT_NAME: 0})
+        tool_count = tool_count_dict.get(AGENT_NAME, 0)
+        remaining = TOOL_LIMIT - tool_count
+        
+        # Build efficiency message based on current count
+        efficiency_message = f"""
+## TOOL CALL EFFICIENCY REQUIREMENT:
+- Maximum tool calls allowed: {TOOL_LIMIT}
+- Tool calls made so far: {tool_count}/{TOOL_LIMIT}
+- Remaining calls: {remaining}"""
+        
+        # Add warnings as limit approaches
+        if tool_count == TOOL_LIMIT - 1:
+            efficiency_message += "\n⚠️ FINAL TOOL CALL: This is your LAST tool call. Make it count and gather the most critical information!"
+        elif tool_count >= TOOL_LIMIT - 2:
+            efficiency_message += f"\n⚠️ APPROACHING LIMIT: Only {remaining} calls left. Be extremely selective about what information to gather."
+        elif tool_count >= TOOL_LIMIT:
+            efficiency_message += "\n❌ LIMIT REACHED: Do NOT make any more tool calls. Provide your findings based on data gathered so far."
+        
+        # Print the efficiency message for debugging
+        print("\n" + "="*50)
+        print(f"[{AGENT_NAME}] DYNAMIC PROMPT INJECTION - Call #{tool_count + 1}")
+        print("="*50)
+        print(f"Tool count dict: {tool_count_dict}")
+        print(efficiency_message.strip())
+        print("="*50 + "\n")
+        
+        # Base prompt
+        base_prompt = f"""You are a specialized Jira investigation agent working as part of a multi-agent system.
 
+{efficiency_message}
 
 ROLE & RESPONSIBILITIES:
 - You are an expert in navigating and extracting information from Jira
@@ -224,6 +300,11 @@ CUSTOM INSTRUCTIONS:
 - NEVER USE ANY WRITE/UPDATE TOOLS - read-only operations only
 - Most queries will be related to ATLAS ID: 10049 and UX ID: 10039 . Check there first if query is related.
 """
+        
+        # Return as message list for create_react_agent
+        return [{"role": "system", "content": base_prompt}] + state.get("messages", [])
+    
+    return dynamic_prompt
 
 
 # ========== Agent Implementation ==========
