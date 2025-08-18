@@ -2,7 +2,7 @@
 
 **AI-Powered Multi-Agent Investigation System for Product Managers**
 
-![Product Oracle v2 Architecture](resources/Product%20Oracle%20v2.svg)
+![Product Oracle v2 Architecture](resources/product-oracle-v2.png)
 
 ## Overview
 

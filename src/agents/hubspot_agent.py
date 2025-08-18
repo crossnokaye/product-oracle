@@ -4,17 +4,16 @@ Specialized agent for investigating HubSpot CRM data including sales pipeline,
 contacts, accounts, and tickets with mandatory Product pipeline filtering.
 """
 
-from typing import Annotated, TypedDict, Dict, List, Optional
-from langchain_core.messages import AnyMessage
+from typing import Annotated, TypedDict, Dict, List, Optional, Any
+from langchain_core.messages import AnyMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import create_react_agent
-from langmem.short_term import SummarizationNode, RunningSummary
 from langchain_core.messages.utils import count_tokens_approximately
 from pydantic import BaseModel, Field
 
 # Import state schemas
-from src.state_schemas import OverallState, AgentTaskCompletion, AgentDataSummary
+from src.state_schemas import OverallState, AgentTaskCompletion, AgentDataSummary, ToolOutputSummary
 
 # Import MCP tools configuration from centralized location
 from src.mcp_servers.hubspot_mcp import setup_mcp_tools
@@ -22,22 +21,92 @@ from src.mcp_servers.hubspot_mcp import setup_mcp_tools
 
 # ========== Memory Management Configuration ==========
 
-# Shared SummarizationNode configuration - KEEP IDENTICAL ACROSS ALL AGENTS
-# This ensures memory coordination with supervisor and other agents
-SHARED_SUMMARIZATION_CONFIG = {
-    "token_counter": count_tokens_approximately,
-    "model": None,  # Will be set to same model as agent
-    "max_tokens": 5000,  # Context window management
-    "max_summary_tokens": 2500,  # Summary size limit
-    "output_messages_key": "messages",  # Output key for processed messages
-}
+async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableConfig) -> Dict[str, Any]:
+    """
+    Custom pre_model_hook to manage large tool outputs.
+    Examines last 5 messages for context and summarizes tool outputs over 2500 tokens.
+    """
+    messages = state.get("messages", [])
+    
+    if not messages:
+        return state
+    
+    # Get the last message
+    last_message = messages[-1]
+    
+    # Only process ToolMessages
+    if not isinstance(last_message, ToolMessage):
+        return state
+    
+    # Count tokens in the tool output
+    content = last_message.content if isinstance(last_message.content, str) else str(last_message.content)
+    token_count = count_tokens_approximately(content)
+    
+    # If under threshold, return unchanged
+    if token_count <= 2500:
+        return state
+    
+    try:
+        # Get context from last 5 messages for better summarization
+        context_messages = messages[-5:] if len(messages) >= 5 else messages
+        context_str = "\n".join([
+            f"{msg.__class__.__name__}: {msg.content[:500] if hasattr(msg, 'content') else str(msg)[:500]}" 
+            for msg in context_messages[:-1]  # Exclude the tool message itself
+        ])
+        
+        # Get or create LLM instance
+        from src.llm_factory import create_llm
+        llm = create_llm(model_name="claude-sonnet-4-20250514")
+        
+        # Create structured summarization prompt
+        summary_prompt = f"""You are analyzing a large tool output that needs to be condensed while preserving ALL critical information for a HubSpot investigation.
 
+CONTEXT (Last few messages):
+{context_str}
 
-def create_summarization_node(model):
-    """Create SummarizationNode with shared configuration"""
-    config = SHARED_SUMMARIZATION_CONFIG.copy()
-    config["model"] = model
-    return SummarizationNode(**config)
+TOOL OUTPUT TO SUMMARIZE:
+Tool Name: {last_message.name if hasattr(last_message, 'name') else 'Unknown'}
+Original Token Count: {token_count}
+
+{content}
+
+TASK:
+Based on the conversation context, extract and organize the most relevant information from this tool output.
+Focus on data that directly addresses the investigation at hand.
+Preserve ALL metrics, names, dates, IDs, and actionable insights.
+Target summary length: Less than 1000 tokens while maintaining data completeness."""
+
+        # Get structured summary using the Pydantic model
+        structured_llm = llm.with_structured_output(ToolOutputSummary)
+        summary_result = await structured_llm.ainvoke(summary_prompt)
+        
+        # Format the structured output into a readable summary
+        formatted_summary = f"""[SUMMARIZED: {token_count} → ~{count_tokens_approximately(summary_result.summary_content)} tokens]
+
+{summary_result.summary_content}
+
+Key Data Points:
+{chr(10).join(f'• {point}' for point in summary_result.key_data_points[:10])}
+
+{f"Metrics: {', '.join(f'{k}: {v}' for k, v in list(summary_result.metrics_preserved.items())[:10])}" if summary_result.metrics_preserved else ""}
+
+{f"Entities: {', '.join(summary_result.entities_mentioned[:10])}" if summary_result.entities_mentioned else ""}
+
+{f"Action Items:{chr(10)}{chr(10).join(f'• {item}' for item in summary_result.action_items[:5])}" if summary_result.action_items else ""}
+
+Data Completeness: {summary_result.data_completeness:.0%}"""
+        
+        # Modify the content of the existing message in-place to avoid duplicate tool_call_id
+        # This preserves the original ToolMessage structure while updating its content
+        last_message.content = formatted_summary
+        
+        # Return the state with the modified message (no need to replace the message)
+        return state
+        
+    except Exception as e:
+        # Log error and return original state if summarization fails
+        print(f"Warning: Tool output summarization failed: {e}. Proceeding with original message.")
+        return state
 
 
 # ========== Agent Prompt ==========
@@ -161,16 +230,13 @@ async def build_hubspot_agent(llm=None):
     # Load MCP tools for HubSpot
     mcp_tools = await setup_mcp_tools()
 
-    # Create memory management node
-    summarization_node = create_summarization_node(llm)
-
     # Create the agent
     agent = create_react_agent(
         model=llm,
         tools=mcp_tools,
         state_schema=OverallState,
-        # Memory management - coordinates with supervisor and other agents
-        # pre_model_hook=summarization_node, # Temporarily disable 
+        # Custom memory management hook for large tool outputs
+        pre_model_hook=custom_memory_management_hook,
         # HubSpot-specific prompt
         prompt=create_agent_prompt(),
         # Structured output for data validation
@@ -205,4 +271,3 @@ def build_hubspot_supervisor_compatible_agent():
     # )
 
     return agent
-

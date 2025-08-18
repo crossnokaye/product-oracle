@@ -12,3 +12,5 @@ wheels/
 #resources
 resources/langchain-master
 resources/langgraph
+
+tests/

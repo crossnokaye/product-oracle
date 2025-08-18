@@ -4,7 +4,7 @@ Defines unified state schema and structured output models for the multi-agent or
 Using the Shared State Schemas pattern where all subgraphs share the same state schema.
 """
 
-from typing import TypedDict, Annotated, List, Dict, Optional, Literal
+from typing import TypedDict, Annotated, List, Dict, Optional, Literal, Any
 from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
 from langmem.short_term import RunningSummary
@@ -35,6 +35,7 @@ class OverallState(TypedDict):
     agent_call_history: List[str]
     investigation_complete: bool
     date: str
+    tool_call_count: Optional[int]
     
     # ===== Brainstorm Subgraph Keys =====
     context_questions: Optional[List[str]]
@@ -242,6 +243,36 @@ class AgentDataSummary(BaseModel):
         description="Structured data points and their values"
     )
     recommendations: List[str] = Field(description="Recommendations based on findings")
+
+
+class ToolOutputSummary(BaseModel):
+    """Structured output for summarizing large tool outputs in memory management"""
+    
+    summary_content: str = Field(
+        description="Concise summary of the tool output preserving all critical data points"
+    )
+    key_data_points: List[str] = Field(
+        description="List of the most important data points extracted from the tool output"
+    )
+    metrics_preserved: Dict[str, Any] = Field(
+        default={},
+        description="Key metrics and numerical data that must be preserved"
+    )
+    entities_mentioned: List[str] = Field(
+        default=[],
+        description="Important entities (people, companies, projects, etc.) mentioned in the output"
+    )
+    action_items: List[str] = Field(
+        default=[],
+        description="Any action items or next steps identified in the tool output"
+    )
+    data_completeness: float = Field(
+        ge=0.0, le=1.0,
+        description="Confidence that all critical information was preserved (0.0-1.0)"
+    )
+    original_token_count: int = Field(
+        description="Token count of the original tool output"
+    )
 
 
 # ========== Structured Output Models - Report ==========

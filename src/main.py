@@ -248,7 +248,7 @@ def build_main_graph(subgraphs: dict):
     # Initialize graph with OverallState schema
     builder = StateGraph(OverallState)
 
-    # ===== SOLUTION 1: Add initialization node as entry point =====
+    # ===== Add initialization node as entry point =====
     builder.add_node("initialize", initialize_resources)
     
     # ===== Add subgraphs DIRECTLY as nodes (no wrappers!) =====
