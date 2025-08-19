@@ -180,22 +180,6 @@ class InterventionEvaluation(BaseModel):
         None, description="Brief summary of current context"
     )
 
-
-class AgentSummary(BaseModel):
-    """Structured agent completion summary"""
-
-    agent_name: str = Field(description="Name of the agent that completed work")
-    task_completed: bool = Field(
-        description="Whether the assigned task was completed successfully"
-    )
-    findings: str = Field(description="Key findings from the agent's investigation")
-    confidence_score: float = Field(1.0, description="Confidence in findings (0.0-1.0)")
-    next_steps: Optional[str] = Field(None, description="Recommended next steps")
-    data_quality: str = Field(
-        "good", description="Quality of data retrieved: poor, fair, good, excellent"
-    )
-
-
 # ========== Structured Output Models - Agents ==========
 
 
@@ -300,18 +284,3 @@ class IntroductionOutput(BaseModel):
         description="Full introduction content in markdown format"
     )
     report_scope: str = Field(description="Brief description of investigation scope")
-
-
-# ========== Structured Output Models - Approval ==========
-
-
-class FeedbackSummary(BaseModel):
-    """Structured model for organizing feedback history"""
-
-    feedback_round: int = Field(description="Which round of feedback this represents")
-    user_input: str = Field(description="Original user feedback text")
-    key_points: List[str] = Field(description="Key points extracted from feedback")
-    satisfaction_level: str = Field(
-        description="Satisfaction level: satisfied, partially_satisfied, unsatisfied"
-    )
-    timestamp: str = Field(description="When feedback was collected")
