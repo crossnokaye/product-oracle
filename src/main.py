@@ -300,8 +300,6 @@ async def main():
         "investigation_plan": "",  # Now a string, not a list
         "final_report": None,  # Optional field, can be None initially
         "selected_agents": [],
-        "agent_summaries": [],
-        "agent_call_history": [],
         "investigation_complete": False,
         "approval_status": None,
         "user_feedback": None,
@@ -395,8 +393,6 @@ async def run_investigation(query: str):
         "investigation_plan": "",  # String, not list
         "final_report": None,
         "selected_agents": [],
-        "agent_summaries": [],
-        "agent_call_history": [],
         "investigation_complete": False,
         "approval_status": None,
         "user_feedback": None,
@@ -463,8 +459,6 @@ async def stream_investigation(query: str):
         "investigation_plan": "",  # String, not list
         "final_report": None,
         "selected_agents": [],
-        "agent_summaries": [],
-        "agent_call_history": [],
         "investigation_complete": False,
         "approval_status": None,
         "user_feedback": None,

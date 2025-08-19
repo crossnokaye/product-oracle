@@ -46,70 +46,6 @@ def create_pre_model_summary(llm):
 # ========== Post-Model Hook: Structured Human Intervention Logic ==========
 
 
-def evaluate_intervention_need(model_output):
-    """
-    Post-model hook that uses structured output to evaluate human intervention needs.
-
-    Analyzes investigation state and returns structured assessment of intervention requirements.
-
-    Args:
-        model_output: The supervisor's model output containing current state
-
-    Returns:
-        model_output: Unmodified output if no intervention needed
-
-    Side Effects:
-        Triggers interrupt() if structured evaluation indicates intervention needed
-    """
-
-    # Extract current state information
-    current_state = model_output
-
-    # Note: In a real implementation, we'd need access to the llm instance here
-    # For now, we'll implement basic logic without LLM evaluation
-    # This would typically be passed in via closure or configuration
-
-    # Check for critical conditions that require intervention
-    agent_call_history = current_state.get("agent_call_history", [])
-    agent_summaries = current_state.get("agent_summaries", [])
-    messages = current_state.get("messages", [])
-
-    # Basic heuristics for intervention (would be replaced with LLM evaluation)
-    intervention_needed = False
-    reason = ""
-    severity = "low"
-
-    # Check for agent failures
-    if any(
-        "error" in str(call).lower() or "failed" in str(call).lower()
-        for call in agent_call_history
-    ):
-        intervention_needed = True
-        reason = "Agent execution failure detected"
-        severity = "high"
-
-    # Check for investigation drift (too many agent calls)
-    elif len(agent_call_history) > 10:
-        intervention_needed = True
-        reason = "Investigation may be drifting - too many agent calls"
-        severity = "medium"
-
-    # Check for conflicting information
-    elif len(agent_summaries) > 2 and any(
-        "conflict" in str(summary).lower() for summary in agent_summaries
-    ):
-        intervention_needed = True
-        reason = "Conflicting information detected between agents"
-        severity = "medium"
-
-    # Trigger interrupt if intervention needed
-    if intervention_needed:
-        interrupt_message = (
-            f"Human intervention requested - {severity} priority: {reason}"
-        )
-        interrupt(interrupt_message)
-
-    return model_output
 
 
 def create_evaluate_intervention_hook(llm):
@@ -134,10 +70,8 @@ def create_evaluate_intervention_hook(llm):
 Investigation Context:
 - Original User Query: {current_state.get('user_query', '')}
 - Investigation Plan: {current_state.get('investigation_plan', '')}
-- Agent Call History: {current_state.get('agent_call_history', [])}
-- Agent Summaries: {current_state.get('agent_summaries', [])}
 - Recent Messages: {[msg.content if hasattr(msg, 'content') else str(msg) 
-                      for msg in current_state.get('messages', [])[-3:]]}
+                      for msg in current_state.get('messages', [])[-5:]]}
 
 Evaluation Criteria:
 1. Agent failures or MCP connection issues
@@ -175,7 +109,9 @@ Provide a structured evaluation with:
         except Exception as e:
             # Fallback to basic evaluation if structured output fails
             print(f"Structured evaluation failed, using fallback: {e}")
-            basic_prompt = f"Does this investigation require human intervention? Current status: {current_state.get('agent_call_history', [])}"
+            recent_messages = [msg.content if hasattr(msg, 'content') else str(msg) 
+                             for msg in current_state.get('messages', [])[-3:]]
+            basic_prompt = f"Does this investigation require human intervention? Recent messages: {recent_messages}"
             fallback_response = llm.invoke([{"role": "user", "content": basic_prompt}])
 
             if any(
@@ -332,146 +268,3 @@ Think through your decision-making process. Consider what information you have, 
         return supervisor.compile(checkpointer=checkpointer)
     else:
         return supervisor.compile()
-
-
-# ========== Helper Functions ==========
-
-
-# ========== Simplified Agent Result Processing ==========
-
-
-def process_agent_completion(agent_result, agent_name: str, task: str) -> dict:
-    """
-    Process completed agent result into clean state updates.
-    
-    Args:
-        agent_result: Result from agent execution (AgentTaskCompletion)
-        agent_name: Name of the agent that completed the task
-        task: The task that was assigned to the agent
-        
-    Returns:
-        dict: State updates to apply
-    """
-    # Create simple, structured summary
-    summary = f"[{agent_name}] {agent_result.findings_summary}"
-    
-    # Create simple call history entry
-    call_entry = f"Executed {agent_name} - Task: {task[:50]}{'...' if len(task) > 50 else ''}"
-    
-    return {
-        "agent_summaries": [summary],
-        "agent_call_history": [call_entry]
-    }
-
-
-def log_supervisor_decision(decision: SupervisorDecision, step_count: int) -> str:
-    """
-    Create clear log entry for supervisor decision.
-    
-    Args:
-        decision: Structured supervisor decision
-        step_count: Current investigation step
-        
-    Returns:
-        str: Log entry for call history
-    """
-    if decision.next_agent:
-        return f"[Step {step_count}] Supervisor routing to {decision.next_agent}"
-    elif decision.investigation_complete:
-        return f"[Step {step_count}] Supervisor: Investigation complete"
-    elif decision.human_feedback_required:
-        return f"[Step {step_count}] Supervisor: Requesting human feedback - {decision.feedback_reason}"
-    else:
-        return f"[Step {step_count}] Supervisor: Evaluating progress"
-
-
-# ========== Usage Documentation ==========
-
-
-def demonstrate_supervisor_flow():
-    """
-    Demonstrate the simplified supervisor workflow.
-    
-    This shows how the supervisor now works transparently:
-    
-    1. Supervisor receives OverallState with investigation context
-    2. Uses structured prompt to make clear decisions  
-    3. Returns SupervisorDecision with explicit next steps
-    4. Agent executes and returns AgentTaskCompletion
-    5. Results processed with simple helper functions
-    6. State updated directly - no complex parsing needed
-    
-    Key Improvements:
-    - ✅ Transparent decision-making via structured output
-    - ✅ Clear task assignment through current_task field
-    - ✅ Simple state updates without complex parsing
-    - ✅ Straightforward logging and audit trail
-    - ✅ Human-readable supervisor reasoning
-    
-    Example Flow:
-    ```
-    State Input:
-    {
-        "user_query": "What are customers saying about our new feature?",
-        "investigation_plan": "Check CRM tickets and user feedback",
-        "agent_call_history": [],
-        "agent_summaries": []
-    }
-    
-    Supervisor Decision (Structured Output):
-    {
-        "next_agent": "hubspot",
-        "current_task": "Find recent support tickets mentioning the new feature",
-        "investigation_complete": false,
-        "confidence_level": 0.3
-    }
-    
-    Agent Execution Result (Structured Output):
-    {
-        "task_completed": true,
-        "findings_summary": "Found 15 tickets about the new feature, 12 positive, 3 with concerns",
-        "confidence_score": 0.9
-    }
-    
-    Simple State Update:
-    {
-        "agent_summaries": ["[hubspot] Found 15 tickets about the new feature, 12 positive, 3 with concerns"],
-        "agent_call_history": ["Executed hubspot - Task: Find recent support tickets mentioning the new feature"],
-        "current_task": null  # Ready for next supervisor decision
-    }
-    ```
-    
-    No complex parsing, no convoluted helper functions - just clear, 
-    structured communication between supervisor and agents.
-    """
-    pass
-
-
-# ========== Main Entry Point for Testing ==========
-
-if __name__ == "__main__":
-    """
-    Test the simplified supervisor implementation
-    """
-    print("=== Simplified Supervisor Implementation ===")
-    print()
-    print("Key Improvements:")
-    print("✅ Removed complex helper functions (get_structured_agent_summaries, get_structured_call_history)")
-    print("✅ Enhanced supervisor prompt with clear decision-making framework")
-    print("✅ Direct state management using structured outputs")
-    print("✅ Simple agent result processing")
-    print("✅ Transparent logging and audit trails")
-    print()
-    print("The supervisor now uses:")
-    print("- SupervisorDecision for structured routing decisions")
-    print("- AgentTaskCompletion for structured agent results")
-    print("- Direct OverallState field updates")
-    print("- Clear task assignment via current_task field")
-    print()
-    print("This implementation is:")
-    print("- Human-readable and transparent")
-    print("- Compatible with existing agents (no changes needed)")
-    print("- Aligned with modern LangGraph patterns")
-    print("- Much easier to maintain and debug")
-    print()
-    demonstrate_supervisor_flow()

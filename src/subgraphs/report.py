@@ -56,16 +56,16 @@ Format your output in clear, professional markdown with appropriate headers and 
     # Handle investigation_plan which is now a string instead of a list
     investigation_plan_str = state.get('investigation_plan', 'No specific plan provided')
     
+    # Extract agent findings from messages instead of deprecated agent_summaries
+    agent_messages = [msg for msg in state.get('messages', []) if hasattr(msg, 'content')]
+    
     user_content = f"""
 User Query: {state.get('user_query', '')}
 Investigation Plan: {investigation_plan_str}
 Selected Agents: {', '.join(state.get('selected_agents', []))}
 
-Agent Investigation Results:
-{chr(10).join(f"- {summary}" for summary in state.get('agent_summaries', []))}
-
-Additional Context from Investigation:
-{chr(10).join(f"- {msg.content}" for msg in state.get('messages', [])[-5:] if hasattr(msg, 'content'))}
+Investigation Messages History:
+{chr(10).join(f"- {msg.content}" for msg in agent_messages[-10:] if hasattr(msg, 'content'))}
 """
 
     insights_output = llm.with_structured_output(AgentInsightsOutput).invoke(
@@ -115,13 +115,16 @@ Format your output in clear, professional markdown with prioritized sections."""
     # Handle investigation_plan which is now a string
     investigation_plan_str = state.get('investigation_plan', 'No specific plan provided')
     
+    # Extract agent findings from messages instead of deprecated agent_summaries
+    agent_messages = [msg for msg in state.get('messages', []) if hasattr(msg, 'content')]
+    
     user_content = f"""
 User Query: {state.get('user_query', '')}
 Investigation Plan: {investigation_plan_str}
 Selected Agents: {', '.join(state.get('selected_agents', []))}
 
-Agent Investigation Results:
-{chr(10).join(f"- {summary}" for summary in state.get('agent_summaries', []))}
+Investigation Messages History:
+{chr(10).join(f"- {msg.content}" for msg in agent_messages[-10:] if hasattr(msg, 'content'))}
 """
 
     recommendations_output = llm.with_structured_output(RecommendationsOutput).invoke(

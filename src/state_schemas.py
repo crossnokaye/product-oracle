@@ -31,8 +31,6 @@ class OverallState(TypedDict):
     user_query: str  # Changed from List[str] for consistency
     investigation_plan: str  # Changed from List[str] for consistency
     selected_agents: List[str]
-    agent_summaries: List[str]
-    agent_call_history: List[str]
     investigation_complete: bool
     date: str
     tool_call_count: Optional[Dict[str, int]]
@@ -230,20 +228,6 @@ class AgentTaskCompletion(BaseModel):
     error_details: Optional[str] = Field(
         None, description="Details of any errors encountered"
     )
-
-
-class AgentDataSummary(BaseModel):
-    """Structured model for organizing agent findings"""
-
-    data_source: str = Field(
-        description="Source of the data (e.g., 'hubspot', 'slack', 'jira', 'pendo')"
-    )
-    key_insights: List[str] = Field(description="List of key insights discovered")
-    data_points: Dict[str, str] = Field(
-        description="Structured data points and their values"
-    )
-    recommendations: List[str] = Field(description="Recommendations based on findings")
-
 
 class ToolOutputSummary(BaseModel):
     """Structured output for summarizing large tool outputs in memory management"""
