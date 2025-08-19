@@ -320,7 +320,7 @@ Think through your decision-making process. Consider what information you have, 
         response_format=SupervisorDecision,  # Enforces structured output from supervisor
         prompt=supervisor_prompt,
         parallel_tool_calls=False,  # Enforce sequential execution as requested
-        pre_model_hook=pre_model_summary,  # Memory management
+        #pre_model_hook=pre_model_summary,  # Memory management
         # post_model_hook=post_model_hook,  # Structured evaluation (temporarily disabling)
         state_schema=OverallState,  # Using unified state schema
         add_handoff_back_messages=True,  # Preserve handoff context
