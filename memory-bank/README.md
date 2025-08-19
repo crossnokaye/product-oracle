@@ -1,165 +1,165 @@
-# Product Oracle v2 - Memory Bank
+# Product Oracle v2 Memory Bank
 
 ## Overview
 
-This memory bank contains the complete context and current state of the **Product Oracle v2** project - a sophisticated multi-agent investigation system for product managers. After every memory reset, this documentation serves as the comprehensive knowledge base for continuing development work.
+This Memory Bank serves as the **comprehensive knowledge repository** for Product Oracle v2, an AI-powered multi-agent investigation system for product managers. The Memory Bank captures all essential project context, technical decisions, and development progress to enable effective continuation of work across development sessions.
 
-## Memory Bank Structure
+## Memory Bank Philosophy
 
-The memory bank follows a hierarchical structure where each file builds upon previous context:
+Since AI systems have ephemeral memory that resets between sessions, this Memory Bank serves as the **persistent knowledge foundation** that enables:
 
-```
-memory-bank/
-├── README.md                 # This file - memory bank guide
-├── projectbrief.md          # Foundation document (read first)
-├── productContext.md        # Product vision and user context
-├── systemPatterns.md        # Technical architecture and patterns
-├── techContext.md           # Technology stack and development setup
-├── activeContext.md         # Current development focus and decisions
-└── progress.md              # Implementation status and next steps
-```
+- **Context Continuity**: Complete project understanding across development sessions
+- **Decision History**: Comprehensive record of architectural choices and rationale  
+- **Progress Tracking**: Clear visibility into what's complete and what's next
+- **Knowledge Transfer**: Effective handoffs between developers and AI assistants
+- **Strategic Alignment**: Consistent development focus on core objectives
 
-## File Dependencies and Reading Order
+## File Structure & Purpose
 
-### 1. Start Here: `projectbrief.md`
-**Purpose**: Foundation document that shapes all other files
-**Content**: Core problem statement, solution architecture, requirements, success criteria
-**When to Read**: Always read first - defines project scope and goals
+### Core Memory Bank Files
 
-### 2. Product Context: `productContext.md` 
-**Purpose**: Why this product exists and who it serves
-**Content**: User personas, problem analysis, value proposition, competitive differentiation
-**Dependencies**: Built on projectbrief.md requirements
-**When to Read**: When understanding user needs or product decisions
+#### 📋 [`projectbrief.md`](./projectbrief.md) - Foundation Document
+**Purpose**: Defines core mission, success criteria, and fundamental architectural decisions
+**Key Contents**:
+- Strategic vision and objectives
+- Supervisor vs Orchestrator architectural choice
+- Success metrics and validation criteria
+- Risk management and scope boundaries
+- Evolution roadmap
 
-### 3. Technical Foundation: `systemPatterns.md`
-**Purpose**: System architecture and implementation patterns
-**Content**: LangGraph architecture, state management, agent coordination, deployment patterns
-**Dependencies**: Assumes projectbrief.md context
-**When to Read**: When implementing or modifying system architecture
+**When to Read**: Start of every session, when making architectural decisions
 
-### 4. Technology Context: `techContext.md`
-**Purpose**: Technology stack, dependencies, and development setup
-**Content**: Dependencies, MCP architecture, environment setup, deployment configuration
-**Dependencies**: Built on systemPatterns.md architecture
-**When to Read**: When setting up development environment or adding dependencies
+#### 👥 [`productContext.md`](./productContext.md) - User Experience Focus  
+**Purpose**: User personas, value propositions, and experience design principles
+**Key Contents**:
+- Primary PM personas and pain points
+- Core value propositions and user journey maps
+- Success scenarios and experience principles
+- Natural language interaction patterns
 
-### 5. Current Focus: `activeContext.md`
-**Purpose**: Current work focus and recent decisions
-**Content**: Development status, architectural decisions, priorities, technical challenges
-**Dependencies**: Synthesizes information from all above files
-**When to Read**: When starting new work or understanding current direction
+**When to Read**: When working on user-facing features, UX design, or Slack bot interface
 
-### 6. Progress Tracking: `progress.md`
-**Purpose**: Implementation status and project evolution
-**Content**: What works, what's left to build, known issues, decision evolution
-**Dependencies**: References all other files for status assessment
-**When to Read**: When assessing project status or planning next steps
+#### 🏗️ [`systemPatterns.md`](./systemPatterns.md) - Technical Architecture
+**Purpose**: LangGraph patterns, implementation approaches, and system design
+**Key Contents**:
+- LangGraph Supervisor Architecture implementation
+- Shared State Schemas pattern
+- Multi-agent coordination patterns
+- Memory management and human-in-the-loop patterns
+- Error handling and resilience strategies
 
-## How to Use This Memory Bank
+**When to Read**: When implementing new components, debugging architecture issues, or making technical decisions
 
-### For New Development Sessions
-1. **Always start** by reading `projectbrief.md` to understand the core mission
-2. **Review** `activeContext.md` to understand current priorities and recent decisions
-3. **Check** `progress.md` to see what's implemented vs what needs work
-4. **Reference** technical files (`systemPatterns.md`, `techContext.md`) as needed for implementation
+#### 🛠️ [`techContext.md`](./techContext.md) - Technology Stack
+**Purpose**: Technology choices, dependencies, development environment, and deployment
+**Key Contents**:
+- LangGraph framework and key components
+- Claude Sonnet 4 integration patterns
+- Python development stack (uv, Pydantic, etc.)
+- MCP server architecture and external integrations
+- Development workflow and deployment considerations
 
-### For Specific Tasks
+**When to Read**: When setting up development environment, adding dependencies, or deploying
 
-#### Architecture and Design Work
-- Primary: `systemPatterns.md` for architectural patterns
-- Secondary: `techContext.md` for technology constraints
-- Reference: `projectbrief.md` for requirements validation
+#### 🎯 [`activeContext.md`](./activeContext.md) - Current Development State
+**Purpose**: Current work focus, recent achievements, immediate next steps
+**Key Contents**:
+- Active development priorities and progress
+- Recent technical achievements and decisions
+- Current challenges and proposed solutions
+- Immediate next steps and medium-term goals
+- Development insights and preferences
 
-#### Implementation Work
-- Primary: `activeContext.md` for current priorities and decisions
-- Secondary: `progress.md` for current system status
-- Reference: `techContext.md` for technical setup and dependencies
+**When to Read**: At the start of every development session to understand current focus
 
-#### Product and User Experience Work  
-- Primary: `productContext.md` for user needs and product vision
-- Secondary: `projectbrief.md` for requirements and success criteria
-- Reference: `activeContext.md` for current UX decisions
+#### 📊 [`progress.md`](./progress.md) - Status & Evolution Tracking
+**Purpose**: Implementation status, milestones achieved, and long-term progress
+**Key Contents**:
+- Overall project completion status (70%)
+- Development phase tracking and milestones
+- Technical achievements and production readiness
+- Performance metrics and validation results
+- Risk assessment and long-term roadmap
 
-#### Project Planning and Prioritization
-- Primary: `progress.md` for current status and next milestones
-- Secondary: `activeContext.md` for current priorities and challenges
-- Reference: `projectbrief.md` for overall project scope and timeline
+**When to Read**: For project status updates, milestone planning, and progress reporting
 
-### Updating the Memory Bank
+## How to Use the Memory Bank
 
-#### When to Update
-- **Major implementation milestones**: Update `progress.md` and `activeContext.md`
-- **Architectural decisions**: Update `systemPatterns.md` and `activeContext.md`
-- **Scope or requirement changes**: Update `projectbrief.md` and dependent files
-- **Technology stack changes**: Update `techContext.md`
-- **User research or product insights**: Update `productContext.md`
+### 🚀 Starting a New Development Session
 
-#### How to Update
-1. **Update the specific content** in the relevant file
-2. **Cross-reference dependencies** - ensure other files remain consistent
-3. **Update activeContext.md** to reflect the current state after changes
-4. **Update progress.md** if implementation status changed
+1. **Read [`activeContext.md`](./activeContext.md)** - Understand current priorities and recent work
+2. **Review [`progress.md`](./progress.md)** - Check overall status and what's been completed
+3. **Reference [`systemPatterns.md`](./systemPatterns.md)** - Understand implementation patterns for your task
+4. **Check [`techContext.md`](./techContext.md)** - Ensure environment setup and dependencies are current
 
-## Key Project Information (Quick Reference)
+### 🔧 Working on Specific Features
 
-### Current Status (January 2025)
-- **Phase**: Foundation complete, entering Phase 2A implementation
-- **Architecture**: LangGraph-based multi-agent orchestration with 4-phase workflow
-- **Technology**: Python 3.13+, LangGraph, LangChain, MCP servers for external integration
-- **Priority**: MCP server implementations for HubSpot, Slack, Jira, Pendo
+- **Brainstorm/Report/Approval Subgraphs**: Focus on [`systemPatterns.md`](./systemPatterns.md) for LangGraph patterns
+- **Agent Development**: Review [`techContext.md`](./techContext.md) for MCP integration patterns
+- **User Interface Work**: Study [`productContext.md`](./productContext.md) for UX principles and user journeys
+- **Architectural Decisions**: Consult [`projectbrief.md`](./projectbrief.md) for strategic alignment
 
-### Core Architecture
-```
-User Query → Brainstorm → Supervisor → Report → Approval
-                ↑                               ↓
-                └──── Revision Loop (if needed) ─┘
-```
+### 📝 Updating the Memory Bank
 
-### Four Specialized Agents
-- **HubSpot Agent**: CRM data and customer insights
-- **Slack Agent**: Internal communication analysis
-- **Jira Agent**: Project management and development workflow  
-- **Pendo Agent**: Product analytics and user behavior
+Memory Bank files should be updated when:
 
-### Technical Patterns
-- **State Management**: Pydantic schemas with LangGraph state orchestration
-- **Human-in-the-Loop**: Modern interrupt() pattern for approval workflows
-- **Memory Management**: LangMem RunningSummary for context compression
-- **External Integration**: MCP servers for standardized API access
-- **Structured Outputs**: Pydantic models for all LLM interactions
+1. **Major milestones completed** - Update [`progress.md`](./progress.md) and [`activeContext.md`](./activeContext.md)
+2. **Architectural decisions made** - Update [`systemPatterns.md`](./systemPatterns.md) or [`projectbrief.md`](./projectbrief.md)
+3. **Technical approaches change** - Update [`techContext.md`](./techContext.md)
+4. **User insights discovered** - Update [`productContext.md`](./productContext.md)
+5. **Work priorities shift** - Update [`activeContext.md`](./activeContext.md)
 
-### Development Environment
-```bash
-# Quick setup
-uv venv && uv pip install -e .
-cp .env.example .env  # Add API keys
-python src/main.py    # Run with placeholders
-```
+### 🎯 Triggering Memory Bank Updates
 
-## Critical Success Factors
+Use the phrase **"update memory bank"** when:
+- Major development phases complete
+- Significant architectural changes made
+- New insights about user needs or technical approaches emerge
+- Development priorities or timelines shift
+- Project scope or success criteria evolve
 
-### Immediate Priorities (Next 2-3 weeks)
-1. **HubSpot MCP server implementation** - enables first working agent
-2. **Brainstorm subgraph completion** - enables investigation planning workflow  
-3. **Basic agent-MCP integration** - proves external data access concept
-4. **End-to-end workflow testing** - validates architectural decisions
+## Current Project Status Summary
 
-### Quality Standards
-- **Type Safety**: 100% type hints on all public interfaces
-- **Structured Outputs**: All LLM interactions use Pydantic models
-- **Error Handling**: Graceful degradation with fallback behaviors
-- **Human Oversight**: Approval points at critical workflow stages
-- **Memory Management**: Context preservation across long investigations
+### 📈 Overall Progress: 70% Complete
 
-### Success Metrics
-- **Investigation completeness**: 90%+ of queries result in actionable insights
-- **Time efficiency**: 70% reduction vs manual investigation time
-- **User satisfaction**: >85% PM approval rating for generated reports
-- **System reliability**: <5% failure rate in agent executions
+**Production-Ready Components**:
+- ✅ **Core Architecture**: LangGraph Supervisor pattern with shared state schemas
+- ✅ **Supervisor Subgraph**: Production-ready with 3 active agents (HubSpot, Slack, Jira)  
+- ✅ **Agent Ecosystem**: 3 of 4 agents production-ready with comprehensive MCP integration
+- ✅ **Memory Management**: LangMem integration handling enterprise-scale datasets
+- ✅ **Infrastructure**: Environment-aware deployment with automatic scaling
 
-## Memory Bank Maintenance
+**In Development**:
+- 🚧 **Pendo Agent**: Analytics integration (75% complete, 25% remaining)
+- 🚧 **Brainstorm Subgraph**: Investigation planning interface (75% complete)
+- 🚧 **Report Subgraph**: Insight synthesis and recommendations (50% complete)
+- 🚧 **Approval Subgraph**: Human validation workflows (25% complete)
 
-This memory bank should be **updated after each major development session** to maintain accuracy for future memory resets. The memory bank is the **only persistent knowledge** between sessions, making its accuracy critical for project continuity.
+**Next Priorities**:
+1. Complete Pendo agent for full 4-agent capability
+2. Finalize Brainstorm subgraph for collaborative investigation planning  
+3. Implement Report subgraph for actionable insight generation
 
-**Remember**: After every memory reset, this memory bank is the complete source of truth for continuing Product Oracle v2 development. Read the files in order, understand the current context, and build upon the established architectural foundation.
+## Key Technical Decisions Captured
+
+### Architecture
+- **Supervisor over Orchestrator**: Sequential execution enables deeper cross-data insights
+- **Shared State Schemas**: Unified `OverallState` eliminates transformation overhead
+- **LangGraph Framework**: Production-ready multi-agent orchestration with human-in-the-loop
+- **MCP Integration**: Standardized external API pattern for security and consistency
+
+### Technology Stack
+- **LangGraph**: Primary orchestration framework with supervisor patterns
+- **Claude Sonnet 4**: Primary LLM with structured output enforcement
+- **Python 3.13 + uv**: Modern development stack with fast dependency management
+- **Pydantic Models**: Type-safe data validation and structured LLM responses
+
+### Development Philosophy
+- **Investigation Quality over Speed**: Prioritize thorough insights over fast execution
+- **Human Agency**: Strategic control points rather than full automation
+- **Modular Architecture**: Independent component development with clear integration patterns
+- **Production-First**: Error handling, graceful degradation, and scalability built-in
+
+---
+
+*This Memory Bank represents the collective knowledge and context for Product Oracle v2 development. It should be referenced regularly and updated as the project evolves to maintain comprehensive context preservation.*

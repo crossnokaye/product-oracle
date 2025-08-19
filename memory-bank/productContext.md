@@ -1,152 +1,183 @@
-# Product Oracle v2 - Product Context
+# Product Context - Product Oracle v2
 
-## Why This Product Exists
+## Product Vision
 
-Product Oracle v2 addresses a critical pain point in modern product management: **information fragmentation across multiple business systems**. Product managers need comprehensive insights to make informed decisions, but gathering this information manually is time-intensive, error-prone, and often incomplete.
+Product Oracle v2 transforms how product managers conduct investigations by providing an AI-powered assistant that **thinks and investigates like an experienced PM**. Instead of manually aggregating data from multiple business systems, PMs can ask natural language questions and receive comprehensive, cross-platform insights through intelligent agent orchestration.
 
-## Target Problems Solved
+## User Personas
 
-### 1. Manual Investigation Overhead
-**Problem**: Product managers spend 40-60% of their time gathering basic information across disconnected systems before they can even begin analysis.
+### Primary Persona: Senior Product Manager
+**Background**: 3-7 years PM experience, manages complex products with multiple stakeholder groups
+**Pain Points**:
+- Spends 40%+ time gathering data from HubSpot, Slack, Jira, and Pendo
+- Struggles to correlate insights across different business systems  
+- Manual investigation process leads to missed connections and incomplete analysis
+- Pressure to make data-driven decisions quickly but thoroughly
 
-**Solution**: Automated multi-agent system that orchestrates data gathering from HubSpot, Slack, Jira, and Pendo simultaneously, reducing investigation time by 70%.
+**Goals**:
+- Reduce time-to-insight for complex product questions
+- Get comprehensive view of customer sentiment, team discussions, and usage data
+- Make confident decisions backed by cross-platform evidence
+- Focus on analysis and strategy rather than data gathering
 
-### 2. Inconsistent Investigation Quality  
-**Problem**: Investigation thoroughness varies based on PM experience, available time, and system familiarity, leading to missed insights and incomplete analyses.
+### Secondary Persona: VP of Product
+**Background**: Senior leader overseeing multiple products and PM teams
+**Pain Points**:
+- Needs quick answers to strategic questions spanning multiple products
+- Relies on team members to aggregate information, creating bottlenecks
+- Difficulty maintaining visibility into cross-functional conversations and decisions
 
-**Solution**: Standardized investigation workflows with comprehensive agent coverage ensure consistent, thorough data gathering regardless of user experience level.
+**Goals**:
+- Quick access to comprehensive product intelligence
+- Visibility into team discussions and customer feedback trends
+- Confident decision-making for strategic initiatives
 
-### 3. Information Synthesis Complexity
-**Problem**: Even when data is gathered, synthesizing insights across multiple formats and systems requires significant cognitive overhead and often results in shallow analysis.
+### Tertiary Persona: Product Owner/Associate PM
+**Background**: Earlier-career PM focused on feature delivery and stakeholder coordination
+**Pain Points**:
+- Learning curve for effective cross-platform investigation
+- Time pressure balancing investigation depth with delivery commitments
+- Limited experience knowing which data sources to prioritize
 
-**Solution**: Structured report generation with AI-powered synthesis creates actionable recommendations and clear insight hierarchies.
+**Goals**:
+- Learn effective investigation patterns from AI assistance
+- Maintain thorough analysis despite time constraints
+- Build confidence in data-driven decision making
 
-### 4. Investigation Context Loss
-**Problem**: Investigation findings are often lost or difficult to revisit, making it hard to build on previous work or track decision rationale.
+## Core Value Propositions
 
-**Solution**: Persistent conversation state and structured reporting create an auditable trail of investigations and decisions.
+### 1. Investigation Intelligence
+**Problem**: Manual data gathering across business systems is time-intensive and error-prone
+**Solution**: AI supervisor coordinates specialized agents to conduct thorough, cross-platform investigations
+**Value**: 70% reduction in investigation time with deeper, more comprehensive insights
 
-## Target User Personas
+### 2. Cross-Data Insights  
+**Problem**: Business systems operate in silos, making correlation analysis difficult
+**Solution**: Sequential agent execution enables agents to build upon each other's findings
+**Value**: Discover previously hidden connections between customer feedback, team discussions, and usage patterns
 
-### Primary: Product Manager (Sarah)
-- **Background**: 3-5 years PM experience, manages 2-3 product areas
-- **Pain Points**: Limited time for deep investigations, needs to justify decisions with data
-- **Goals**: Quick access to comprehensive insights, confidence in decision-making
-- **Usage Pattern**: 3-5 investigations per week, primarily feature prioritization and customer problem analysis
+### 3. Natural Language Interface
+**Problem**: Complex queries require knowledge of multiple tool interfaces and data structures  
+**Solution**: Slack bot interface accepts natural language questions and handles technical complexity
+**Value**: Democratized access to comprehensive product intelligence across skill levels
 
-### Secondary: Senior Product Manager (David)
-- **Background**: 7+ years experience, strategic oversight of product portfolio
-- **Pain Points**: Needs high-level insights to inform strategy, delegates detailed investigations
-- **Goals**: Strategic clarity, ability to validate team recommendations
-- **Usage Pattern**: 1-2 strategic investigations per week, quarterly planning cycles
+### 4. Human-in-the-Loop Control
+**Problem**: Fully automated systems can miss context and pursue irrelevant investigation paths
+**Solution**: Strategic approval points ensure investigation stays aligned with PM intent
+**Value**: Maintain agency and strategic control while leveraging AI efficiency
 
-### Tertiary: Product Leadership (Maria)
-- **Background**: VP/Director level, cross-functional team coordination
-- **Pain Points**: Needs executive summaries, wants to understand investigation methodology
-- **Goals**: Portfolio visibility, resource allocation decisions
-- **Usage Pattern**: Reviews investigation reports, occasional direct usage for critical decisions
+### 5. Structured Actionability
+**Problem**: Raw data dumps are overwhelming and don't translate to clear next steps
+**Solution**: AI synthesizes findings into structured recommendations with supporting evidence
+**Value**: Clear, actionable insights ready for immediate decision-making and stakeholder communication
 
-## User Experience Goals
+## User Journey Map
 
-### Core Experience Principles
+### Investigation Initiation (Slack)
+1. **Trigger**: PM has complex question requiring multi-platform investigation
+2. **Action**: Types natural language query in Slack to Product Oracle bot
+3. **Experience**: Immediate acknowledgment and investigation plan preview
 
-1. **Guided Discovery**: System should guide users through investigation planning rather than requiring expert knowledge
-2. **Transparency**: Users should understand what agents are doing and why
-3. **Control Points**: Human approval at key stages ensures user agency in the process  
-4. **Iterative Refinement**: Easy revision and refinement of investigations based on initial findings
-5. **Actionable Output**: Reports should directly inform decision-making, not just provide data
+**Example**: "What are customers saying about our new dashboard feature?"
 
-### Key User Journeys
+### Investigation Planning (Brainstorm Phase)
+1. **AI Analysis**: System analyzes query against product context and available data sources
+2. **Plan Generation**: Proposes investigation strategy with agent sequence and success criteria  
+3. **Human Approval**: PM reviews and approves/modifies investigation plan
+4. **Experience**: Collaborative planning that builds confidence in investigation approach
 
-#### Journey 1: Feature Prioritization Investigation
-**Trigger**: PM needs to prioritize features for next quarter
+**Example**: 
+```
+Investigation Plan:
+1. HubSpot: Check support tickets and customer feedback
+2. Slack: Analyze internal team discussions  
+3. Pendo: Review usage analytics and engagement metrics
+4. Jira: Look for related bug reports and feature requests
 
-**Steps**:
-1. User asks: "What features are customers requesting most urgently?"
-2. System validates context and proposes investigation plan
-3. User approves plan with potential modifications
-4. Agents gather data from HubSpot (customer feedback), Slack (sales team discussions), Jira (feature requests), Pendo (usage patterns)
-5. System synthesizes findings into prioritized feature recommendations
-6. User reviews and approves final report
-7. Report becomes input for quarterly planning
+Approve? [Yes] [Modify]
+```
 
-**Success Criteria**: User has data-driven feature prioritization within 30 minutes vs 4-6 hours manually
+### Investigation Execution (Supervisor Phase)
+1. **Sequential Agent Execution**: Agents execute in planned order, each building on previous findings
+2. **Progress Updates**: Real-time Slack notifications as each agent completes
+3. **Dynamic Decision-Making**: Supervisor may adjust plan based on discoveries
+4. **Experience**: Transparency into investigation process with ability to follow along
 
-#### Journey 2: Customer Pain Point Analysis  
-**Trigger**: Product leadership requests analysis of customer challenges
+**Example Progress Updates**:
+- "✅ HubSpot analysis complete - found 23 feedback items"
+- "🔄 Now analyzing Slack discussions..."
+- "✅ Slack analysis complete - discovered team performance concerns"
 
-**Steps**:
-1. User asks: "What are our top 3 customer pain points based on recent feedback?"
-2. System proposes comprehensive investigation across all data sources
-3. User modifies scope to focus on enterprise customers
-4. Agents execute focused investigation
-5. System generates executive summary with supporting evidence
-6. User revises report for executive audience and approves
+### Insight Synthesis (Report Phase)  
+1. **Cross-Data Analysis**: AI correlates findings across all investigated sources
+2. **Structured Report Generation**: Insights organized into executive summary, key findings, and recommendations
+3. **Supporting Evidence**: Each insight backed by specific data points and sources
+4. **Experience**: Comprehensive yet digestible analysis ready for decision-making
 
-**Success Criteria**: Executive-ready analysis delivered within 45 minutes with 90% confidence level
+### Human Validation (Approval Phase)
+1. **Report Review**: PM examines synthesized insights and recommendations
+2. **Revision Requests**: Option to request additional investigation or analysis refinement
+3. **Final Approval**: PM approves final report for archival and sharing
+4. **Experience**: Maintained control over final output quality and messaging
 
-#### Journey 3: Competitive Response Investigation
-**Trigger**: New competitor announcement requires product response
+## Success Scenarios
 
-**Steps**:
-1. User asks: "How are customers reacting to [competitor] announcement and what should we prioritize?"
-2. System identifies need for broader context about competitive landscape
-3. User provides additional context about competitor and timeline
-4. Agents focus on customer sentiment (Slack, HubSpot) and feature gaps (Jira, Pendo)
-5. System generates response recommendations with timeline considerations
-6. User iterates on recommendations and finalizes strategic response plan
+### Scenario 1: Feature Performance Investigation
+**Situation**: New feature launched 2 weeks ago, PM needs comprehensive performance assessment
 
-**Success Criteria**: Competitive response strategy developed within 2 hours vs 1-2 days manually
+**Investigation Flow**:
+- **HubSpot**: Customer support tickets show 15% increase in dashboard-related questions
+- **Slack**: Engineering team discussing performance optimization in #dashboard-team
+- **Pendo**: 67% adoption rate but 23% of users abandon after first interaction
+- **Jira**: 3 critical bugs filed related to dashboard loading times
 
-## Product Value Proposition
+**Cross-Data Insight**: High initial adoption suggests strong user interest, but performance issues are driving abandonment and support burden
 
-### For Product Managers
-- **Time Savings**: 70% reduction in investigation time
-- **Insight Quality**: Consistent, comprehensive coverage of all relevant data sources  
-- **Decision Confidence**: Structured evidence backing all recommendations
-- **Knowledge Retention**: Persistent investigation history and rationale
+**Actionable Recommendation**: Prioritize performance optimization sprint before investing in additional dashboard features
 
-### For Product Leadership
-- **Strategic Visibility**: Regular, consistent insights across product portfolio
-- **Team Efficiency**: PMs spend more time on strategy vs data gathering
-- **Decision Auditability**: Clear trail from data to recommendations to decisions
-- **Resource Optimization**: Better allocation based on comprehensive data analysis
+### Scenario 2: Customer Sentiment Analysis
+**Situation**: Quarterly business review approaching, need comprehensive view of customer satisfaction
 
-### For Organizations
-- **Data-Driven Culture**: Standardized approach to product investigations
-- **Knowledge Sharing**: Investigation methodologies and findings are reusable
-- **Reduced Risk**: Comprehensive analysis reduces blind spot risk in decision-making
-- **Scalable Insights**: Investigation quality doesn't degrade as team grows
+**Investigation Flow**:
+- **HubSpot**: Net Promoter Score trend analysis and support ticket categorization
+- **Slack**: Customer success team sentiment in #customer-success channel
+- **Pendo**: Feature usage patterns showing engagement drop-off points
+- **Jira**: Bug resolution times and customer-reported issue trends
 
-## Success Metrics and KPIs
+**Cross-Data Insight**: NPS scores stable but support load increasing due to specific workflow friction points
 
-### User Adoption Metrics
-- **Investigation Frequency**: Target 3-5 investigations per PM per week
-- **User Retention**: 90% of users conduct follow-up investigations within 30 days
-- **Feature Utilization**: 80% of users utilize revision/iteration capabilities
+**Actionable Recommendation**: Focus on UX improvements in identified friction areas rather than new feature development
 
-### Efficiency Metrics  
-- **Time to Insight**: Average 45 minutes for comprehensive investigation (vs 4-6 hours manual)
-- **Investigation Completeness**: 95% of investigations cover all relevant data sources
-- **Report Quality Score**: User satisfaction rating >4.2/5 for generated reports
+### Scenario 3: Competitive Response Planning
+**Situation**: Competitor launched similar feature, PM needs impact assessment and response strategy
 
-### Business Impact Metrics
-- **Decision Speed**: 50% faster feature prioritization cycles
-- **Evidence Quality**: 85% of product decisions backed by investigation reports
-- **Strategic Alignment**: Increased correlation between customer feedback and product roadmap
+**Investigation Flow**:
+- **HubSpot**: Customer churn analysis and competitive mention tracking
+- **Slack**: Sales team discussions about competitive pressures
+- **Pendo**: User engagement with existing competitive features
+- **Jira**: Engineering capacity for rapid competitive response
 
-## Competitive Differentiation
+**Cross-Data Insight**: Limited immediate churn risk but sales team losing deals due to feature gap
 
-### Unique Value Propositions
-1. **Multi-Agent Orchestration**: Unlike single-source tools, Product Oracle v2 synthesizes insights across 4 distinct business systems
-2. **Human-in-the-Loop Design**: Balanced automation with human judgment at critical decision points
-3. **Investigation Workflows**: Purpose-built for product management investigation patterns vs generic analytics tools
-4. **Structured Output**: Consistent, actionable report format designed for PM decision-making
+**Actionable Recommendation**: Accelerate existing roadmap item X as competitive response, supported by engineering capacity analysis
 
-### Competitive Landscape
-- **BI Tools (Tableau, PowerBI)**: Focus on visualization vs insight synthesis
-- **Analytics Platforms (Amplitude, Mixpanel)**: Single-source product analytics vs multi-source synthesis  
-- **Research Tools (Dovetail, UserVoice)**: Customer feedback focus vs comprehensive business system integration
-- **AI Assistants (ChatGPT, Claude)**: Generic capabilities vs purpose-built PM investigation workflows
+## Experience Principles
 
-Product Oracle v2's strength is the combination of specialized PM workflows, multi-source integration, and human oversight - creating a purpose-built solution for product management investigation needs that generic tools cannot replicate.
+### Transparency
+Users always understand what the system is doing and why. Progress updates, decision explanations, and data source citations build trust and enable oversight.
+
+### Agency
+Human control at critical decision points ensures PMs maintain strategic ownership while leveraging AI efficiency. Approval workflows prevent runaway automation.
+
+### Natural Interaction
+Slack-native interface feels like collaborating with a highly capable team member. Natural language queries remove technical barriers to comprehensive investigation.
+
+### Actionable Output
+Every investigation produces structured insights ready for immediate decision-making and stakeholder communication. No additional synthesis required.
+
+### Cross-Platform Intelligence
+System thinks beyond individual data sources to discover connections and patterns that manual investigation might miss. Each agent builds upon previous discoveries.
+
+---
+
+*This product context guides user experience design decisions and ensures Product Oracle v2 delivers meaningful value to product management workflows.*

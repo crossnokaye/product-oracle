@@ -1,124 +1,156 @@
-# Product Oracle v2 - Project Brief
+# Project Brief - Product Oracle v2
 
-## Project Overview
+## Core Mission
 
-**Product Oracle v2** is a sophisticated multi-agent investigation system designed to help product managers gather comprehensive insights from multiple data sources through AI-powered orchestration. The system automates the complex process of investigating product questions by intelligently coordinating specialized agents that access different business systems.
+Product Oracle v2 is a sophisticated multi-agent investigation system that helps product managers gather comprehensive insights from multiple business data sources through AI-powered orchestration. The system represents a complete architectural evolution from Product Oracle v1, prioritizing **investigation quality and cross-data insights over raw execution speed**.
 
-## Core Problem Statement
+## Strategic Vision
 
-Product managers spend significant time manually gathering insights across disconnected systems (CRM, communication tools, project management, analytics). This leads to:
-- Incomplete investigations due to time constraints
-- Inconsistent data gathering approaches
-- Missing insights from overlooked data sources
-- Difficulty synthesizing information from multiple systems
+Create an AI-powered investigation platform that **thinks and investigates like an experienced product manager**, enabling deep cross-platform data analysis through intelligent agent coordination.
 
-## Solution Architecture
+## Key Success Criteria
 
-Product Oracle v2 solves this through a **4-phase orchestrated workflow**:
+### Primary Objectives
+1. **Deep Cross-Data Analysis**: Enable agents to build upon each other's findings for comprehensive insights
+2. **Investigation Quality**: Prioritize thorough, actionable insights over fast execution times  
+3. **Human-Centric Workflow**: Maintain human control at critical decision points (planning, approval)
+4. **Scalable Architecture**: Build foundation for expanding PM automation capabilities
+5. **Production Reliability**: Ensure robust error handling and graceful degradation
 
-1. **Brainstorm Phase**: Context validation and investigation planning with human approval
-2. **Supervisor Phase**: Sequential agent execution with intelligent orchestration
-3. **Report Phase**: Structured insight generation and recommendations
-4. **Approval Phase**: Human-in-the-loop review with revision capabilities
+### Success Metrics
+- **Investigation Depth**: Agents successfully correlate findings across data sources
+- **User Satisfaction**: PMs find investigations thorough and actionable
+- **Workflow Adoption**: Natural integration into existing PM processes via Slack bot
+- **System Reliability**: >95% successful investigation completion rate
+- **Response Quality**: Structured, actionable recommendations with supporting evidence
+
+## Architectural Decision: Supervisor vs Orchestrator
+
+### The Critical Choice
+Product Oracle v2's defining characteristic is the shift from v1's **orchestrator pattern** to a **supervisor pattern**—a strategic decision based on user feedback that **data efficacy was more important than fast runtimes**.
+
+#### Product Oracle v1: Orchestrator Pattern
+- **Approach**: All agents executed in parallel simultaneously
+- **Benefit**: Fast runtime through parallel processing
+- **Limitation**: Limited cross-data analysis—agents couldn't build on each other's findings
+
+#### Product Oracle v2: Supervisor Pattern  
+- **Approach**: Sequential agent execution with intelligent coordination
+- **Benefit**: Stronger cross-data insights through iterative investigation
+- **Trade-off**: Longer runtime but significantly deeper analysis
+
+### Strategic Impact
+This architectural choice enables:
+- **Cross-agent Intelligence**: Later agents leverage insights from earlier investigations
+- **Dynamic Investigation Paths**: AI chooses next steps based on discoveries
+- **Human-like Reasoning**: System investigates like an experienced product manager
+- **Adaptive Scope**: Investigation can expand or focus based on findings
 
 ## Core Requirements
 
 ### Functional Requirements
-- **Multi-source data gathering**: Integrate HubSpot, Slack, Jira, and Pendo
-- **Intelligent orchestration**: Supervisor-driven sequential agent execution
-- **Human oversight**: Human-in-the-loop approval and guidance points
-- **Comprehensive reporting**: Structured insights with actionable recommendations
-- **Revision workflows**: Ability to refine investigations based on feedback
+1. **4-Phase Investigation Workflow**
+   - Brainstorm: Investigation planning with human approval
+   - Supervisor: Sequential agent orchestration with cross-data insights
+   - Report: Structured insight synthesis and recommendations
+   - Approval: Human-in-the-loop validation and refinement
+
+2. **Multi-Agent Coordination**
+   - HubSpot Agent: CRM data and customer insights
+   - Slack Agent: Internal communication analysis
+   - Jira Agent: Development workflow and project data
+   - Pendo Agent: User behavior analytics
+
+3. **Slack Bot Interface**
+   - Natural language query processing
+   - Real-time investigation progress updates
+   - Interactive approval workflows
+   - Thread-based conversation continuity
 
 ### Technical Requirements
-- **LangGraph framework**: State-based workflow orchestration
-- **Structured outputs**: Type-safe data handling with Pydantic models
-- **Memory management**: Context preservation across workflow phases
-- **MCP integration**: External API connectivity through Model Context Protocol
-- **State persistence**: Conversation continuity and resumption capability
+1. **LangGraph Architecture**
+   - Shared state subgraph pattern for seamless data flow
+   - Human-in-the-loop interrupts for approval workflows
+   - Memory management with context compression
+   - Error handling and graceful degradation
 
-## Success Criteria
+2. **External Integrations**
+   - Model Context Protocol (MCP) for standardized API access
+   - Claude Sonnet 4 for consistent, deterministic outputs
+   - LangSmith for observability and tracing
 
-### Primary Metrics
-- **Investigation completeness**: 90%+ of queries result in actionable insights
-- **Time efficiency**: 70% reduction in manual investigation time
-- **Data coverage**: Consistent access to all 4 integrated data sources
-- **User satisfaction**: Product manager approval rating >85%
+3. **Production Deployment**
+   - Scalable infrastructure supporting concurrent investigations
+   - Secure authentication and data access controls
+   - Comprehensive logging and monitoring
 
-### Secondary Metrics
-- **System reliability**: <5% failure rate in agent executions
-- **Response time**: Initial investigation plan within 2 minutes
-- **Revision efficiency**: <50% of reports require multiple revision cycles
+## Success Validation
 
-## Scope and Constraints
+### Investigation Quality Metrics
+- Cross-platform data correlation accuracy
+- Recommendation actionability and relevance
+- User satisfaction with investigation depth
+- Time-to-insight for complex queries
+
+### System Performance Metrics
+- Investigation completion success rate
+- Error recovery and graceful degradation
+- Response time for different complexity levels
+- Memory management efficiency
+
+### User Experience Metrics
+- Slack bot adoption and engagement
+- Natural language query success rate
+- Approval workflow efficiency
+- Overall PM workflow integration satisfaction
+
+## Project Scope & Boundaries
 
 ### In Scope
-- Four specialized agents (HubSpot, Slack, Jira, Pendo)
-- Sequential agent orchestration with supervisor pattern
-- Human approval workflows at key decision points
-- Structured report generation with recommendations
-- Investigation revision and refinement capabilities
+- Multi-agent investigation orchestration
+- 4-phase workflow implementation
+- Slack bot interface development
+- MCP server integrations for external data
+- Human-in-the-loop approval mechanisms
+- Memory management and context preservation
 
-### Out of Scope (V2)
-- Real-time data streaming or live dashboards
-- Custom agent creation or modification
-- Multi-tenant or enterprise user management
-- Advanced analytics or ML model training
-- Integration beyond the four core data sources
+### Out of Scope (Phase 1)
+- Real-time data streaming and alerts
+- Advanced analytics and predictive modeling
+- Integration with additional business systems beyond core 4
+- Mobile application development
+- Advanced user management and permissions
 
-## Key Stakeholders
-
-### Primary Users
-- **Product Managers**: Primary users conducting investigations
-- **Product Leadership**: Consumers of investigation reports
-- **Data Analysts**: Secondary users for data validation
-
-### Technical Stakeholders
-- **Development Team**: System implementation and maintenance
-- **DevOps Team**: Deployment and infrastructure management
-- **Security Team**: Data access and privacy compliance
-
-## Project Timeline and Phases
-
-### Phase 1: Foundation (Current)
-- Core architecture implementation
-- State schemas and workflow design
-- Basic agent structure development
-- MCP server scaffolding
-
-### Phase 2: Implementation
-- Complete agent implementations
-- MCP server integrations
-- End-to-end workflow testing
-- Human approval workflow implementation
-
-### Phase 3: Refinement
-- Performance optimization
-- Error handling and recovery
-- User experience improvements
-- Documentation and training materials
-
-## Risk Assessment
+## Risk Management
 
 ### Technical Risks
-- **MCP integration complexity**: External API reliability and authentication
-- **Agent coordination**: Proper state management between subgraphs
-- **Memory management**: Context size and token limitations
+- **Agent Coordination Complexity**: Mitigate with structured state management and clear handoff protocols
+- **Memory Management**: Address with LangMem compression and context windowing
+- **External API Reliability**: Handle with retry logic and graceful degradation
+- **Scale Challenges**: Plan for horizontal scaling and caching strategies
 
-### Business Risks
-- **Data quality**: Inconsistent or incomplete external data sources
-- **User adoption**: Learning curve for complex investigation workflows
-- **Scope creep**: Pressure to add additional data sources or features
+### Product Risks
+- **Investigation Quality**: Validate with comprehensive testing and user feedback loops
+- **User Adoption**: Ensure natural Slack integration and intuitive workflows
+- **Data Privacy**: Implement robust access controls and audit logging
 
-## Definition of Done
+## Evolution Roadmap
 
-The Product Oracle v2 system is complete when:
-1. All four agents can successfully gather data from their respective sources
-2. The supervisor can orchestrate agent execution based on investigation plans
-3. Human approval workflows function correctly with revision capabilities
-4. Reports are generated with structured insights and recommendations
-5. System maintains conversation state and supports resumption
-6. Error handling provides graceful degradation and user guidance
-7. Documentation enables new users to conduct effective investigations
+### Phase 1 (Current): Core Investigation Platform
+- Complete 4-phase workflow implementation
+- Deploy production-ready Slack bot
+- Establish robust MCP integrations
 
-This project brief serves as the foundational reference for all development decisions and system architecture choices throughout the Product Oracle v2 implementation.
+### Phase 2 (Future): Enhanced Intelligence
+- Advanced cross-data correlation algorithms
+- Predictive insights and trend analysis
+- Expanded business system integrations
+
+### Phase 3 (Future): PM Automation Ecosystem
+- Automated report generation and distribution
+- Decision support and recommendation engines
+- Advanced workflow automation capabilities
+
+---
+
+*This project brief serves as the foundation document that shapes all other memory bank files and guides development decisions throughout the project lifecycle.*

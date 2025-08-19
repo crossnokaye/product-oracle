@@ -1,320 +1,327 @@
-# Product Oracle v2 - System Patterns
+# System Patterns - Product Oracle v2
 
 ## Architecture Overview
 
-Product Oracle v2 uses a **shared state subgraph architecture** built on LangGraph, where a main orchestration graph coordinates four specialized subgraphs in a sequential workflow using a unified state schema. This pattern maximizes simplicity while ensuring seamless state sharing across the entire investigation process.
+Product Oracle v2 is built on **LangGraph's Supervisor Multi-Agent Architecture**, implementing a sophisticated orchestration system that prioritizes investigation quality through sequential agent execution and cross-data intelligence.
 
-### Core Architectural Patterns
+## Core LangGraph Patterns
 
-#### 1. Shared State Multi-Level Orchestration
+### Supervisor Architecture Pattern
+
+Product Oracle v2 implements LangGraph's **Supervisor Architecture**, where agents communicate with a single supervisor that makes intelligent decisions about which agent to call next.
+
+#### Key Characteristics:
+- **Sequential Execution**: Agents execute one at a time, allowing each to build upon previous findings
+- **Centralized Decision-Making**: Supervisor uses structured output to determine next steps
+- **Cross-Agent Intelligence**: Later agents receive context from all previous investigations
+
+#### Implementation Pattern:
+```python
+# Supervisor makes structured decisions using SupervisorDecision model
+def supervisor(state: OverallState) -> Command[Literal["hubspot", "slack", "jira", "pendo", END]]:
+    response = llm.with_structured_output(SupervisorDecision).invoke(...)
+    return Command(goto=response.next_agent)
+
+# Agents return to supervisor after completion  
+def hubspot_agent(state: OverallState) -> Command[Literal["supervisor"]]:
+    results = conduct_investigation(state)
+    return Command(
+        goto="supervisor",
+        update={"messages": [results]}
+    )
 ```
-Main Graph (OverallState)
-├── Brainstorm Subgraph (OverallState)
-├── Supervisor Subgraph (OverallState)  
-├── Report Subgraph (OverallState)
-└── Approval Subgraph (OverallState)
-```
 
-**Key Benefits**:
-- **Simplicity**: Single unified state schema eliminates transformation overhead
-- **Direct Communication**: Subgraphs can directly read/write any state field they need
-- **Performance**: No state transformation processing required
+### Shared State Schemas Pattern
+
+Product Oracle v2 uses LangGraph's **Shared State Schemas** pattern where all subgraphs communicate via a unified state schema (`OverallState`).
+
+#### Benefits:
+- **Simplicity**: No state transformation overhead between subgraphs
+- **Direct Communication**: Subgraphs directly read/write shared state fields
+- **Performance**: Eliminates state transformation processing
 - **Maintainability**: Single source of truth for state structure
 
-#### 2. Direct Subgraph Integration Pattern
-Subgraphs are added directly as nodes to the main graph without wrapper functions, following LangGraph's Shared State Schemas pattern.
-
-**Implementation Pattern**:
+#### Implementation:
 ```python
-# Initialize graph with unified state schema
-builder = StateGraph(OverallState)
-
-# Add subgraphs DIRECTLY as nodes (no wrappers!)
-builder.add_node("brainstorm", brainstorm_subgraph)
-builder.add_node("supervisor", supervisor_subgraph)
-builder.add_node("report", report_subgraph)
-builder.add_node("approval", approval_subgraph)
-```
-
-**Critical Design Decision**: Each subgraph uses only the state keys it needs from OverallState, ignoring others. This provides natural separation of concerns without transformation complexity.
-
-#### 3. Structured Output Pattern
-All decision-making and data extraction uses Pydantic models with structured LLM output, eliminating brittle string parsing and ensuring type safety.
-
-**Implementation Examples**:
-```python
-# Brainstorm context evaluation
-evaluation = llm.with_structured_output(ContextEvaluation).invoke(messages)
-
-# Supervisor decision making
-decision = llm.with_structured_output(SupervisorDecision).invoke(messages)
-
-# Report generation
-report_section = llm.with_structured_output(RecommendationsOutput).invoke(messages)
-```
-
-**Benefits**:
-- **Reliability**: Eliminates parsing errors and format inconsistencies
-- **Type Safety**: Compile-time validation of data structures
-- **Maintainability**: Clear contracts between system components
-- **Debugging**: Structured data is easier to inspect and validate
-
-#### 4. Command Pattern for Dynamic Routing
-Modern LangGraph Command pattern replaces conditional edge functions with declarative routing decisions embedded in node outputs.
-
-**Implementation Pattern**:
-```python
-def node_function(state: State) -> Command[Literal["next_node", "alternative_node"]]:
-    # Node logic...
+class OverallState(TypedDict):
+    """Unified state schema used by all subgraphs"""
+    # Core workflow keys
+    messages: Annotated[List[AnyMessage], add_messages]
+    user_query: str
+    investigation_plan: str
+    selected_agents: List[str]
     
-    if condition:
-        return Command(
-            update={"field": "value"},
-            goto="next_node"
-        )
-    else:
-        return Command(
-            update={"field": "other_value"},
-            goto="alternative_node"
-        )
-```
-
-**Advantages Over Conditional Edges**:
-- **Clarity**: Routing logic is co-located with business logic
-- **Flexibility**: Dynamic routing based on runtime conditions
-- **Simplicity**: No separate conditional edge functions needed
-
-#### 5. Human-in-the-Loop (HIL) Pattern
-Uses modern `interrupt()` pattern for production-ready human approval workflows, replacing static interrupt configuration.
-
-**Implementation Pattern**:
-```python
-def approval_node(state: State) -> Command:
-    # Request human input dynamically
-    user_response = interrupt({
-        "type": "approval_request",
-        "data": state.get("pending_approval"),
-        "options": ["approve", "revise", "clarify"]
-    })
+    # Subgraph-specific keys
+    context_questions: Optional[List[str]]  # Brainstorm
+    agent_insights: Optional[str]           # Report
+    approval_status: Optional[str]          # Approval
     
-    # Route based on response
-    if user_response.get("decision") == "approve":
-        return Command(goto="END", update={"status": "approved"})
-    else:
-        return Command(goto="revision_node", update={"feedback": user_response})
+    # Shared context
+    context: Dict[str, RunningSummary]
+    investigation_complete: bool
 ```
 
-**Production Benefits**:
-- **Dynamic**: Interrupts happen at runtime based on business logic
-- **Resumable**: Natural resumption with conversation state preservation
-- **Flexible**: Different interrupt types for different approval scenarios
+### Subgraph Orchestration Pattern
 
-## Memory Management Architecture
+The system implements a **4-phase subgraph orchestration** where each phase handles a specific aspect of the investigation workflow.
 
-### Context Preservation Strategy
-Uses LangMem `RunningSummary` for intelligent context compression across subgraphs, preventing token limit issues while preserving critical information.
-
-**Implementation Pattern**:
-```python
-# Pre-model hook for memory management
-pre_model_summary = SummarizationNode(
-    token_counter=count_tokens_approximately,
-    model=llm,
-    max_tokens=8000,  # Subgraph-specific limits
-    max_summary_tokens=4000,
-    output_messages_key="messages",
-    context_key="context"
-)
+#### Architecture:
+```
+Main Graph (OverallState)
+├── Initialize Node (resource loading)
+├── Brainstorm Subgraph (investigation planning)
+├── Supervisor Subgraph (agent orchestration)  
+├── Report Subgraph (insight synthesis)
+└── Approval Subgraph (human validation)
 ```
 
-**Context Merging Strategy**:
+#### Key Features:
+- **Linear Flow**: Each subgraph completes before the next begins
+- **Shared Context**: All subgraphs access the same state schema
+- **Human Interrupts**: Approval points use `interrupt()` for human input
+- **State Persistence**: Automatic checkpointing via LangGraph Server
+
+## Multi-Agent Coordination Patterns
+
+### Sequential Agent Execution
+
+Unlike parallel execution patterns, Product Oracle v2 implements **sequential coordination** for deeper cross-data analysis.
+
+#### Decision Framework:
 ```python
-def merge_context(parent_context: dict, child_context: dict) -> dict:
+# Supervisor evaluates context and makes structured decisions
+supervisor_prompt = """
+## AGENT SELECTION CRITERIA:
+- Choose agent whose data source most directly answers current need
+- Consider dependencies: some data sources provide context for others
+- Prioritize based on investigation plan sequence
+
+## STRUCTURED OUTPUT REQUIREMENTS:
+- next_agent: Which agent to call next or null if complete
+- investigation_complete: Boolean indicating thoroughness
+- summary: Current understanding from all findings
+- confidence_level: 0.0-1.0 confidence in completeness
+"""
+```
+
+### Cross-Agent Intelligence
+
+Each agent receives context from all previous agents, enabling **cumulative intelligence building**.
+
+#### Context Sharing Pattern:
+```python
+# Agent receives full investigation context
+def slack_agent(state: OverallState):
+    # Access previous findings
+    hubspot_insights = extract_previous_findings(state.messages, "hubspot")
+    
+    # Build upon previous discoveries
+    investigation_context = f"""
+    Previous HubSpot findings: {hubspot_insights}
+    Now investigating Slack for related discussions...
     """
-    Intelligent merging preserves most recent RunningSummary state
-    while maintaining metadata for audit trail.
-    """
-    merged = parent_context.copy()
     
-    for key, value in child_context.items():
-        if isinstance(value, RunningSummary):
-            # Preserve most recent state based on timestamps
-            if hasattr(value, 'last_updated'):
-                merged[key] = value if newer_than_existing else merged[key]
-            else:
-                merged[key] = value  # Default to child context
-        else:
-            merged[key] = value
-    
-    return merged
+    # Return enhanced findings
+    return {"messages": [enhanced_analysis]}
 ```
 
-### State Persistence Pattern
-Thread-based conversation management enables investigation resumption and audit trails.
+### Structured Output Enforcement
 
-**Configuration Pattern**:
+All LLM interactions use **Pydantic models** to ensure consistent, parseable responses.
+
+#### Key Models:
 ```python
-config = {
-    "configurable": {
-        "thread_id": f"investigation_{unique_id}"
-    },
-    "run_name": "ProductOracle_Investigation",
-    "tags": ["product-oracle", "investigation"],
-    "metadata": {
-        "query": user_query,
-        "execution_type": "main_investigation"
-    },
-    "recursion_limit": 50  # Prevent infinite approval loops
-}
-```
+class SupervisorDecision(BaseModel):
+    next_agent: Optional[str] = Field(description="Next agent to call")
+    investigation_complete: bool = Field(description="Investigation completion status")
+    summary: Optional[str] = Field(description="Current findings summary")
+    confidence_level: float = Field(ge=0.0, le=1.0, description="Confidence in findings")
 
-## Agent Architecture Patterns
-
-### Multi-Agent Coordination
-The supervisor subgraph uses `langgraph_supervisor` with sequential execution pattern to ensure proper data dependency management.
-
-**Supervisor Configuration**:
-```python
-supervisor = create_supervisor(
-    agents=[hubspot_subgraph, slack_subgraph, jira_subgraph, pendo_subgraph],
-    model=llm,
-    response_format=SupervisorDecision,  # Structured output
-    parallel_tool_calls=False,  # Enforce sequential execution
-    pre_model_hook=memory_management,
-    post_model_hook=human_intervention_evaluation
-)
-```
-
-**Agent Selection Logic**:
-- **Dynamic**: Supervisor determines optimal agent execution order based on investigation plan
-- **Context-Aware**: Each agent receives investigation context and findings from previous agents
-- **Fault-Tolerant**: Agent failures trigger structured evaluation for human intervention
-
-### MCP Integration Pattern
-External system integration through Model Context Protocol servers, enabling secure and standardized API access.
-
-**MCP Server Pattern**:
-```python
-# Dedicated MCP servers for each data source
-├── mcp_servers/
-│   ├── hubspot_mcp.py    # CRM data access
-│   ├── slack_mcp.py      # Communication analysis  
-│   ├── jira_mcp.py       # Project management data
-│   └── pendo_mcp.py      # Analytics and user behavior
-```
-
-**Agent-MCP Integration**:
-```python
-async def build_agent_with_mcp(llm, mcp_server_name):
-    """Pattern for creating agents with MCP tool access"""
-    
-    # Initialize MCP connection
-    mcp_tools = await initialize_mcp_tools(mcp_server_name)
-    
-    # Create agent with MCP tools
-    agent = create_react_agent(
-        model=llm,
-        tools=mcp_tools,
-        state_schema=AgentState
-    )
-    
-    return agent
-```
-
-## Error Handling and Recovery Patterns
-
-### Graceful Degradation Strategy
-System continues operation with reduced functionality when individual components fail, rather than complete failure.
-
-**Implementation Examples**:
-```python
-# Agent failure handling
-def agent_wrapper_with_fallback(agent_function):
-    try:
-        return agent_function(state)
-    except MCPConnectionError:
-        return {
-            "error": "MCP connection failed",
-            "fallback_data": "manual_investigation_required"
-        }
-    except Exception as e:
-        return {
-            "error": f"Agent execution failed: {str(e)}",
-            "recommendation": "continue_with_available_data"
-        }
-```
-
-**Structured Error Reporting**:
-```python
 class AgentTaskCompletion(BaseModel):
-    task_completed: bool
-    findings_summary: str
-    error_encountered: bool = False
-    error_details: Optional[str] = None
-    confidence_score: float = 1.0
+    task_completed: bool = Field(description="Task completion status")
+    findings_summary: str = Field(description="Key findings summary")
+    confidence_score: float = Field(description="Confidence in findings")
+    next_steps: Optional[str] = Field(description="Recommended next steps")
 ```
 
-### Human Intervention Triggers
-Post-model hooks evaluate system state and trigger human intervention when needed, using structured evaluation criteria.
+## Memory Management Patterns
 
-**Intervention Evaluation Criteria**:
-1. Agent failures or MCP connection issues
-2. Investigation drift from original plan  
-3. Conflicting or insufficient information
-4. Low confidence scores across multiple agents
-5. Critical decision points requiring judgment
+### LangMem Integration
 
-## Data Flow Architecture
+Product Oracle v2 uses **LangMem** for intelligent context compression and memory management.
 
-### Sequential Processing Pipeline
-```
-User Query → Brainstorm → Supervisor → Report → Approval
-     ↑                                            ↓
-     └────────── Revision Loop (if needed) ───────┘
-```
-
-**State Evolution Pattern**:
-- **Brainstorm**: `user_query` → `investigation_plan` + `selected_agents`
-- **Supervisor**: `investigation_plan` → `agent_summaries` + `agent_call_history`
-- **Report**: `agent_summaries` → `final_report` with structured insights
-- **Approval**: `final_report` → `approval_status` with revision capability
-
-### Data Consistency Guarantees
-- **State Schema Validation**: Pydantic models ensure data type consistency
-- **Context Merging**: RunningSummary state prevents information loss
-- **Audit Trail**: Complete message history preserves decision rationale
-- **Rollback Capability**: Thread-based state enables investigation restart points
-
-## Deployment and Scalability Patterns
-
-### LangGraph API Integration
-System designed for deployment on LangGraph Cloud with automatic state persistence and scaling.
-
-**Production Configuration**:
+#### Memory Strategy:
 ```python
-# Module-level graph for server deployment
-subgraphs = initialize_subgraphs()
-main_graph = build_main_graph(subgraphs)
+# Running summary for conversation context
+context: Dict[str, RunningSummary]
 
-# Automatic checkpointing via LangGraph API
-# No manual checkpointer configuration needed
+# Memory management in supervisor
+def pre_model_summary(state: OverallState):
+    """Compress conversation history before LLM calls"""
+    if count_tokens_approximately(state["messages"]) > MAX_TOKENS:
+        # Use LangMem to compress while preserving critical information
+        compressed = RunningSummary().update(state["messages"])
+        return {"context": {"conversation": compressed}}
+    return {}
+```
+
+### Context Window Management
+
+The system handles large datasets through **intelligent summarization and context preservation**.
+
+#### Techniques:
+- **Token Counting**: Monitor context window usage across agent interactions
+- **Selective Summarization**: Preserve critical findings while compressing routine interactions
+- **Cross-Reference Preservation**: Maintain connections between related findings across agents
+
+## Human-in-the-Loop Patterns
+
+### Strategic Interrupt Points
+
+Product Oracle v2 uses LangGraph's `interrupt()` function at critical decision points to maintain human control.
+
+#### Implementation Pattern:
+```python
+def approval_node(state: OverallState):
+    """Human approval checkpoint"""
+    if requires_human_input(state):
+        # Pause execution for human review
+        interrupt("Human approval required for investigation plan")
+    
+    # Resume with human input
+    user_feedback = state.get("user_feedback")
+    return process_approval_decision(user_feedback)
+```
+
+### Approval Loop Architecture
+
+The system implements a **revision loop** that allows humans to request changes without losing investigation progress.
+
+#### Flow:
+```python
+def check_approval(state: OverallState):
+    """Route based on approval status"""
+    if state.get("approval_status") == "approved":
+        return END
+    else:
+        return "brainstorm"  # Loop back for revision
+```
+
+## Error Handling and Resilience Patterns
+
+### Graceful Degradation
+
+The system continues operation with reduced functionality when components fail.
+
+#### Strategies:
+```python
+# Agent initialization with fallback
+try:
+    agents = [hubspot_agent, jira_agent, slack_agent, pendo_agent]
+except ImportError:
+    print("Warning: Some agents unavailable, proceeding with available agents")
+    agents = [available_agents]
+
+# Ensure minimum viable system
+if not agents:
+    raise ValueError("Cannot create supervisor without any agents")
+```
+
+### MCP Connection Resilience
+
+Model Context Protocol integrations include **retry logic and timeout handling**.
+
+#### Patterns:
+- **Exponential Backoff**: Retry failed MCP calls with increasing delays
+- **Circuit Breaker**: Disable failing integrations temporarily
+- **Fallback Data**: Use cached data when real-time APIs are unavailable
+
+## State Management Patterns
+
+### Resource Initialization
+
+The system ensures **consistent resource loading** across different execution contexts.
+
+#### Pattern:
+```python
+def initialize_resources(state: OverallState) -> dict:
+    """Defensive resource loading for any execution context"""
+    updates = {}
+    
+    # Extract user query from messages if missing
+    if not state.get('user_query'):
+        if state.get('messages'):
+            updates['user_query'] = state['messages'][0].content
+    
+    # Load product context if missing
+    if not state.get('product_context_summary'):
+        updates['product_context_summary'] = PRODUCT_CONTEXT_SUMMARY
+    
+    return updates
 ```
 
 ### Configuration Management
-Environment-based configuration with secure credential management and deployment flexibility.
 
-**Configuration Pattern**:
+Environment-aware configuration enables **seamless deployment across contexts**.
+
+#### Factory Pattern:
 ```python
-# Environment variables for different deployment contexts
-os.environ["LANGCHAIN_TRACING_V2"] = "true"
-os.environ["LANGCHAIN_PROJECT"] = "product-oracle-v2"
-
-# Model initialization with environment-based selection
-llm = init_chat_model(
-    model="claude-sonnet-4-20250514",
-    temperature=0.1,
-    api_key=os.getenv("ANTHROPIC_API_KEY")
-)
+def create_llm(temperature=0.1):
+    """Environment-aware LLM initialization"""
+    if os.getenv('AWS_REGION'):
+        return ChatBedrock(model="anthropic.claude-3-5-sonnet-20241022-v2:0")
+    else:
+        return ChatAnthropic(model="claude-3-5-sonnet-20241022")
 ```
 
-These architectural patterns create a robust, maintainable, and scalable foundation for the Product Oracle v2 system, balancing sophisticated AI orchestration with reliable software engineering practices.
+## Integration Patterns
+
+### MCP Server Architecture
+
+Product Oracle v2 standardizes external integrations through **Model Context Protocol (MCP)**.
+
+#### Benefits:
+- **Standardized Interface**: Consistent API patterns across business systems
+- **Read-Only Safety**: All integrations are read-only for security
+- **Tool Encapsulation**: Each MCP server provides specialized tools for its domain
+
+#### Implementation:
+```python
+# Each agent uses its specialized MCP server
+hubspot_agent = build_agent_with_mcp_server("hubspot")
+slack_agent = build_agent_with_mcp_server("slack")
+jira_agent = build_agent_with_mcp_server("jira")
+pendo_agent = build_agent_with_mcp_server("pendo")
+```
+
+## Performance Patterns
+
+### Async Execution
+
+The system leverages **asyncio patterns** for efficient resource utilization.
+
+#### Patterns:
+```python
+# Main execution with async/await
+async def main():
+    graph = build_main_graph(subgraphs)
+    result = await graph.ainvoke(initial_state, config=config)
+    return result
+
+# Streaming for real-time updates
+async for event in graph.astream(state, config):
+    handle_progress_update(event)
+```
+
+### Caching Strategy
+
+**Strategic caching** reduces redundant API calls and improves response times.
+
+#### Levels:
+- **File-based Caching**: Cache large MCP responses to disk
+- **Memory Caching**: Keep frequently accessed data in memory
+- **Context Preservation**: Maintain investigation context across sessions
+
+---
+
+*These system patterns represent the architectural foundation that enables Product Oracle v2 to deliver sophisticated investigation capabilities while maintaining reliability, transparency, and human control.*

@@ -1,321 +1,281 @@
-# Product Oracle v2 - Technical Context
+# Technical Context - Product Oracle v2
 
 ## Technology Stack
 
-### Core Framework Stack
-- **LangGraph**: Primary orchestration framework for multi-agent workflows
-- **LangChain**: Core LLM integration and tool orchestration
-- **LangMem**: Memory management and context summarization
-- **LangGraph Supervisor**: Prebuilt supervisor pattern for agent coordination
-- **Pydantic**: Data validation and structured output models
+### Core Framework: LangGraph
+Product Oracle v2 is built on **LangGraph**, a sophisticated framework for building stateful, multi-actor applications with LLMs.
 
-### LLM and AI Services
-- **Primary Model**: Claude Sonnet 4 (2025-05-14) via Anthropic API
-- **Temperature**: 0.1 for consistent, deterministic outputs
-- **Structured Output**: Pydantic model enforcement for all LLM interactions
-- **Token Management**: Automatic summarization via LangMem for long conversations
+#### Key LangGraph Components:
+- **langgraph**: `>=0.6.3` - Primary workflow orchestration framework
+- **langgraph-supervisor**: `>=0.0.29` - Supervisor pattern implementation for multi-agent coordination
+- **StateGraph**: Core graph construction and state management
+- **Command**: Control flow and state update coordination
+- **Human-in-the-Loop**: `interrupt()` function for approval workflows
 
-### External Integrations
-- **Model Context Protocol (MCP)**: Standardized external API integration
-- **HubSpot API**: CRM data access through dedicated MCP server
-- **Slack API**: Communication analysis through dedicated MCP server
-- **Jira API**: Project management data through dedicated MCP server
-- **Pendo API**: Product analytics through dedicated MCP server
+#### LangGraph Advantages:
+- **State Management**: Persistent state across complex workflows
+- **Multi-Agent Orchestration**: Built-in patterns for agent coordination
+- **Human Control**: Native support for approval and intervention points
+- **Scalability**: Production-ready infrastructure with LangGraph Server
+- **Observability**: Integrated tracing and debugging capabilities
 
-### Development Tools
-- **Python**: 3.13+ (specified in pyproject.toml)
-- **uv**: Package management and virtual environment
-- **python-dotenv**: Environment variable management
-- **LangSmith**: Optional tracing and observability
+### Language Model Integration
 
-## Dependency Analysis
+#### Primary LLM: Claude Sonnet 4
+- **Provider**: Anthropic API
+- **Model**: `claude-3-5-sonnet-20241022`
+- **Temperature**: `0.1` for consistent, deterministic outputs
+- **Integration**: `langchain-anthropic >= 0.3.18`
 
-### Core Dependencies (pyproject.toml)
+#### Environment-Aware LLM Factory:
+```python
+def create_llm(temperature=0.1):
+    """Environment-aware LLM initialization"""
+    if os.getenv('AWS_REGION') or os.getenv('DEPLOYMENT_ENV') == 'aws':
+        # AWS Bedrock for production deployment
+        return ChatBedrock(
+            model="anthropic.claude-3-5-sonnet-20241022-v2:0",
+            temperature=temperature
+        )
+    else:
+        # Anthropic API for development
+        return ChatAnthropic(
+            model="claude-3-5-sonnet-20241022",
+            temperature=temperature
+        )
+```
+
+### Python Development Stack
+
+#### Language & Package Management:
+- **Python**: `3.13+` with modern async/await patterns
+- **Package Manager**: `uv` - Fast, reliable dependency management
+- **Virtual Environment**: `uv venv` for isolated development environments
+
+#### Key Advantages of uv:
+- **Speed**: 10-100x faster than pip for installs
+- **Reliability**: Consistent dependency resolution
+- **Compatibility**: Drop-in replacement for pip/pip-tools
+- **Lock Files**: `uv.lock` for reproducible builds
+
+### Core Dependencies
+
+#### LangChain Ecosystem:
 ```toml
-[project]
-dependencies = [
-    "agentevals>=0.0.9",           # Agent evaluation and testing
-    "langchain>=0.3.27",           # Core LangChain functionality
-    "langchain-anthropic>=0.3.18", # Anthropic model integration
-    "langchain-core>=0.3.72",      # LangChain core abstractions
-    "langchain-mcp-adapters>=0.1.9", # MCP integration adapters
-    "langgraph>=0.6.3",            # Primary workflow framework
-    "langgraph-prebuilt>=0.6.3",   # Prebuilt patterns and components
-    "langgraph-supervisor>=0.0.29", # Supervisor pattern implementation
-    "langmem>=0.0.29",             # Memory management
-    "pydantic>=2.11.7",            # Data validation and parsing
-    "python-dotenv>=1.1.1",       # Environment variable loading
-]
+[dependencies]
+langchain-core = ">=0.3.29"           # Core abstractions and interfaces
+langchain-anthropic = ">=0.3.18"      # Claude model integration
+langchain-community = ">=0.3.26"      # Community tools and integrations
 ```
 
-### Dependency Rationale
-
-#### LangGraph Ecosystem
-- **langgraph**: Core workflow orchestration with state management
-- **langgraph-prebuilt**: Access to create_supervisor and other patterns
-- **langgraph-supervisor**: Specialized multi-agent coordination
-- **langgraph API integration**: Automatic checkpointing and deployment support
-
-#### LangChain Integration
-- **langchain-core**: Message types, tool patterns, model abstractions
-- **langchain-anthropic**: Claude model integration with structured output
-- **langchain-mcp-adapters**: Bridge between LangChain tools and MCP servers
-
-#### Memory and State Management
-- **langmem**: RunningSummary for intelligent context compression
-- **pydantic**: Type-safe state schemas and structured outputs
-- **python-dotenv**: Secure credential management
-
-#### Development and Testing
-- **agentevals**: Agent performance evaluation and testing frameworks
-
-## MCP Architecture
-
-### Server Structure
+#### LangGraph Stack:
+```toml
+langgraph = ">=0.6.3"                 # Primary workflow orchestration
+langgraph-supervisor = ">=0.0.29"     # Supervisor pattern implementation
+langgraph-checkpoint = ">=2.0.11"     # State persistence and checkpointing
 ```
+
+#### Memory Management:
+```toml
+langmem = ">=0.0.29"                   # Memory management and context compression
+```
+
+#### Data Validation & Processing:
+```toml
+pydantic = ">=2.7.4"                   # Type-safe data validation
+typing-extensions = ">=4.12.2"         # Enhanced type annotations
+```
+
+#### Development & Observability:
+```toml
+python-dotenv = ">=1.0.1"             # Environment variable management
+langsmith = ">=0.1.0"                 # Tracing and observability (optional)
+```
+
+### External Integration Architecture
+
+#### Model Context Protocol (MCP)
+Product Oracle v2 standardizes all external integrations through **Model Context Protocol**, providing consistent, secure access to business systems.
+
+#### MCP Server Implementation:
+```python
+# Each business system has dedicated MCP server
 src/mcp_servers/
-├── hubspot_mcp.py    # CRM and customer data access
-├── slack_mcp.py      # Internal communication analysis
-├── jira_mcp.py       # Project management and tickets
-└── pendo_mcp.py      # Product analytics and user behavior
+├── hubspot_mcp.py      # CRM data integration
+├── slack_mcp.py        # Communication analysis
+├── jira_mcp.py         # Project management data
+└── pendo_mcp.py        # Product analytics
 ```
 
-### MCP Integration Pattern
-Each MCP server provides standardized tool access for specific data sources:
+#### Security & Safety:
+- **Read-Only Access**: All MCP integrations are read-only for security
+- **API Token Management**: Secure credential handling via environment variables
+- **Rate Limiting**: Respectful API usage patterns
+- **Error Handling**: Graceful degradation when external services are unavailable
 
+### Data Sources & Integrations
+
+#### Business System APIs:
+- **HubSpot**: `21+ MCP tools` - CRM data, customer feedback, sales insights
+- **Slack**: `5 MCP tools` - Internal communication analysis, team discussions
+- **Jira**: `25+ MCP tools` - Project management, issue tracking, development workflow
+- **Pendo**: `Analytics tools` - User behavior, feature usage, engagement metrics
+
+#### Integration Patterns:
 ```python
-# Standard MCP server initialization pattern
-async def initialize_mcp_server(server_config):
-    """Initialize MCP server with authentication and tool registration"""
-    
-    # Server configuration
-    server = MCPServer(
-        name=server_config["name"],
-        version="1.0.0"
-    )
-    
-    # Tool registration
-    server.add_tool("search_data", search_data_handler)
-    server.add_tool("get_details", get_details_handler)
-    
-    # Authentication setup
-    await server.authenticate(server_config["credentials"])
-    
-    return server
+# Standardized MCP integration pattern
+async def hubspot_agent():
+    mcp_client = MCPClient("hubspot")
+    tools = await mcp_client.get_tools()
+    return create_agent_with_tools(llm, tools)
 ```
 
-### Agent-MCP Connection Pattern
-```python
-# Agent initialization with MCP tools
-async def build_agent_with_mcp(llm, mcp_server_name):
-    """Create agent with MCP-provided tools"""
-    
-    # Initialize MCP connection
-    mcp_client = await initialize_mcp_client(mcp_server_name)
-    mcp_tools = await mcp_client.get_available_tools()
-    
-    # Create ReAct agent with MCP tools
-    agent = create_react_agent(
-        model=llm,
-        tools=mcp_tools,
-        state_schema=AgentState,
-        max_tool_calls=10
-    )
-    
-    return agent
-```
+### Development Environment
 
-## Development Environment Setup
-
-### Environment Variables
+#### Local Development Setup:
 ```bash
-# Core API Keys
-ANTHROPIC_API_KEY=<anthropic-api-key>
+# Environment setup
+uv venv                                # Create virtual environment
+source .venv/bin/activate             # Activate environment (Unix)
+uv pip install -e .                   # Install in development mode
 
-# External Service Authentication
-HUBSPOT_API_KEY=<hubspot-private-app-token>
-SLACK_BOT_TOKEN=<slack-bot-token>
-SLACK_APP_TOKEN=<slack-app-level-token>
-JIRA_API_TOKEN=<jira-api-token>
-JIRA_BASE_URL=<your-jira-instance-url>
-PENDO_API_KEY=<pendo-integration-key>
+# Configuration
+cp .env.example .env                   # Copy environment template
+# Edit .env with API keys and credentials
 
-# Optional: LangSmith Tracing
+# Development server
+uv run python src/main.py             # Run main investigation system
+```
+
+#### Required Environment Variables:
+```bash
+# Core AI Services
+ANTHROPIC_API_KEY=your_anthropic_key_here
+
+# External Service Authentication  
+HUBSPOT_API_KEY=your_hubspot_private_app_token
+SLACK_BOT_TOKEN=your_slack_bot_token
+JIRA_API_TOKEN=your_jira_api_token
+PENDO_API_KEY=your_pendo_integration_key
+
+# Optional: Observability
 LANGCHAIN_TRACING_V2=true
 LANGCHAIN_PROJECT=product-oracle-v2
-LANGCHAIN_API_KEY=<langsmith-api-key>
+LANGCHAIN_API_KEY=your_langsmith_key_here
 
-# Development Configuration
-ENVIRONMENT=development
-DEBUG=true
-LOG_LEVEL=INFO
+# Deployment Context (auto-detected)
+AWS_REGION=us-west-2                   # Enables Bedrock integration
+DEPLOYMENT_ENV=aws                     # Forces AWS mode
 ```
 
-### Local Development Setup
+### Architecture Patterns
+
+#### Project Structure:
+```
+src/
+├── __init__.py
+├── main.py                    # Main orchestration graph
+├── llm_factory.py            # Environment-aware LLM creation
+├── state_schemas.py          # Unified state and structured models
+├── subgraphs/               # 4-phase workflow implementation
+│   ├── brainstorm.py        # Investigation planning
+│   ├── supervisor.py        # Agent orchestration  
+│   ├── report.py            # Insight synthesis
+│   └── approval.py          # Human validation
+├── agents/                  # Specialized business system agents
+│   ├── hubspot_agent.py
+│   ├── slack_agent.py
+│   ├── jira_agent.py
+│   └── pendo_agent.py
+└── mcp_servers/            # External integration servers
+    ├── hubspot_mcp.py
+    ├── slack_mcp.py
+    ├── jira_mcp.py
+    └── pendo_mcp.py
+```
+
+#### State Management Philosophy:
+- **Shared State**: Single `OverallState` schema used across all components
+- **Type Safety**: Pydantic models for all data structures
+- **Immutability**: State updates through explicit return values
+- **Persistence**: Automatic checkpointing via LangGraph infrastructure
+
+### Performance & Scalability
+
+#### Async Architecture:
+```python
+# Modern async/await patterns throughout
+async def main():
+    graph = build_main_graph(subgraphs)
+    result = await graph.ainvoke(initial_state, config)
+    return result
+
+# Streaming for real-time updates
+async for event in graph.astream(state, config):
+    process_progress_update(event)
+```
+
+#### Memory Management:
+- **Context Compression**: LangMem integration for intelligent summarization
+- **Token Monitoring**: Automatic tracking of context window usage
+- **Selective Preservation**: Critical information retention during compression
+- **Cache Strategy**: File-based caching for large MCP responses
+
+#### Scalability Considerations:
+- **Stateless Nodes**: All nodes designed for horizontal scaling
+- **External Dependencies**: Minimal shared state requirements
+- **Resource Isolation**: Each agent operates independently
+- **Error Recovery**: Graceful degradation patterns
+
+### Development Workflow
+
+#### Testing Strategy:
 ```bash
-# Project initialization
-git clone <repository>
-cd product-oracle-2
-
-# Environment setup with uv
-uv venv
-source .venv/bin/activate  # or .venv\Scripts\activate on Windows
-uv pip install -e .
-
-# Environment configuration
-cp .env.example .env
-# Edit .env with your API keys
-
-# Run development server
-uv run python src/main.py
-
-# Or run specific components
+# Individual component testing
 uv run python -m src.subgraphs.brainstorm
 uv run python -m src.agents.hubspot_agent
-```
 
-### Testing and Validation
-```bash
-# Run agent evaluations
+# Integration testing
+uv run python src/main.py
+
+# Agent evaluation (future)
 uv run python -m agentevals --config evaluation_config.yaml
-
-# Test individual MCP servers
-uv run python -c "
-import asyncio
-from src.mcp_servers.hubspot_mcp import initialize_hubspot_mcp
-asyncio.run(initialize_hubspot_mcp())
-"
-
-# Validate state schemas
-uv run python -c "
-from src.state_schemas import OverallState
-print('State schemas validated successfully')
-"
 ```
 
-## Configuration Management
+#### Development Philosophy:
+- **Incremental Development**: Build and test components independently
+- **Integration Validation**: Ensure components work within larger system
+- **Documentation-Driven**: Comprehensive context preservation
+- **Error-First Design**: Robust error handling and recovery patterns
 
-### LangSmith Integration
-```python
-# Optional observability and tracing
-os.environ["LANGCHAIN_TRACING_V2"] = "true"
-os.environ["LANGCHAIN_PROJECT"] = "product-oracle-v2"
+### Deployment Architecture
 
-# Run configuration with metadata
-config = {
-    "configurable": {"thread_id": "investigation_001"},
-    "run_name": "ProductOracle_Investigation",
-    "tags": ["product-oracle", "investigation"],
-    "metadata": {
-        "project": "product-oracle-v2",
-        "query": user_query,
-        "execution_type": "main_investigation"
-    }
-}
-```
+#### LangGraph Server Integration:
+- **Development**: Local LangGraph dev server for testing
+- **Production**: LangGraph Cloud for scalable deployment
+- **Configuration**: `langgraph.json` for server configuration
+- **Persistence**: Automatic state management and checkpointing
 
-### Model Configuration
-```python
-# Flexible model initialization
-llm = init_chat_model(
-    model="claude-sonnet-4-20250514",  # Latest Anthropic model
-    temperature=0.1,                   # Deterministic outputs
-    api_key=os.getenv("ANTHROPIC_API_KEY"),
-    max_tokens=4000,                   # Response length limit
-    timeout=60                         # API timeout handling
-)
-```
+#### Production Considerations:
+- **Environment Detection**: Automatic AWS/local configuration
+- **Secret Management**: Secure credential handling
+- **Monitoring**: LangSmith integration for observability
+- **Scaling**: Horizontal scaling through LangGraph infrastructure
 
-### Error Handling Configuration
-```python
-# Structured error handling with retries
-from langchain.callbacks import RetryCallbackHandler
+### Security & Compliance
 
-retry_handler = RetryCallbackHandler(
-    max_retries=3,
-    backoff_factor=2,
-    exceptions_to_retry=[APIConnectionError, RateLimitError]
-)
+#### API Security:
+- **Read-Only Access**: All external integrations are read-only
+- **Token Rotation**: Support for credential refresh
+- **Rate Limiting**: Respectful API usage patterns
+- **Error Sanitization**: Prevent credential leakage in logs
 
-llm = llm.with_config({"callbacks": [retry_handler]})
-```
+#### Data Handling:
+- **Minimal Storage**: Process data without long-term persistence
+- **Context Isolation**: Separate investigation contexts
+- **Access Control**: Role-based access through deployment platform
+- **Audit Logging**: Comprehensive action logging for compliance
 
-## Deployment Architecture
+---
 
-### LangGraph API Deployment
-Product Oracle v2 is designed for deployment on LangGraph Cloud with automatic scaling and state management.
-
-**Deployment Configuration**:
-```python
-# main.py - Module-level graph for LangGraph API
-subgraphs = initialize_subgraphs()
-main_graph = build_main_graph(subgraphs)
-
-# No manual checkpointer needed - handled by LangGraph API
-# Automatic thread-based state persistence
-# Built-in scaling and load balancing
-```
-
-**LangGraph Configuration** (langgraph.json):
-```json
-{
-  "name": "product-oracle-v2",
-  "dependencies": [
-    "./",
-    "langchain",
-    "langchain-anthropic",
-    "langgraph",
-    "langgraph-prebuilt",
-    "langgraph-supervisor"
-  ],
-  "graphs": {
-    "main": {
-      "path": "src.main",
-      "variable": "main_graph"
-    }
-  },
-  "env": ".env"
-}
-```
-
-### Production Considerations
-
-#### Security
-- **API Key Management**: Environment-based credential storage
-- **Input Validation**: Pydantic models validate all user inputs
-- **Output Sanitization**: Structured outputs prevent injection attacks
-- **Access Control**: Thread-based isolation for multi-tenant deployment
-
-#### Scalability
-- **Stateless Agents**: Each agent execution is independent
-- **Memory Management**: LangMem prevents context size issues
-- **Resource Limits**: Configurable token limits and timeouts
-- **Error Recovery**: Graceful degradation with fallback strategies
-
-#### Monitoring
-- **LangSmith Integration**: Comprehensive tracing and analytics
-- **Structured Logging**: JSON-formatted logs for aggregation
-- **Performance Metrics**: Token usage, execution time, success rates
-- **Health Checks**: Agent connectivity and MCP server status
-
-## Development Workflow
-
-### Code Organization Principles
-- **Separation of Concerns**: Each subgraph handles distinct workflow phase
-- **Type Safety**: Pydantic models for all data structures
-- **Testability**: Each component can be tested independently
-- **Documentation**: Comprehensive docstrings and type hints
-
-### Testing Strategy
-- **Unit Tests**: Individual node functions and state transformations
-- **Integration Tests**: Subgraph execution with mock external services
-- **End-to-End Tests**: Complete workflow validation with test data
-- **Agent Evaluations**: Performance testing with agentevals framework
-
-### Version Control Strategy
-- **Feature Branches**: Isolated development for each subgraph
-- **State Schema Versioning**: Backward-compatible schema evolution
-- **Environment Parity**: Consistent dependencies across dev/staging/prod
-- **Configuration Management**: Environment-specific variable management
-
-This technical foundation enables reliable, scalable development and deployment of the Product Oracle v2 system while maintaining flexibility for future enhancements and integrations.
+*This technical context provides the foundation for understanding Product Oracle v2's implementation, enabling effective development, deployment, and maintenance of the system.*
