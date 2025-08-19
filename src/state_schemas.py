@@ -44,9 +44,6 @@ class OverallState(TypedDict):
     revision_count: Optional[int]
     
     # ===== Supervisor Subgraph Keys =====
-    current_task: Optional[str]
-    structured_response: Optional[Dict]
-    remaining_steps: Optional[int]
     
     # ===== Report Subgraph Keys =====
     intro: Optional[str]

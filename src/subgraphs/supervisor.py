@@ -216,10 +216,10 @@ def build_supervisor_subgraph(llm, checkpointer=None):
 - Prioritize agents based on investigation plan sequence
 
 ### 2. TASK ASSIGNMENT PROCESS:
-When calling an agent, set the `current_task` field with:
-- Specific data to gather (be explicit about what you need)
-- Context from previous agents (if any)
-- How this fits into the overall investigation
+Use the investigation plan to guide agent selection and execution:
+- Select agents based on data source relevance to the current investigation
+- Pass context from previous agents through the shared state
+- Build upon findings from earlier agent executions
 
 ### 3. COMPLETION CRITERIA:
 Investigation is complete when:
