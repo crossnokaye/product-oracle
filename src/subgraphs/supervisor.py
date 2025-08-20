@@ -25,13 +25,15 @@ from src.state_schemas import (
 
 def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict[str, Any]:
     """
-    Pre-model hook that updates task completion status and injects task list into prompt.
+    Pre-model hook that handles ALL task completion logic in one place.
     
     This hook:
-    1. Checks if the last message indicates task completion from an agent
-    2. Updates the investigation_tasks based on AgentTaskCompletion
-    3. Generates a visual task list with ✅/⬜ indicators
-    4. Injects the updated task list into the supervisor prompt
+    1. Captures structured_response from agent (if present)
+    2. Converts Pydantic model to dictionary
+    3. Updates investigation_tasks based on AgentTaskCompletion data
+    4. Generates a visual task list with ✅/⬜ indicators
+    5. Injects the updated task list into the supervisor prompt
+    6. Clears structured_response to avoid reprocessing
     
     Args:
         state: Current state with messages and investigation tasks
@@ -49,29 +51,51 @@ def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict
     if not investigation_tasks:
         return state
     
-    # Check if last message is from an agent with task completion info
-    if messages:
-        last_message = messages[-1]
+    # Step 1: Check for structured_response and convert to dict
+    structured_response = state.get('structured_response')
+    
+    if structured_response:
+        # Convert Pydantic model to dictionary
+        if hasattr(structured_response, 'model_dump'):
+            # Pydantic v2
+            agent_completion = structured_response.model_dump()
+        elif hasattr(structured_response, 'dict'):
+            # Pydantic v1
+            agent_completion = structured_response.dict()
+        else:
+            # Already a dict or something else
+            agent_completion = structured_response
         
-        # Look for AgentTaskCompletion structured output in the message
-        if isinstance(last_message, AIMessage) and hasattr(last_message, 'additional_kwargs'):
-            # Check if this is an agent completion message
-            if 'task_ids_addressed' in str(last_message.content):
-                # Parse the structured output if available
-                try:
-                    # Extract task completion info from message content
-                    # This would normally come from the structured output
-                    # For now, we'll look for patterns in the message
-                    for task in investigation_tasks:
-                        # Check if this task was mentioned as completed
-                        if f"task {task['id']}" in str(last_message.content).lower() or \
-                           f"task_{task['id']}" in str(last_message.content).lower():
-                            task['completed'] = True
-                            # Add findings if mentioned
-                            if 'findings' in str(last_message.content).lower():
-                                task['findings'] = f"Completed by {task['agent']} agent"
-                except Exception as e:
-                    print(f"Could not parse task completion: {e}")
+        # Clear structured_response immediately
+        state['structured_response'] = None
+        
+        # Step 2: Update tasks based on the completion data
+        task_ids_addressed = agent_completion.get('task_ids_addressed', [])
+        findings_by_task = agent_completion.get('findings_by_task', {})
+        task_completed = agent_completion.get('task_completed', False)
+        findings_summary = agent_completion.get('findings_summary', '')
+        
+        # Update tasks
+        for task in investigation_tasks:
+            if task['id'] in task_ids_addressed:
+                task['completed'] = True
+                # Store task-specific findings
+                if task['id'] in findings_by_task:
+                    task['findings'] = findings_by_task[task['id']]
+                elif findings_summary:
+                    # Fallback to summary if no specific findings
+                    task['findings'] = findings_summary[:200]  # Truncate for brevity
+        
+        # Update state with modified tasks
+        state['investigation_tasks'] = investigation_tasks
+        
+        print("\n" + "="*60)
+        print("AGENT COMPLETION PROCESSED")
+        print("="*60)
+        print(f"Task IDs addressed: {task_ids_addressed}")
+        print(f"Task completed: {task_completed}")
+        print(f"Total completed: {sum(1 for t in investigation_tasks if t.get('completed', False))}/{len(investigation_tasks)}")
+        print("="*60 + "\n")
     
     # Generate visual task list
     task_list_lines = [
@@ -107,7 +131,7 @@ def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict
     task_progress_content = "\n".join(task_list_lines)
     
     # Inject as a system message that will be included in the supervisor prompt
-    task_progress_message = SystemMessage(
+    task_progress_message = AIMessage(
         content=task_progress_content,
         name="task_progress_tracker"
     )
