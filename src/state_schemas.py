@@ -90,10 +90,6 @@ class ContextEvaluation(BaseModel):
     clarifying_questions: List[str] = Field(
         default=[], description="Specific questions to ask user"
     )
-    confidence_level: float = Field(
-        ge=0.0, le=1.0, description="Confidence in assessment"
-    )
-
 
 class InvestigationTask(BaseModel):
     """Individual investigation task within the plan"""
@@ -111,7 +107,6 @@ class InvestigationTask(BaseModel):
         ge=1, le=10,
         description="Task priority (1=highest, 10=lowest)"
     )
-
 
 class InvestigationPlan(BaseModel):
     """Structured output for brainstorm planning with task list"""
@@ -163,9 +158,6 @@ class UserFeedbackInterpretation(BaseModel):
     investigation_modifications: Optional[str] = Field(
         None, description="Specific modifications to the investigation strategy"
     )
-    confidence_score: float = Field(
-        ge=0.0, le=1.0, description="Confidence in interpretation of user feedback"
-    )
 
 
 # ========== Structured Output Models - Supervisor ==========
@@ -191,25 +183,6 @@ class SupervisorDecision(BaseModel):
         False, description="Whether the investigation is complete"
     )
     summary: Optional[str] = Field(None, description="Current investigation summary")
-    confidence_level: float = Field(
-        1.0, description="Confidence in the current findings (0.0-1.0)"
-    )
-
-
-class InterventionEvaluation(BaseModel):
-    """Structured output for human intervention evaluation"""
-
-    intervention_required: bool = Field(
-        False, description="Whether human intervention is needed"
-    )
-    reason: Optional[str] = Field(None, description="Specific reason for intervention")
-    severity: str = Field("low", description="Severity level: low, medium, high")
-    suggested_action: Optional[str] = Field(
-        None, description="Recommended action to take"
-    )
-    context_summary: Optional[str] = Field(
-        None, description="Brief summary of current context"
-    )
 
 # ========== Structured Output Models - Agents ==========
 
@@ -279,47 +252,159 @@ class ToolOutputSummary(BaseModel):
     )
 
 
-# ========== Structured Output Models - Report ==========
+# ========== Enhanced Structured Output Models - Report ==========
 
 
 class AgentInsightsOutput(BaseModel):
-    """Structured output for agent insights generation"""
+    """Enhanced structured output for agent insights generation with categorization and task mapping"""
 
+    # Core content
     insights_content: str = Field(
-        description="Main insights content in markdown format"
+        description="Main insights content in professional markdown format"
     )
-    key_findings: List[str] = Field(description="List of key findings discovered")
-    data_confidence: float = Field(
-        default=1.0, description="Confidence in the insights (0.0-1.0)"
+    
+    # Enhanced categorization
+    insights_by_category: Dict[str, List[str]] = Field(
+        default={},
+        description="Insights grouped by theme/category (e.g., 'Customer Feedback', 'Technical Issues', 'Usage Patterns')"
+    )
+    
+    # Task transparency
+    task_to_insight_mapping: Dict[int, str] = Field(
+        default={},
+        description="Maps each task ID to its primary discovered insight"
+    )
+    
+    # Cross-platform analysis
+    cross_platform_patterns: List[str] = Field(
+        default=[],
+        description="Patterns identified across multiple data sources"
+    )
+    
+    # Data source breakdown
+    insights_by_agent: Dict[str, List[str]] = Field(
+        default={},
+        description="Key insights organized by source agent (hubspot, slack, jira, pendo)"
+    )
+    
+    # Quality metrics
+    data_quality_score: float = Field(
+        default=0.8,
+        ge=0.0, le=1.0,
+        description="Overall confidence in data quality and completeness (0.0-1.0)"
+    )
+    
+    # Metadata
+    total_findings_analyzed: int = Field(
+        default=0,
+        description="Total number of findings analyzed from investigation"
     )
     insights_complete: bool = Field(
-        default=True, description="Whether insights generation is complete"
+        default=True, 
+        description="Whether insights generation completed successfully"
     )
 
 
 class RecommendationsOutput(BaseModel):
-    """Structured output for recommendations generation"""
+    """Enhanced structured output for recommendations with prioritization and effort estimation"""
 
+    # Core content
     recommendations_content: str = Field(
-        description="Main recommendations content in markdown format"
+        description="Main recommendations content in professional markdown format"
     )
-    next_steps: List[str] = Field(description="Specific next steps to take")
-    additional_investigations: List[str] = Field(
-        default=[], description="Potential areas for further investigation"
+    
+    # Structured recommendations
+    recommendations: List[Dict[str, Any]] = Field(
+        default=[],
+        description="List of recommendations with priority, effort, and impact scores"
     )
-    priority_level: str = Field(
-        default="medium", description="Priority level: low, medium, high"
+    
+    # Categorized by effort/impact
+    quick_wins: List[str] = Field(
+        default=[],
+        description="Low effort, high impact recommendations that can be implemented immediately"
+    )
+    
+    strategic_initiatives: List[str] = Field(
+        default=[],
+        description="High effort, high impact recommendations requiring planning and resources"
+    )
+    
+    operational_improvements: List[str] = Field(
+        default=[],
+        description="Process and workflow optimizations"
+    )
+    
+    # Gap analysis
+    investigation_gaps: List[str] = Field(
+        default=[],
+        description="Areas requiring further investigation or data gathering"
+    )
+    
+    follow_up_questions: List[str] = Field(
+        default=[],
+        description="Suggested questions for the Product Oracle to investigate next"
+    )
+    
+    # Risk assessment
+    risks_identified: List[str] = Field(
+        default=[],
+        description="Potential risks or concerns discovered during investigation"
+    )
+    
+    # Priority metadata
+    priority_rationale: str = Field(
+        default="",
+        description="Explanation of how recommendations were prioritized"
     )
 
 
 class IntroductionOutput(BaseModel):
-    """Structured output for introduction generation"""
+    """Enhanced structured output for introduction with executive focus"""
 
-    title: str = Field(description="Investigation report title")
+    # Core identifiers
+    investigation_title: str = Field(
+        description="Dynamic, descriptive title that captures the investigation focus"
+    )
+    
+    # Executive summary components
     executive_summary: str = Field(
-        description="Brief executive summary for PM overview"
+        description="2-3 sentence overview for C-suite consumption"
     )
+    
+    executive_bullets: List[str] = Field(
+        min_items=3,
+        max_items=5,
+        description="3-5 key takeaways that executives can grasp immediately"
+    )
+    
+    # Investigation metadata
+    investigation_scope: str = Field(
+        description="Brief description of what was investigated and data sources used"
+    )
+    
+    confidence_statement: str = Field(
+        description="Overall confidence level in findings with any caveats"
+    )
+    
+    investigation_timeline: str = Field(
+        default="",
+        description="Time taken for investigation and data recency"
+    )
+    
+    # Key metrics snapshot
+    key_metrics: Dict[str, Any] = Field(
+        default={},
+        description="3-5 most important metrics from the investigation"
+    )
+    
+    # Full formatted content
     intro_content: str = Field(
-        description="Full introduction content in markdown format"
+        description="Full introduction content in professional markdown format"
     )
-    report_scope: str = Field(description="Brief description of investigation scope")
+    
+    # Report metadata
+    report_version: str = Field(
+        default="1.0",
+        description="Version identifier for the report"
+    )
