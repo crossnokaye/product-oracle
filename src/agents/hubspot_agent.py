@@ -152,15 +152,15 @@ Data Completeness: {summary_result.data_completeness:.0%}"""
 
 def create_agent_prompt():
     """
-    Create dynamic HubSpot-specific investigation prompt with tool call limiting.
+    Create dynamic HubSpot-specific investigation prompt with task awareness and tool call limiting.
 
     Returns:
-        Callable: Dynamic prompt function that injects tool call count
+        Callable: Dynamic prompt function that injects task list and tool call count
     """
     
     def dynamic_prompt(state: Dict[str, Any], config: RunnableConfig) -> list[AnyMessage]:
         """
-        Dynamic prompt that includes tool call count and enforces efficiency.
+        Dynamic prompt that includes tasks to complete, tool call count, and enforces efficiency.
         Uses dict-based tool counting with agent name as key.
         """
         AGENT_NAME = "hubspot"
@@ -170,6 +170,29 @@ def create_agent_prompt():
         tool_count_dict = state.get("tool_call_count", {AGENT_NAME: 0})
         tool_count = tool_count_dict.get(AGENT_NAME, 0)
         remaining = TOOL_LIMIT - tool_count
+        
+        # Get investigation tasks and objective
+        investigation_tasks = state.get('investigation_tasks', [])
+        investigation_objective = state.get('investigation_objective', '')
+        
+        # Filter tasks assigned to this agent
+        hubspot_tasks = [task for task in investigation_tasks if task['agent'] == 'hubspot' and not task.get('completed', False)]
+        
+        # Build task list message
+        task_message = ""
+        if hubspot_tasks:
+            task_lines = []
+            for task in sorted(hubspot_tasks, key=lambda x: x['priority']):
+                task_lines.append(f"- **Task {task['id']}**: {task['description']} (Priority: {task['priority']})")
+            
+            task_message = f"""
+## 📋 YOUR ASSIGNED TASKS:
+Investigation Objective: {investigation_objective}
+
+You have been assigned the following tasks:
+{chr(10).join(task_lines)}
+
+IMPORTANT: In your final response, you MUST clearly indicate which task IDs you addressed and provide specific findings for each task."""
         
         # Build efficiency message based on current count
         efficiency_message = f"""
@@ -191,11 +214,14 @@ def create_agent_prompt():
         print(f"[{AGENT_NAME}] DYNAMIC PROMPT INJECTION - Call #{tool_count + 1}")
         print("="*50)
         print(f"Tool count dict: {tool_count_dict}")
+        print(f"Assigned tasks: {len(hubspot_tasks)}")
         print(efficiency_message.strip())
         print("="*50 + "\n")
         
         # Base prompt
         base_prompt = f"""You are a specialized HubSpot investigation agent working as part of a multi-agent system.
+
+{task_message}
 
 {efficiency_message}
 
@@ -271,11 +297,20 @@ INVESTIGATION GUIDELINES:
 
 
 OUTPUT REQUIREMENTS:
+- **TASK COMPLETION**: You MUST report which task IDs you addressed using the structured output format
+- **TASK FINDINGS**: Provide specific findings for each task ID you worked on
 - Provide findings in structured format for supervisor integration
 - Include confidence assessment for your findings
 - Highlight any critical insights discovered
 - Note any errors or limitations encountered
 - Summarize key metrics and data points
+
+STRUCTURED OUTPUT FORMAT:
+When completing your investigation, use the AgentTaskCompletion format:
+- task_completed: Whether you completed your assigned tasks
+- task_ids_addressed: List of task IDs you worked on (e.g., [1, 3, 5])
+- findings_by_task: Dictionary mapping task IDs to specific findings
+- findings_summary: Overall summary of key findings
 
 CUSTOM INSTRUCTIONS:
 - If you find yourself going in a loop and unable to find the correct information needed after a couple attempts, cut your losses and do not make another tool call/end execution.

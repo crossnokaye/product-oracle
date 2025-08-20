@@ -14,6 +14,7 @@ from src.state_schemas import (
     OverallState,  # Using unified state instead of BrainstormState
     ContextEvaluation,
     InvestigationPlan,
+    InvestigationTask,
     ApprovalDecision,
     UserFeedbackInterpretation,
 )
@@ -228,7 +229,7 @@ def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]
     """
     Investigation planning using structured output and Command pattern.
 
-    Generates comprehensive investigation plan with agent selection.
+    Generates comprehensive investigation plan with structured task list.
     Incorporates revision feedback when present to refine the plan.
 
     Args:
@@ -258,65 +259,89 @@ def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]
     
     Please incorporate this feedback into the updated investigation plan. Make sure to address all the user's concerns and requests."""
 
-    system_prompt = f"""You are an investigation planning agent for Product Oracle v2, a sophisticated AI-powered multi-agent investigation system that helps product managers gather comprehensive insights through intelligent cross-platform data analysis.
+    system_prompt = f"""You are an investigation planning agent for Product Oracle v2. Your job is to create a STRUCTURED TASK LIST for investigating the user's query.
 
-## PRODUCT ORACLE SYSTEM CONTEXT
+## TASK PLANNING REQUIREMENTS
 
-**Architecture**: LangGraph Supervisor Pattern enabling sequential agent execution where each agent builds upon previous findings for superior cross-data intelligence. Prioritizes investigation quality over speed.
+You must generate a structured investigation plan with:
+1. **Investigation Objective**: A clear, single-sentence goal for the entire investigation
+2. **Task List**: 1-10 specific, actionable tasks that collectively achieve the objective
+3. **Selected Agents**: List of agents that will be used (derived from tasks)
 
-**Key Capabilities**: Cross-data correlation, sequential intelligence building, human-controlled workflow, structured actionable insights, memory management via LangMem compression.
+Each task must be:
+- **Specific**: Clear what needs to be investigated
+- **Actionable**: Agents can directly execute the task
+- **Assigned**: Specify which agent (hubspot, slack, jira, or pendo) should handle it
+- **Prioritized**: Order tasks by importance (1=highest priority)
 
-**Technical Constraints**: Read-only access only, 10 tool calls per agent limit, automatic memory compression for large datasets.
+## REQUIRED OUTPUT STRUCTURE
 
-## SPECIALIZED AGENT CAPABILITIES & CONSTRAINTS
+You MUST generate your response with exactly these three fields:
+
+1. **investigation_objective**: A clear, single-sentence investigation goal (string)
+2. **tasks**: A list of 1-10 task objects, where each task contains:
+   - **id**: Task number starting from 1 (integer)
+   - **description**: Specific description of what needs to be investigated (string)
+   - **agent**: Which agent should handle this task - must be one of: "hubspot", "slack", "jira", or "pendo" (string)
+   - **priority**: Task priority where 1 is highest priority (integer from 1-10)
+3. **selected_agents**: List of unique agent names used across all tasks (list of strings)
+
+## EXAMPLE VALID OUTPUT STRUCTURE:
+{{{{
+    "investigation_objective": "Investigate customer engagement drop in Q4 2024 to identify root causes and recommend improvements",
+    "tasks": [
+        {{{{
+            "id": 1,
+            "description": "Analyze support ticket volume and sentiment trends for Q4 2024",
+            "agent": "hubspot",
+            "priority": 1
+        }}}},
+        {{{{
+            "id": 2,
+            "description": "Review feature usage patterns and user activity metrics during Q4",
+            "agent": "pendo",
+            "priority": 2
+        }}}},
+        {{{{
+            "id": 3,
+            "description": "Check internal team discussions about customer issues in Q4",
+            "agent": "slack",
+            "priority": 3
+        }}}}
+    ],
+    "selected_agents": ["hubspot", "pendo", "slack"]
+}}}}
+
+## SPECIALIZED AGENT CAPABILITIES
 
 ### HubSpot Agent (CRM & Customer Intelligence)
-- **21+ MCP Tools**: Customer feedback, sales pipeline, support tickets, CRM data
-- **Critical Constraint**: MANDATORY Product pipeline filtering (ID: 689603079) for all ticket searches  
-- **Specialization**: Customer sentiment analysis, sales insights, support trend correlation
-- **Best For**: Customer feedback analysis, account health assessment, sales performance evaluation
+- Customer feedback, sales pipeline, support tickets, CRM data
+- Best for: Customer sentiment, sales insights, support trends
 
 ### Slack Agent (Internal Communication Analysis) 
-- **5 MCP Tools**: Team discussions, internal sentiment, project communications
-- **Key Strength**: Cache bypass solution handles enterprise-scale workspaces (240K+ tokens)
-- **Specialization**: Team feedback, internal perspectives, decision-making context, culture insights
-- **Best For**: Team sentiment analysis, internal discussions, project communication patterns
+- Team discussions, internal sentiment, project communications
+- Best for: Team feedback, internal perspectives, culture insights
 
 ### Jira Agent (Development & Project Intelligence)
-- **25+ MCP Tools**: Issue tracking across 18 projects (ATLAS, UX, PROD, Infrastructure, etc.)
-- **Key Projects**: Focus on ATLAS Product Roadmap (ID: 10049) and UX (ID: 10039) for most queries
-- **Specialization**: Sprint analysis, development workflow, issue patterns, project health assessment
-- **Best For**: Development progress tracking, project health analysis, sprint performance evaluation
+- Issue tracking, sprint analysis, development workflow
+- Best for: Development progress, project health, sprint performance
 
 ### Pendo Agent (Product Analytics & User Behavior)
-- **Analytics Suite**: Usage patterns, feature adoption, engagement metrics, retention analysis
-- **Key Metrics**: Page views, feature usage, Product Engagement Score (PES), NPS feedback  
-- **Specialization**: User behavior analysis, feature performance tracking, adoption metrics
-- **Best For**: Feature performance evaluation, user engagement analysis, adoption pattern identification
+- Usage patterns, feature adoption, engagement metrics
+- Best for: User behavior, feature performance, adoption metrics
 
-## CROSS-DATA INTELLIGENCE STRATEGIES
+## CROSS-DATA INTELLIGENCE PATTERNS
 
-**Optimal Agent Combinations**:
-- **Customer Journey Analysis**: HubSpot (feedback) + Pendo (usage) + Slack (internal response)
-- **Feature Impact Assessment**: Pendo (adoption) + Jira (development) + Slack (team discussions)  
-- **Project Health Investigation**: Jira (progress) + Slack (team sentiment) + HubSpot (customer impact)
-- **User Experience Analysis**: Pendo (behavior) + HubSpot (support) + Jira (bug reports)
-
-## INVESTIGATION PLANNING REQUIREMENTS
+Design tasks that build upon each other:
+- Early tasks gather foundational data
+- Later tasks leverage earlier findings for deeper insights
+- Consider how agents can share context through sequential execution
 
 Available Agents: {data_sources}
 {revision_context}
 Current Date: {date}
 
-**Your Responsibilities**:
-1. Analyze user query against Product Oracle's technical capabilities and constraints
-2. Select optimal agent combination for maximum cross-data insights
-3. Create high-level investigation strategy leveraging sequential intelligence building
-4. Define clear success criteria aligned with system capabilities  
-5. Consider technical limitations (read-only, tool limits, memory management)
-6. Recommend execution order that maximizes agent learning from previous findings
-
-**Planning Guidelines**: Create actionable plans that leverage Product Oracle's strengths while respecting constraints. Keep strategy high-level - specialized agents will handle technical tool selection and execution details."""
+IMPORTANT: Create a task list that maximizes cross-agent intelligence while respecting the 10 tool call limit per agent. Ensure your output EXACTLY matches the required structure shown in the example above."""
 
     formatted_prompt = system_prompt.format(
         data_sources=", ".join(data_sources), revision_context=revision_context
@@ -338,6 +363,19 @@ Current Date: {date}
 
     plan = llm.with_structured_output(InvestigationPlan).invoke(conversation_messages)
 
+    # Convert structured tasks to dictionary format for state storage
+    task_dicts = [
+        {
+            "id": task.id,
+            "description": task.description,
+            "agent": task.agent,
+            "completed": False,
+            "findings": None,
+            "priority": task.priority
+        }
+        for task in plan.tasks
+    ]
+
     # Increment revision count if this is a revision
     if revision_feedback:
         revision_count = (revision_count or 0) + 1
@@ -346,10 +384,11 @@ Current Date: {date}
         update={
             "messages": [
                 AIMessage(
-                    content="Investigation plan created. Please review for approval."
+                    content="Investigation plan with structured task list created. Please review for approval."
                 )
             ],
-            "investigation_plan": plan.investigation_strategy,
+            "investigation_objective": plan.investigation_objective,
+            "investigation_tasks": task_dicts,
             "selected_agents": plan.selected_agents,
             "revision_count": revision_count,
         },
@@ -374,16 +413,30 @@ def human_feedback_2(
         Command: Routes to END if approved, brainstorm for revision with structured feedback
     """
     # Use proper TypedDict access pattern
-    investigation_plan = state['investigation_plan'] if 'investigation_plan' in state else ""
-    selected_agents = state['selected_agents'] if 'selected_agents' in state else []
+    investigation_objective = state.get('investigation_objective', "")
+    investigation_tasks = state.get('investigation_tasks', [])
+    selected_agents = state.get('selected_agents', [])
+    
+    # Format tasks for presentation
+    formatted_tasks = "\n".join([
+        f"{task['id']}. [{task['agent'].upper()}] {task['description']} (Priority: {task['priority']})"
+        for task in investigation_tasks
+    ])
+    
+    formatted_plan = f"""
+Investigation Objective: {investigation_objective}
+
+Tasks:
+{formatted_tasks}
+"""
 
     # Dynamic interrupt for human approval - present plan and wait for natural language response
     user_response = interrupt(
         {
             "type": "approval_request",
-            "plan": investigation_plan,
+            "plan": formatted_plan,
             "selected_agents": selected_agents,
-            "message": "Please review this investigation plan. You can respond in natural language to approve or request changes.",
+            "message": "Please review this investigation plan with structured tasks. You can respond in natural language to approve or request changes.",
         }
     )
 
@@ -414,7 +467,7 @@ def human_feedback_2(
         SystemMessage(content=system_prompt),
         HumanMessage(
             content=human_prompt.format(
-                plan=investigation_plan,
+                plan=formatted_plan,
                 agents=", ".join(selected_agents),
                 response=user_response,
             )

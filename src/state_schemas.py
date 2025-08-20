@@ -30,8 +30,21 @@ class OverallState(TypedDict):
     remaining_steps: Optional[int]
     
     # ===== Common Workflow Keys =====
-    user_query: str  # Changed from List[str] for consistency
-    investigation_plan: str  # Changed from List[str] for consistency
+    user_query: str  
+    
+    # ===== Investigation Plan Keys (NEW STRUCTURE) =====
+    investigation_objective: Optional[str]  # High-level investigation goal
+    investigation_tasks: Optional[List[Dict[str, Any]]]  # Structured task list
+    # Task dict structure:
+    # {
+    #   "id": int,
+    #   "description": str,
+    #   "agent": str,  # Which agent should handle this
+    #   "completed": bool,
+    #   "findings": Optional[str],
+    #   "priority": int
+    # }
+    
     selected_agents: List[str]
     investigation_complete: bool
     date: str
@@ -81,26 +94,37 @@ class ContextEvaluation(BaseModel):
     )
 
 
-class InvestigationPlan(BaseModel):
-    """Structured output for brainstorm planning"""
+class InvestigationTask(BaseModel):
+    """Individual investigation task within the plan"""
+    
+    id: int = Field(
+        description="Unique task identifier (1-based indexing)"
+    )
+    description: str = Field(
+        description="Clear, actionable description of what needs to be investigated"
+    )
+    agent: Literal["hubspot", "slack", "jira", "pendo"] = Field(
+        description="Primary agent responsible for this task"
+    )
+    priority: int = Field(
+        ge=1, le=10,
+        description="Task priority (1=highest, 10=lowest)"
+    )
 
-    investigation_strategy: str = Field(
-        description="Detailed step-by-step investigation plan"
+
+class InvestigationPlan(BaseModel):
+    """Structured output for brainstorm planning with task list"""
+
+    investigation_objective: str = Field(
+        description="High-level objective of the investigation"
+    )
+    tasks: List[InvestigationTask] = Field(
+        min_items=1,
+        max_items=10,
+        description="List of specific tasks to complete the investigation"
     )
     selected_agents: List[Literal["hubspot", "slack", "jira", "pendo"]] = Field(
-        description="Agents selected for investigation"
-    )
-    priority_order: List[str] = Field(
-        description="Recommended order of agent execution"
-    )
-    success_criteria: List[str] = Field(
-        description="How to measure investigation success"
-    )
-    estimated_complexity: Literal["low", "medium", "high"] = Field(
-        description="Complexity assessment"
-    )
-    confidence_score: float = Field(
-        ge=0.0, le=1.0, description="Confidence in plan quality"
+        description="Agents selected for investigation (derived from tasks)"
     )
 
 
@@ -152,6 +176,10 @@ class SupervisorDecision(BaseModel):
     next_agent: Optional[str] = Field(
         None, description="Next agent to call (hubspot, slack, jira, pendo)"
     )
+    current_task_ids: List[int] = Field(
+        default=[],
+        description="Task IDs being addressed by the next agent"
+    )
     human_feedback_required: bool = Field(
         False, description="Whether human intervention is needed"
     )
@@ -186,10 +214,18 @@ class InterventionEvaluation(BaseModel):
 
 
 class AgentTaskCompletion(BaseModel):
-    """Structured output model for agent task completion validation"""
+    """Structured output model for agent task completion validation with task tracking"""
 
     task_completed: bool = Field(
         description="Whether the assigned task was completed successfully"
+    )
+    task_ids_addressed: List[int] = Field(
+        default=[],
+        description="IDs of tasks that were addressed in this execution"
+    )
+    findings_by_task: Dict[int, str] = Field(
+        default={},
+        description="Specific findings for each addressed task ID"
     )
     findings_summary: str = Field(
         description="Brief summary of key findings from investigation"

@@ -297,7 +297,8 @@ async def main():
     initial_state = {
         "user_query": user_query,  # Now a string, not a list
         "messages": [HumanMessage(content=user_query)],
-        "investigation_plan": "",  # Now a string, not a list
+        "investigation_objective": None, 
+        "investigation_tasks": None,
         "final_report": None,  # Optional field, can be None initially
         "selected_agents": [],
         "investigation_complete": False,
@@ -389,7 +390,8 @@ async def run_investigation(query: str):
     initial_state = {
         "user_query": query,  # String, not list
         "messages": [HumanMessage(content=query)],
-        "investigation_plan": "",  # String, not list
+        "investigation_objective": None, 
+        "investigation_tasks": None,
         "final_report": None,
         "selected_agents": [],
         "investigation_complete": False,
@@ -454,7 +456,8 @@ async def stream_investigation(query: str):
     initial_state = {
         "user_query": query,  # String, not list
         "messages": [HumanMessage(content=query)],
-        "investigation_plan": "",  # String, not list
+        "investigation_objective": None, 
+        "investigation_tasks": None,
         "final_report": None,
         "selected_agents": [],
         "investigation_complete": False,

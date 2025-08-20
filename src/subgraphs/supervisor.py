@@ -4,11 +4,12 @@ Orchestrates sequential agent execution with memory management and human-in-the-
 Updated to use unified OverallState for Shared State Schemas pattern.
 """
 
-from typing import TypedDict, Annotated, List, Dict, Optional
-from langchain_core.messages import AnyMessage
+from typing import TypedDict, Annotated, List, Dict, Optional, Any
+from langchain_core.messages import AnyMessage, AIMessage, SystemMessage
 from langmem.short_term import SummarizationNode
 from langchain_core.messages.utils import count_tokens_approximately
 from langgraph.types import interrupt
+from langchain_core.runnables import RunnableConfig
 from langgraph_supervisor import create_supervisor
 
 
@@ -19,6 +20,120 @@ from src.state_schemas import (
     InterventionEvaluation,
     AgentTaskCompletion,
 )
+
+# ========== Task Management Hook ==========
+
+def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict[str, Any]:
+    """
+    Pre-model hook that updates task completion status and injects task list into prompt.
+    
+    This hook:
+    1. Checks if the last message indicates task completion from an agent
+    2. Updates the investigation_tasks based on AgentTaskCompletion
+    3. Generates a visual task list with ✅/⬜ indicators
+    4. Injects the updated task list into the supervisor prompt
+    
+    Args:
+        state: Current state with messages and investigation tasks
+        config: Runtime configuration
+        
+    Returns:
+        Updated state with task progress injected into messages
+    """
+    # Get investigation tasks and objective
+    investigation_tasks = state.get('investigation_tasks', [])
+    investigation_objective = state.get('investigation_objective', '')
+    messages = state.get('messages', [])
+    
+    # If no tasks yet, return unchanged
+    if not investigation_tasks:
+        return state
+    
+    # Check if last message is from an agent with task completion info
+    if messages:
+        last_message = messages[-1]
+        
+        # Look for AgentTaskCompletion structured output in the message
+        if isinstance(last_message, AIMessage) and hasattr(last_message, 'additional_kwargs'):
+            # Check if this is an agent completion message
+            if 'task_ids_addressed' in str(last_message.content):
+                # Parse the structured output if available
+                try:
+                    # Extract task completion info from message content
+                    # This would normally come from the structured output
+                    # For now, we'll look for patterns in the message
+                    for task in investigation_tasks:
+                        # Check if this task was mentioned as completed
+                        if f"task {task['id']}" in str(last_message.content).lower() or \
+                           f"task_{task['id']}" in str(last_message.content).lower():
+                            task['completed'] = True
+                            # Add findings if mentioned
+                            if 'findings' in str(last_message.content).lower():
+                                task['findings'] = f"Completed by {task['agent']} agent"
+                except Exception as e:
+                    print(f"Could not parse task completion: {e}")
+    
+    # Generate visual task list
+    task_list_lines = [
+        f"## 📋 INVESTIGATION PROGRESS",
+        f"**Objective**: {investigation_objective}",
+        "",
+        "**Tasks**:"
+    ]
+    
+    completed_count = 0
+    for task in sorted(investigation_tasks, key=lambda x: x['priority']):
+        status_icon = "✅" if task.get('completed', False) else "⬜"
+        task_line = f"{status_icon} **Task {task['id']}** [{task['agent'].upper()}]: {task['description']}"
+        
+        if task.get('completed'):
+            completed_count += 1
+            if task.get('findings'):
+                task_line += f"\n   → {task['findings'][:100]}..."  # Truncate long findings
+        
+        task_list_lines.append(task_line)
+    
+    # Add progress summary
+    total_tasks = len(investigation_tasks)
+    progress_pct = (completed_count / total_tasks * 100) if total_tasks > 0 else 0
+    task_list_lines.extend([
+        "",
+        f"**Progress**: {completed_count}/{total_tasks} tasks completed ({progress_pct:.0f}%)",
+        "",
+        "---"
+    ])
+    
+    # Create task progress message
+    task_progress_content = "\n".join(task_list_lines)
+    
+    # Inject as a system message that will be included in the supervisor prompt
+    task_progress_message = SystemMessage(
+        content=task_progress_content,
+        name="task_progress_tracker"
+    )
+    
+    # Add to messages for supervisor to see
+    # We insert it near the end but before the last message to maintain context flow
+    if len(messages) > 0:
+        # Insert before the last message
+        updated_messages = messages[:-1] + [task_progress_message] + [messages[-1]]
+    else:
+        updated_messages = [task_progress_message]
+    
+    # Update state with modified messages
+    state['messages'] = updated_messages
+    
+    # Also update the investigation_tasks in state with any completions
+    state['investigation_tasks'] = investigation_tasks
+    
+    print("\n" + "="*60)
+    print("TASK PROGRESS UPDATE")
+    print("="*60)
+    print(task_progress_content)
+    print("="*60 + "\n")
+    
+    return state
+
 
 # ========== Supervisor Implementation ==========
 
@@ -85,12 +200,13 @@ def build_supervisor_subgraph(llm, checkpointer=None):
             "Please ensure at least the HubSpot agent is properly implemented."
         )
 
-    # Create pre-model-hook (NOT IMPLEMENTED YET)
-    # pre_model_hook = pre_model_hook 
+    # Use our task update pre-model hook
+    pre_model_hook = pre_model_task_update
 
     # Build supervisor prompt with clear decision-making logic
     supervisor_prompt = """You are an investigation supervisor orchestrating specialized agents to gather comprehensive product insights.
 
+IMPORTANT: You will see a TASK PROGRESS section above showing the current investigation status. Use this to guide your decisions about which tasks to work on next.
 
 ## AVAILABLE AGENTS & SPECIALIZATIONS:
 - **hubspot**: CRM data, sales pipeline, customer relationships, support tickets, account details
@@ -125,12 +241,15 @@ Investigation is complete when:
 - Build upon previous agent discoveries
 
 ## CURRENT STATE ANALYSIS:
-- Investigation Progress: Evaluate what's been discovered vs. what's still needed
+- Investigation Progress: Review the TASK PROGRESS section to see completed and pending tasks
+- Select agents to work on incomplete tasks with highest priority
+- Consider task dependencies - some tasks may need results from others
 
 ## STRUCTURED OUTPUT REQUIREMENTS:
 Your response must include:
 - `next_agent`: Which agent to call next (hubspot/slack/jira/pendo) or null if complete
-- `investigation_complete`: Boolean - true only when investigation thoroughly addresses user query
+- `current_task_ids`: List of task IDs the selected agent should work on
+- `investigation_complete`: Boolean - true only when all tasks are complete or objectives met
 - `summary`: Current understanding based on all agent findings
 - `confidence_level`: 0.0-1.0 confidence in current findings completeness
 - `human_feedback_required`: Boolean - true if you need human guidance
@@ -146,7 +265,7 @@ Think through your decision-making process. Consider what information you have, 
         response_format=SupervisorDecision,  # Enforces structured output from supervisor
         prompt=supervisor_prompt,
         parallel_tool_calls=False,  # Enforce sequential execution as requested
-        #pre_model_hook=pre_model_summary,  # Memory management
+        pre_model_hook=pre_model_hook,  # Task progress tracking and injection
         # post_model_hook=post_model_hook,  # Structured evaluation (temporarily disabling)
         state_schema=OverallState,  # Using unified state schema
         add_handoff_back_messages=True,  # Preserve handoff context
