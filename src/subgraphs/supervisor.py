@@ -127,25 +127,11 @@ def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict
         "---"
     ])
     
-    # Create task progress message
+    # Create task progress content and store in state for prompt injection
     task_progress_content = "\n".join(task_list_lines)
     
-    # Inject as a system message that will be included in the supervisor prompt
-    task_progress_message = AIMessage(
-        content=task_progress_content,
-        name="task_progress_tracker"
-    )
-    
-    # Add to messages for supervisor to see
-    # We insert it near the end but before the last message to maintain context flow
-    if len(messages) > 0:
-        # Insert before the last message
-        updated_messages = messages[:-1] + [task_progress_message] + [messages[-1]]
-    else:
-        updated_messages = [task_progress_message]
-    
-    # Update state with modified messages
-    state['messages'] = updated_messages
+    # Store in state instead of adding as AIMessage
+    state['task_progress_content'] = task_progress_content
     
     # Also update the investigation_tasks in state with any completions
     state['investigation_tasks'] = investigation_tasks
@@ -227,10 +213,22 @@ def build_supervisor_subgraph(llm, checkpointer=None):
     # Use our task update pre-model hook
     pre_model_hook = pre_model_task_update
 
-    # Build supervisor prompt with clear decision-making logic
-    supervisor_prompt = """You are an investigation supervisor orchestrating specialized agents to gather comprehensive product insights.
-
-IMPORTANT: You will see a TASK PROGRESS section above showing the current investigation status. Use this to guide your decisions about which tasks to work on next.
+    # Dynamic supervisor prompt function that injects task progress
+    def get_supervisor_prompt(state: Dict[str, Any]) -> str:
+        """
+        Generate dynamic supervisor prompt with task progress injection.
+        
+        Args:
+            state: Current state containing task_progress_content
+            
+        Returns:
+            Complete supervisor prompt with task progress at the top
+        """
+        # Get task progress content from state
+        task_progress = state.get('task_progress_content', '')
+        
+        # Base supervisor prompt
+        base_prompt = """You are an investigation supervisor orchestrating specialized agents to gather comprehensive product insights.
 
 ## AVAILABLE AGENTS & SPECIALIZATIONS:
 - **hubspot**: CRM data, sales pipeline, customer relationships, support tickets, account details
@@ -281,13 +279,18 @@ Your response must include:
 
 ## TRANSPARENCY REQUIREMENT:
 Think through your decision-making process. Consider what information you have, what gaps remain, and which agent would best fill those gaps next."""
+        
+        # Inject task progress at the top if available
+        if task_progress:
+            return f"{task_progress}\n\n{base_prompt}"
+        return base_prompt
 
     # Create supervisor using prebuilt functionality
     supervisor = create_supervisor(
         agents=agents,
         model=llm,
         response_format=SupervisorDecision,  # Enforces structured output from supervisor
-        prompt=supervisor_prompt,
+        prompt=get_supervisor_prompt,  # Use dynamic prompt function
         parallel_tool_calls=False,  # Enforce sequential execution as requested
         pre_model_hook=pre_model_hook,  # Task progress tracking and injection
         # post_model_hook=post_model_hook,  # Structured evaluation (temporarily disabling)

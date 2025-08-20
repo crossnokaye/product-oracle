@@ -59,6 +59,7 @@ class OverallState(TypedDict):
     revision_count: Optional[int]
     
     # ===== Supervisor Subgraph Keys =====
+    task_progress_content: Optional[str]  # Formatted task progress for prompt injection
     
     # ===== Report Subgraph Keys =====
     intro: Optional[str]
