@@ -26,6 +26,8 @@ class OverallState(TypedDict):
     # ===== Core Shared Keys (used by all subgraphs) =====
     messages: Annotated[List[AnyMessage], add_messages]
     context: Dict[str, RunningSummary]
+    structured_response: Optional[Dict]
+    remaining_steps: Optional[int]
     
     # ===== Common Workflow Keys =====
     user_query: str  # Changed from List[str] for consistency

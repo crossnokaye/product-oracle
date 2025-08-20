@@ -317,6 +317,8 @@ async def main():
         "agent_insights": None,
         "recommendations": None,
         "approval_history": None,
+        "structured_response": None,
+        "remaining_steps": None,
     }
 
     # Configuration with thread ID for persistence and LangSmith tracing
@@ -406,6 +408,8 @@ async def run_investigation(query: str):
         "agent_insights": None,
         "recommendations": None,
         "approval_history": None,
+        "structured_response": None,
+        "remaining_steps": None,
     }
 
     config = {
@@ -469,6 +473,8 @@ async def stream_investigation(query: str):
         "agent_insights": None,
         "recommendations": None,
         "approval_history": None,
+        "structured_response": None,
+        "remaining_steps": None,
     }
 
     config = {

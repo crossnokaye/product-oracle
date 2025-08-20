@@ -60,7 +60,7 @@ def create_llm(
             )
         else:
             # Default Anthropic model
-            model_name = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+            model_name = os.getenv("ANTHROPIC_MODEL", "claude-3-5-haiku-20241022")
 
     # Map common model names to Bedrock equivalents if needed
     if is_aws and not model_name.startswith("anthropic."):
