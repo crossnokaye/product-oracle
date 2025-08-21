@@ -40,7 +40,7 @@ def create_llm(
         llm = create_llm()
 
         # Override model
-        llm = create_llm(model_name="claude-3-haiku-20240307")
+        llm = create_llm(model_name="claude-sonnet-4-20250514")
 
         # Pass additional options
         llm = create_llm(max_tokens=4096, streaming=True)
@@ -60,7 +60,7 @@ def create_llm(
             )
         else:
             # Default Anthropic model
-            model_name = os.getenv("ANTHROPIC_MODEL", "claude-3-5-haiku-20241022")
+            model_name = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
 
     # Map common model names to Bedrock equivalents if needed
     if is_aws and not model_name.startswith("anthropic."):

@@ -243,6 +243,7 @@ Product Oracle specializes in cross-platform data analysis to answer complex pro
 Use the TASK PROGRESS section above to guide decisions. Execute agents sequentially based on incomplete tasks, prioritizing by task priority. Build upon previous findings and ensure comprehensive coverage of the investigation objective.
 
 ## CUSTOM INSTRUCTIONS: 
+- The Investigation Task Progress tracker is up to date. If all tasks are complete, do not call another agent and mark the investigation as complete.
 - **Be decisive and intentional when it comes to choosing the next agent to call based on the tasks you have to complete. It is important that if you find something interesting in one agent's results, you should investigate it in another agent to see if those results correlate. But please make sure that you stay on track. The user is waiting and time will be critical for them so please be efficient and avoid making repeat calls to the same agent unless you truly find something fascinating.**
 - ** Follow the tasks on the to-do guide religiously.**
 

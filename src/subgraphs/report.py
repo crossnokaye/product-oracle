@@ -47,61 +47,145 @@ Pay special attention to:
 
 {messages_context}
 
-## REQUIRED OUTPUT STRUCTURE:
+## CRITICAL: EXACT JSON SCHEMA REQUIREMENTS
 
-### 1. INSIGHTS BY DATA SOURCE
-For each agent that was used (HubSpot, Slack, Jira, Pendo):
-- Extract 2-3 KEY insights with specific supporting data
-- Include relevant metrics, counts, or percentages
-- Highlight any surprising or notable findings
+Your response MUST be structured as a JSON object that exactly matches this AgentInsightsOutput schema:
 
-### 2. CROSS-PLATFORM PATTERNS
-- Identify correlations across multiple data sources
-- Highlight alignments or contradictions between sources
-- Note any reinforcing patterns that strengthen conclusions
+```json
+{{
+  "insights_content": "string - Main insights in markdown format",
+  "insights_by_category": {{"Category Name": ["insight1", "insight2"]}},
+  "task_to_insight_mapping": {{1: "insight for task 1", 2: "insight for task 2"}},
+  "cross_platform_patterns": ["pattern1", "pattern2", "pattern3"],
+  "insights_by_agent": {{"hubspot": ["insight1", "insight2"], "slack": ["insight1"]}},
+  "data_quality_score": 0.85,
+  "total_findings_analyzed": 12,
+  "insights_complete": true
+}}
+```
 
-### 3. TASK ACHIEVEMENT MAPPING
-- For each investigation task, provide the primary insight discovered
-- Show how each task contributed to answering the user's query
-- Maintain transparency about the investigation journey
+## FIELD-BY-FIELD INSTRUCTIONS:
 
-### 4. KEY FINDINGS SUMMARY
-- Synthesize the most important discoveries
-- Focus on actionable intelligence
-- Directly address the user's original question
+### 1. insights_content (string - REQUIRED)
+Create a comprehensive markdown report with sections:
+- Executive Summary (2-3 sentences)
+- Key Findings by Data Source
+- Cross-Platform Analysis
+- Investigation Journey Summary
 
-## EXAMPLE OUTPUT FORMAT:
+**Format Example:**
+```
+# Investigation Insights Report
 
-## Investigation Insights
+## Executive Summary
+Investigation reveals critical dashboard performance issues affecting 73% of enterprise customers...
 
-### Data Source Analysis
+## Key Findings by Data Source
 
-#### HubSpot Findings
-- **Customer Sentiment Trend**: 73% of support tickets in the past 2 weeks mention dashboard performance issues, representing a 15% week-over-week increase
-- **User Segment Impact**: Enterprise customers account for 82% of performance complaints, despite being only 30% of the user base
-- **Resolution Pattern**: Average ticket resolution time increased from 2.3 to 4.7 hours when performance issues are mentioned
+### HubSpot Analysis
+- **Customer Impact**: 73% of support tickets cite performance issues
+- **Segment Analysis**: Enterprise customers disproportionately affected...
 
-#### Slack Insights
-- **Engineering Awareness**: Dashboard performance discussed in 14 different Slack threads across #engineering, #product, and #customer-success channels
-- **Root Cause Identified**: Engineering team identified memory leak in dashboard component (discussed in thread from [date])
-- **Fix Timeline**: Hotfix planned for deployment by [date] per engineering standup notes
+### Slack Intelligence  
+- **Internal Awareness**: 14 threads discussing performance
+- **Root Cause**: Memory leak identified by engineering team...
+```
 
-### Cross-Platform Patterns
-- **Correlation Confirmed**: HubSpot ticket spike (73%) aligns with Slack engineering discussions about memory leak issue
-- **Impact Validation**: Pendo data shows 23% decrease in dashboard engagement, confirming customer-reported issues
-- **Communication Gap**: Customer Success team unaware of engineering's fix timeline based on Slack channel analysis
+### 2. insights_by_category (object - REQUIRED)
+Group insights into meaningful themes. Each category should have 2-4 specific insights.
 
-### Investigation Journey
-**Task 1 (HubSpot)**: Successfully identified customer pain points through ticket analysis
-**Task 2 (Slack)**: Discovered internal awareness and planned resolution
-**Task 3 (Pendo)**: Validated impact through usage metrics
-**Task 4 (Jira)**: Found related bug tickets and priority status
+**Categories to consider**: "Customer Impact", "Technical Issues", "Process Gaps", "Usage Patterns", "Financial Impact", "Team Communication"
 
-Remember to:
-- Be specific with numbers, dates, and examples
-- Maintain professional tone suitable for PM consumption
-- Ensure all insights are evidence-based from the investigation data
-- Highlight both problems AND opportunities discovered"""
+**Example:**
+```json
+{{
+  "Customer Impact": [
+    "73% of enterprise customers report dashboard slowness",
+    "Average resolution time increased from 2.3 to 4.7 hours"
+  ],
+  "Technical Issues": [
+    "Memory leak identified in dashboard component",
+    "Performance degraded by 300% over past 2 weeks"
+  ]
+}}
+```
+
+### 3. task_to_insight_mapping (object - REQUIRED)
+Map each task ID to its primary insight. Use integer keys.
+
+**Example:**
+```json
+{{
+  "1": "HubSpot analysis revealed 73% of tickets mention performance issues",
+  "2": "Slack investigation found engineering team aware of memory leak",
+  "3": "Pendo data confirms 23% decrease in dashboard engagement"
+}}
+```
+
+### 4. cross_platform_patterns (array - REQUIRED)
+Identify 3-5 patterns that span multiple data sources.
+
+**Example:**
+```json
+[
+  "Customer complaints (HubSpot) align with internal discussions (Slack)",
+  "Usage metrics (Pendo) confirm customer-reported issues (HubSpot)",
+  "Engineering timeline (Slack) not communicated to support (HubSpot gap)"
+]
+```
+
+### 5. insights_by_agent (object - REQUIRED)
+Organize key insights by data source. Use lowercase agent names.
+
+**Example:**
+```json
+{{
+  "hubspot": [
+    "73% of tickets mention dashboard performance",
+    "Enterprise customers most affected (82% of complaints)"
+  ],
+  "slack": [
+    "14 threads discuss performance issues",
+    "Engineering identified memory leak as root cause"
+  ],
+  "pendo": [
+    "23% decrease in dashboard engagement",
+    "Drop-off rate increased during peak performance issue period"
+  ]
+}}
+```
+
+### 6. data_quality_score (float - REQUIRED)
+Rate data completeness and reliability from 0.0 to 1.0.
+- 0.9-1.0: Excellent data, high confidence
+- 0.7-0.89: Good data, minor gaps
+- 0.5-0.69: Fair data, some limitations
+- Below 0.5: Poor data, significant gaps
+
+### 7. total_findings_analyzed (integer - REQUIRED)
+Count distinct findings/insights across all data sources.
+
+### 8. insights_complete (boolean - REQUIRED)
+Set to true if analysis completed successfully, false if errors occurred.
+
+## VALIDATION CHECKLIST:
+- [ ] insights_content is comprehensive markdown (minimum 500 characters)
+- [ ] insights_by_category has 3-6 categories with 2-4 insights each
+- [ ] task_to_insight_mapping covers all completed tasks
+- [ ] cross_platform_patterns has 3-5 meaningful correlations
+- [ ] insights_by_agent covers all agents that provided data
+- [ ] data_quality_score is between 0.0 and 1.0
+- [ ] total_findings_analyzed matches actual findings count
+- [ ] All required fields are present and correctly typed
+
+## ERROR HANDLING:
+If you cannot extract sufficient insights:
+- Set insights_complete to false
+- Set data_quality_score to 0.3 or lower
+- Include explanation in insights_content
+- Still populate all required fields with available data
+
+Remember: Your output must be valid JSON that exactly matches the schema. Be specific with numbers, dates, and evidence from the investigation."""
 
 RECOMMENDATIONS_PROMPT_TEMPLATE = """You are a strategic product advisor specializing in actionable recommendations based on investigation findings.
 Your task is to synthesize all investigation insights into prioritized, actionable recommendations with clear next steps.
@@ -284,6 +368,16 @@ Remember to:
 - Maintain professional, confident tone"""
 
 # ========== Helper Functions ==========
+
+def write_messages_debug(messages):
+    """Write raw messages data to debug file for inspection."""
+    try:
+        import os
+        debug_path = os.path.join("tests", "debug_messages.txt")
+        with open(debug_path, 'w') as f:
+            f.write(str(messages))
+    except Exception as e:
+        print(f"Debug write failed: {e}")
 
 def extract_task_details(investigation_tasks: List[Dict[str, Any]]) -> str:
     """Format investigation tasks with their findings for context."""
@@ -610,6 +704,7 @@ def finalize_report(state: OverallState) -> dict:
     
     # Calculate total token count for all messages
     messages = state.get('messages', [])
+    write_messages_debug(messages)
     total_tokens = 0
     for msg in messages:
         if hasattr(msg, 'content'):
