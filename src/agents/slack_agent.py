@@ -301,21 +301,51 @@ async def build_slack_agent(llm=None):
 def build_slack_supervisor_compatible_agent():
     """
     Build agent that integrates properly with supervisor architecture.
-    This function should be called from your main graph construction.
+    This function handles both sync and async contexts appropriately.
 
     Returns:
         Agent subgraph ready for supervisor integration
     """
-
-    # Build the agent subgraph
     import asyncio
-
-    agent = asyncio.run(build_slack_agent())
-
-    # The agent will be added to supervisor via:
-    # supervisor = create_supervisor(
-    #     agents=[hubspot_agent, slack_agent, jira_agent, pendo_agent],
-    #     ...
-    # )
-
-    return agent
+    
+    try:
+        # Check if there's a running event loop
+        loop = asyncio.get_running_loop()
+        # We're in async context - use synchronous tool setup
+        print("[Slack Agent] Detected running event loop - using synchronous tool setup")
+        
+        from src.mcp_servers.slack_mcp import setup_mcp_tools_sync
+        from src.llm_factory import create_llm
+        from langgraph.prebuilt import create_react_agent
+        
+        # Initialize the LLM model
+        llm = create_llm(model_name="claude-sonnet-4-20250514")
+        
+        # Load MCP tools synchronously (handles async context internally)
+        print("[Slack Agent] Loading MCP tools synchronously...")
+        mcp_tools = setup_mcp_tools_sync()
+        
+        if mcp_tools:
+            print(f"[Slack Agent] Successfully loaded {len(mcp_tools)} MCP tools")
+        else:
+            print("[Slack Agent] WARNING: No MCP tools loaded - agent will have limited functionality")
+        
+        # Create the agent with loaded tools
+        agent = create_react_agent(
+            model=llm,
+            tools=mcp_tools,  # Use the synchronously loaded tools
+            state_schema=OverallState,
+            pre_model_hook=custom_memory_management_hook,
+            prompt=create_agent_prompt(),
+            response_format=AgentTaskCompletion,
+            name="slack_agent",
+        )
+        
+        print("[Slack Agent] Agent created successfully")
+        return agent
+        
+    except RuntimeError:
+        # No event loop running - safe to use asyncio.run()
+        print("[Slack Agent] No event loop detected - using asyncio.run()")
+        agent = asyncio.run(build_slack_agent())
+        return agent

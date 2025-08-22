@@ -458,3 +458,57 @@ async def setup_mcp_tools() -> List[StructuredTool]:
     except Exception as e:
         print(f"Error setting up Slack MCP tools: {e}")
         return []
+
+
+def setup_mcp_tools_sync() -> List[StructuredTool]:
+    """
+    Synchronous wrapper for setup_mcp_tools that handles async context conflicts.
+    
+    This function can be called from contexts where an async event loop is already running
+    (e.g., from within the Slackbot's async handlers).
+    
+    Returns:
+        List[StructuredTool]: List of sync-compatible MCP tools for Slack operations
+    """
+    try:
+        # Try to get the current event loop
+        loop = asyncio.get_running_loop()
+        # We're in an async context - create task and get result
+        print("[Slack MCP] Running in existing event loop")
+        
+        # Create a coroutine and run it in the current loop
+        # This is a workaround but may still have issues
+        # Better to use threading to run in a separate thread
+        import concurrent.futures
+        import threading
+        
+        result = None
+        exception = None
+        
+        def run_in_new_loop():
+            nonlocal result, exception
+            try:
+                # Create a new event loop for this thread
+                new_loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(new_loop)
+                try:
+                    result = new_loop.run_until_complete(setup_mcp_tools())
+                finally:
+                    new_loop.close()
+            except Exception as e:
+                exception = e
+        
+        # Run in a separate thread
+        thread = threading.Thread(target=run_in_new_loop)
+        thread.start()
+        thread.join(timeout=30)  # 30 second timeout
+        
+        if exception:
+            raise exception
+        
+        return result if result else []
+        
+    except RuntimeError:
+        # No event loop running - safe to use asyncio.run()
+        print("[Slack MCP] No event loop detected - using asyncio.run()")
+        return asyncio.run(setup_mcp_tools())
