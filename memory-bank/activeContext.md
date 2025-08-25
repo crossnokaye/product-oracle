@@ -2,192 +2,198 @@
 
 ## Current Work Focus
 
-### Latest Achievement: Report Subgraph Overhaul with Parallel Execution ✨ (COMPLETED)
-The report subgraph has been completely overhauled to use parallel execution with the Send() API, resulting in ~3x performance improvement while dramatically enhancing report quality and consistency.
+### Latest Achievement: Human-in-the-Loop Slack Integration ✨ (COMPLETED)
+Successfully implemented proper human-in-the-loop handling through Slack messaging, preserving Product Oracle's critical feedback points while bridging the gap between LangGraph's synchronous interrupts and Slack's asynchronous messaging.
 
-### Key Improvements Implemented:
+### Key Implementation Success
 
-#### 1. Parallel Execution Architecture
-**Problem Solved**: Sequential report generation was slow (30-40 seconds) and inefficient
-**Solution**: Implemented Send() API for parallel execution of three generation nodes
-**Impact**: Runtime reduced to ~10-15 seconds with improved quality
+#### Correct Approach: Preserved Interrupts via Slack
+**Problem Solved**: Phase 1.5's approach of bypassing interrupts removed human control
+**Solution**: Created async bridge between LangGraph interrupts and Slack threads
+**Impact**: Human control maintained at all critical decision points
 
 **Technical Implementation**:
-- Dispatcher node triggers parallel execution via conditional edges
-- Three nodes (insights, recommendations, intro) process simultaneously 
-- Finalize node aggregates all outputs into cohesive report
-- Uses Send() objects for proper parallel routing
+- Investigation Manager stores paused states by thread_ts
+- Oracle Client detects interrupts and returns data (not blocking)
+- Command handlers create threads for investigations
+- Thread handlers resume investigations with user responses
+- Main.py returns interrupt data when hitting interrupt() calls
 
-#### 2. Enhanced Structured Output Models
-**New Fields Added**:
-- `AgentInsightsOutput`: Task mapping, cross-platform patterns, insights by category
-- `RecommendationsOutput`: Prioritization, quick wins, strategic initiatives, follow-up questions
-- `IntroductionOutput`: Executive bullets, key metrics, confidence statements
+#### Core Components Built
+1. **Investigation Manager** (`slackbot/investigation_manager.py`)
+   - Stores/retrieves investigation states
+   - Tracks what each investigation is waiting for
+   - Manages lifecycle with cleanup
 
-#### 3. Full Message History Processing
-**Data Hierarchy**:
-- Primary: Complete `messages` history (entire conversation as source of truth)
-- Secondary: `investigation_tasks` with findings (transparency about journey)
-- Context: `user_query` and `investigation_objective`
+2. **Enhanced Oracle Client** (`slackbot/oracle_client.py`)
+   - Detects interrupt points without blocking
+   - Formats interrupt messages for Slack
+   - Handles resumption with user responses
 
-**Benefits**:
-- Maximum detail retention from investigation
-- No data loss from windowing
-- Complete context for comprehensive analysis
+3. **Thread-Based Handlers**
+   - Command handler creates investigation threads
+   - Thread handler listens for user responses
+   - Proper async acknowledgment with reactions
 
-#### 4. Prescriptive Prompt Templates
-**Detailed Templates Created For**:
-- Agent Insights: Categorized findings with cross-platform analysis
-- Recommendations: Prioritized actions with implementation steps
-- Introduction: Executive-focused summary with key metrics
+4. **Main Investigation Updates** (`src/main.py`)
+   - Returns interrupt data dict when paused
+   - Detects graph state (interrupted vs complete)
+   - Maintains checkpoint IDs for resumption
 
-**Impact**: Consistent, professional formatting across all reports
+### Investigation Flow with Interrupts
+```
+/investigate → Start investigation (interactive mode)
+→ Hit interrupt() in brainstorm
+→ Return interrupt data to Slack
+→ Send "Need context..." message in thread
+→ Store state with thread_ts
+→ User responds in thread
+→ Resume investigation with response
+→ Continue until complete or next interrupt
+```
+
+### Previous Achievement: Report Subgraph Overhaul with Parallel Execution (COMPLETED)
+The report subgraph uses parallel execution with Send() API for ~3x performance improvement while enhancing report quality through structured outputs and prescriptive templates.
 
 ### Previous Achievement: Task Completion Tracking Fix (COMPLETED)
-The supervisor's pre_model_hook has been completely overhauled to properly detect and update task completion status using structured output instead of unreliable string parsing. This critical fix ensures the investigation task tracking system works correctly.
+The supervisor's pre_model_hook properly detects and updates task completion status using structured output instead of unreliable string parsing.
 
 ### Previous Achievement: Investigation Plan Overhaul (COMPLETED)
-The investigation_plan has been transformed from a simple string into a powerful structured task-tracking system that properly guides the supervisor throughout the orchestration.
-
-### Report Generation Test Results ✅
-**Test Execution Summary**:
-- Structured output models: All tests passed
-- Parallel execution: Successfully executed 3 nodes concurrently
-- Report compilation: All sections generated and aggregated correctly
-- Performance: Significant improvement over sequential approach
-- Quality: Professional formatting with comprehensive details
-
-**Sample Output Metrics**:
-- Report length: ~12,000 characters
-- Sections included: Executive Summary, Investigation Journey, Insights, Recommendations, Metadata
-- All parallel nodes contributed successfully
+The investigation_plan transformed into a structured task-tracking system that guides the supervisor throughout orchestration.
 
 ## Recent Architectural Decisions
 
-### Send() API Implementation
-**Decision**: Use Send() API with conditional edges for parallel execution
-**Rationale**: Native LangGraph support for fan-out/fan-in patterns
-**Implementation**: Dispatcher node with parallel_routing function returning Send objects
-**Impact**: Clean, efficient parallel execution without custom threading
+### Thread-Based Correlation
+**Decision**: Use Slack's thread_ts as investigation identifier
+**Rationale**: Natural conversation flow in Slack threads
+**Implementation**: Thread_ts maps to investigation state in manager
+**Impact**: Seamless multi-turn conversations with context preservation
 
-### Enhanced Structured Outputs
-**Decision**: Add comprehensive fields to capture all investigation nuances
-**Rationale**: Enforce consistency and completeness through schema
-**Implementation**: Extended Pydantic models with categorization and prioritization fields
-**Impact**: Reports are consistently formatted and detail-rich
+### Interactive Mode Preservation
+**Decision**: Keep execution_context="interactive" for Slack (not "slack")
+**Rationale**: Preserves interrupts while handling async messaging
+**Implementation**: Only bypass interrupts in pure API mode
+**Impact**: Human control maintained as designed
 
-### Full Message History Access
-**Decision**: Process entire message history instead of last N messages
-**Rationale**: Messages are the single source of truth per user requirement
-**Implementation**: Token-aware extraction with proper ordering
-**Impact**: No critical findings lost due to windowing
+### State Storage Pattern
+**Decision**: Store full investigation state when interrupted
+**Rationale**: Need complete context for proper resumption
+**Implementation**: State includes messages, checkpoint_id, waiting_for
+**Impact**: Investigations resume exactly where they left off
 
 ## Current Challenges & Solutions
 
-### 1. Parallel Execution Coordination ✅ SOLVED
-**Challenge**: Initial Send() API implementation had incorrect return type
-**Solution**: Dispatcher returns empty dict, conditional edges handle Send objects
-**Status**: Fully resolved and tested
+### 1. Async/Sync Bridge ✅ SOLVED
+**Challenge**: LangGraph uses synchronous interrupts, Slack is async
+**Solution**: Store state and return interrupt data instead of blocking
+**Status**: Fully implemented and tested
 
-### 2. Token Management
-**Challenge**: Processing full message history can exceed context limits
-**Solution**: Implemented token-aware extraction with configurable limits
-**Status**: Working with 50,000 token default limit
+### 2. Multiple Interrupt Handling ✅ SOLVED
+**Challenge**: Investigations may have multiple interrupt points
+**Solution**: Track waiting_for state and handle each type appropriately
+**Status**: Supports context, plan approval, and report approval
 
-### 3. Report Consistency
-**Challenge**: Ensuring consistent quality across parallel nodes
-**Solution**: Prescriptive prompt templates with examples
-**Status**: Producing consistent, professional reports
+### 3. Thread Context Preservation ✅ SOLVED
+**Challenge**: Maintaining conversation context across interrupts
+**Solution**: Use thread_ts as persistent identifier
+**Status**: Natural threading maintains full context
 
 ## Next Steps & Priorities
 
 ### Immediate Priorities (This Week)
 
-#### 1. Deploy Enhanced Report System
+#### 1. Production Testing
 **Tasks**:
-- Integration testing with full investigation workflow
-- Performance benchmarking in production scenarios
-- Monitor report quality metrics
-**Impact**: Dramatically improved report generation for PMs
+- Test with real MCP server connections
+- Validate multi-user concurrent investigations
+- Stress test state management
+**Impact**: Production readiness validation
 
-#### 2. Apply Parallel Pattern to Other Subgraphs
-**Candidates**:
-- Brainstorm subgraph (context evaluation could be parallelized)
-- Approval subgraph (multi-criteria evaluation)
-**Impact**: System-wide performance improvements
+#### 2. Phase 2: Rich Interactions
+**Tasks**:
+- Add progress updates during agent execution
+- Implement Block Kit formatting for results
+- Stream updates to threads during investigation
+**Impact**: Enhanced user experience
 
 ### Medium-Term Goals (Next Month)
 
-#### 1. Report Customization Options
+#### 1. Phase 3: Interactive Components
 **Features**:
-- Configurable report depth (executive vs detailed)
-- Industry-specific templates
-- Custom metric prioritization
-**Impact**: Tailored reports for different stakeholders
+- Approval buttons instead of text responses
+- Modal forms for complex inputs
+- Select menus for agent selection
+**Impact**: Faster, more intuitive interactions
 
-#### 2. Advanced Cross-Platform Analysis
+#### 2. Performance Optimization
 **Enhancements**:
-- Pattern detection algorithms
-- Correlation scoring
-- Anomaly detection
-**Impact**: Deeper insights from investigation data
+- Connection pooling for MCP servers
+- Caching for common queries
+- Parallel agent execution where possible
+**Impact**: Faster investigation completion
 
 ## Key Learnings & Insights
 
-### Parallel Processing Benefits
-- **Performance**: 3x speed improvement without quality loss
-- **Resource Utilization**: Better use of LLM capacity
-- **Scalability**: Pattern applicable to other subgraphs
+### Human-in-the-Loop Critical
+- **Lesson**: Bypassing interrupts breaks Product Oracle's core value
+- **Implementation**: Preserve interrupts but handle asynchronously
+- **Result**: Human control maintained with good UX
 
-### Structured Output Power
-- **Consistency**: Schema enforcement ensures uniform quality
-- **Completeness**: Required fields prevent missing information
-- **Flexibility**: Easy to extend with new fields as needed
+### Thread-Based Architecture
+- **Pattern**: Use platform-native threading for conversations
+- **Benefits**: Natural UX, built-in context, no custom correlation
+- **Application**: Applicable to other chat platforms
 
-### Prompt Engineering Impact
-- **Templates**: Dramatic improvement in output quality
-- **Examples**: Critical for consistent formatting
-- **Structure**: Clear sections improve readability
+### State Management Importance
+- **Requirement**: Must track paused investigations reliably
+- **Solution**: Simple dict-based manager with cleanup
+- **Future**: Consider Redis for production scale
 
 ## Development Insights & Preferences
 
 ### Code Organization
-- **Separation of Concerns**: Templates, helpers, nodes clearly separated
-- **Reusability**: Helper functions used across nodes
-- **Maintainability**: Clear function documentation
+- **Separation**: Clear boundaries between Slack and Oracle logic
+- **Modularity**: Investigation manager as standalone component
+- **Testability**: Each component independently testable
 
-### Testing Approach
-- **Unit Testing**: Structured output models tested independently
-- **Integration Testing**: Full workflow validation
-- **Performance Testing**: Parallel vs sequential comparison
+### Error Handling
+- **User-Facing**: Clear messages about what went wrong
+- **Developer-Facing**: Detailed logs for debugging
+- **Recovery**: Graceful degradation with retry options
 
-### Quality Focus
-- **Detail Preservation**: Full context processing
-- **Professional Output**: Executive-ready reports
-- **Transparency**: Clear investigation journey documentation
+### Documentation
+- **Inline**: Clear comments explaining interrupt handling
+- **External**: Comprehensive implementation guide
+- **Examples**: Test flows showing expected behavior
 
 ## System Integration Notes
 
-### Graph Construction Pattern
+### Slack Integration Pattern
 ```python
-# Dispatcher with conditional edges for parallel execution
-builder.add_conditional_edges(
-    "dispatch",
-    parallel_routing,  # Returns Send objects
-    ["node1", "node2", "node3"]  # Parallel targets
-)
+# Detect interrupt in main.py
+if state.next:  # Interrupted
+    return {"interrupt": True, "checkpoint_id": thread_id, ...}
+
+# Handle in oracle_client
+if result.get("interrupt"):
+    investigation_manager.store_investigation(...)
+    return interrupt_message
+
+# Resume in thread handler
+if investigation_manager.is_waiting_for_input(thread_ts):
+    result = oracle_client.resume_with_response(...)
 ```
 
-### State Management
-- All parallel nodes receive full state copy
-- No conflicts as each writes to different keys
-- Aggregation node waits for all to complete
+### State Persistence
+- Thread_ts as primary key
+- Full state stored including messages
+- Cleanup after 24 hours (configurable)
 
-### Error Handling
-- Each parallel node has independent error handling
-- Fallback content ensures report always generates
-- Detailed logging for debugging
+### Error Recovery
+- Timeout handling for abandoned investigations
+- Clear error messages for failed resumptions
+- Fallback to new investigation if state corrupted
 
 ---
 
-*This active context captures the successful implementation of parallel report generation using the Send() API, resulting in significant performance improvements while enhancing report quality through structured outputs and prescriptive templates.*
+*This active context captures the successful implementation of proper human-in-the-loop handling through Slack, maintaining Product Oracle's core value of human control while providing an excellent user experience through thread-based conversations.*

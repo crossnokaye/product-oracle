@@ -193,6 +193,8 @@ def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]
     This node uses the interrupt() function to pause execution and collect additional
     context from the human user. The interrupt happens inside the node, not via
     external static interrupts.
+    
+    For Slack execution context, this step is skipped automatically.
 
     Args:
         state: OverallState with context questions
@@ -200,10 +202,26 @@ def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]
     Returns:
         Command: Routes back to context_checker with additional context
     """
+    # Check execution context for Slack mode
+    execution_context = state.get('execution_context', 'interactive')
+    skip_approval = state.get('skip_human_approval', False)
+    
     # Use proper TypedDict access pattern
     context_questions = state['context_questions'] if 'context_questions' in state else []
 
-    # Dynamic interrupt for human input
+    # Skip interrupt for Slack mode or when explicitly requested
+    if execution_context == 'slack' or skip_approval:
+        print(f"[Brainstorm] Skipping context clarification in {execution_context} mode")
+        return Command(
+            goto="context_checker",
+            update={
+                "messages": [
+                    AIMessage(content="Proceeding with available context (non-interactive mode)")
+                ],
+            },
+        )
+
+    # Dynamic interrupt for human input (interactive mode)
     additional_context = interrupt(
         {
             "questions": context_questions,
@@ -402,6 +420,8 @@ def human_feedback_2(
 
     Uses interrupt() to collect natural language feedback, then interprets it
     with an LLM to determine approval status and extract specific requirements.
+    
+    For Slack execution context, approval is auto-granted.
 
     Args:
         state: OverallState with investigation plan for approval
@@ -410,6 +430,10 @@ def human_feedback_2(
     Returns:
         Command: Routes to END if approved, brainstorm for revision with structured feedback
     """
+    # Check execution context for Slack mode
+    execution_context = state.get('execution_context', 'interactive')
+    skip_approval = state.get('skip_human_approval', False)
+    
     # Use proper TypedDict access pattern
     investigation_objective = state.get('investigation_objective', "")
     investigation_tasks = state.get('investigation_tasks', [])
@@ -427,6 +451,36 @@ Investigation Objective: {investigation_objective}
 Tasks:
 {formatted_tasks}
 """
+
+    # Auto-approve for Slack mode or when explicitly requested
+    if execution_context == 'slack' or skip_approval:
+        print(f"[Brainstorm] Auto-approving plan in {execution_context} mode")
+        print(f"[Brainstorm] Plan: {formatted_plan}")
+        
+        # Call progress callback if available
+        progress_callback = state.get('progress_callback')
+        if progress_callback:
+            try:
+                progress_callback({
+                    "type": "plan_created",
+                    "plan": formatted_plan,
+                    "objective": investigation_objective,
+                    "tasks": investigation_tasks,
+                    "agents": selected_agents
+                })
+            except Exception as e:
+                print(f"[Brainstorm] Error calling progress callback: {e}")
+        
+        return Command(
+            update={
+                "messages": [
+                    AIMessage(
+                        content=f"Investigation plan auto-approved ({execution_context} mode). Proceeding to agent execution."
+                    )
+                ]
+            },
+            goto=END,
+        )
 
     # Dynamic interrupt for human approval - present plan and wait for natural language response
     user_response = interrupt(

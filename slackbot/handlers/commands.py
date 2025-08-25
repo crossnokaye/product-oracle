@@ -1,7 +1,7 @@
 """
 Slash command handlers for Product Oracle Slackbot
 
-Handles the /investigate command
+Handles the /investigate command with human-in-the-loop support
 """
 
 import asyncio
@@ -17,9 +17,9 @@ from oracle_client import oracle_client
 from formatters import format_investigation_result, format_error_message, format_help_message, format_typing_indicator
 
 
-async def handle_investigate_command(ack, command: Dict[str, Any], say, logger):
+async def handle_investigate_command(ack, command: Dict[str, Any], say, client, logger):
     """
-    Handle /investigate slash command.
+    Handle /investigate slash command with human-in-the-loop support.
     
     Usage: /investigate [your question]
     """
@@ -57,8 +57,8 @@ async def handle_investigate_command(ack, command: Dict[str, Any], say, logger):
             await say(**help_response)
             return
         
-        # Show initial response (slash commands require immediate acknowledgment)
-        initial_response = {
+        # Show initial response
+        initial_msg = await say({
             "text": f"🔍 Investigating: {query}",
             "blocks": [
                 {
@@ -68,24 +68,63 @@ async def handle_investigate_command(ack, command: Dict[str, Any], say, logger):
                         "text": f"🔍 *Starting Investigation*\n\n**Question:** {query}\n\n⏳ This may take a few moments..."
                     }
                 }
-            ],
-            "response_type": "in_channel"  # Visible to everyone in the channel
-        }
-        await say(**initial_response)
+            ]
+        })
         
-        # Call Product Oracle for investigation
+        # Get thread_ts from the initial message
+        thread_ts = initial_msg.get('ts')
+        
+        # Call Product Oracle for investigation with interrupt support
         logger.info(f"[Commands] Starting investigation for user {user_id}: {query}")
-        result = await oracle_client.investigate(query, user_id)
         
-        # Format and send the follow-up response
-        formatted_response = format_investigation_result(result, user_id)
-        # For slash commands, we want the response visible in channel
-        formatted_response["response_type"] = "in_channel"
+        # The investigate method now returns (message, thread_ts, interrupt_data)
+        result_msg, investigation_thread_ts, interrupt_data = await oracle_client.investigate(
+            query=query,
+            user_id=user_id,
+            channel_id=channel_id,
+            thread_ts=thread_ts
+        )
         
-        # Send follow-up message with results
-        await say(**formatted_response)
-        
-        logger.info(f"[Commands] Investigation completed for user {user_id}")
+        # Check if investigation was interrupted for user input
+        if interrupt_data:
+            logger.info(f"[Commands] Investigation paused for user input in thread {thread_ts}")
+            
+            # Send interrupt message in thread
+            await client.chat_postMessage(
+                channel=channel_id,
+                thread_ts=thread_ts,
+                text=result_msg,
+                blocks=[
+                    {
+                        "type": "section",
+                        "text": {
+                            "type": "mrkdwn",
+                            "text": result_msg
+                        }
+                    },
+                    {
+                        "type": "context",
+                        "elements": [
+                            {
+                                "type": "mrkdwn",
+                                "text": "💡 _Please respond in this thread to continue the investigation_"
+                            }
+                        ]
+                    }
+                ]
+            )
+        else:
+            # Investigation completed without interrupts
+            formatted_response = format_investigation_result(result_msg, user_id)
+            
+            # Send results in thread
+            await client.chat_postMessage(
+                channel=channel_id,
+                thread_ts=thread_ts,
+                **formatted_response
+            )
+            
+            logger.info(f"[Commands] Investigation completed for user {user_id}")
         
     except Exception as e:
         logger.error(f"[Commands] Error handling /investigate command: {str(e)}")

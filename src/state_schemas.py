@@ -71,6 +71,12 @@ class OverallState(TypedDict):
     user_feedback: Optional[str]
     approval_history: Optional[List[str]]
     approval_status: Optional[str]
+    
+    # ===== Execution Context Keys (for Slack integration) =====
+    execution_context: Optional[str]  # 'slack', 'interactive', 'api'
+    slack_context: Optional[Dict[str, Any]]  # channel_id, thread_ts, user_id
+    skip_human_approval: Optional[bool]  # Skip interrupts for non-interactive modes
+    progress_callback: Optional[Any]  # Callback for progress updates
 
 
 

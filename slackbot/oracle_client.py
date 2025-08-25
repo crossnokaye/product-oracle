@@ -2,14 +2,16 @@
 Product Oracle API Client for Slackbot Integration
 
 This client provides a clean interface between the Slackbot and the existing
-Product Oracle v2 system, using the functions defined in src/main.py
+Product Oracle v2 system, handling human-in-the-loop interrupts through Slack.
 """
 
 import sys
 import os
 import asyncio
 from pathlib import Path
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, Tuple
+from langchain_core.messages import HumanMessage
+import uuid
 
 # Add the parent directory to the path so we can import from src/
 project_root = Path(__file__).parent.parent
@@ -23,150 +25,226 @@ except ImportError as e:
     print("[OracleClient] Make sure you're running from the project root directory")
     raise
 
+from slackbot.investigation_manager import investigation_manager
+
 
 class OracleClient:
     """
     Client for interfacing with Product Oracle v2 investigation system.
     
-    This provides a clean abstraction layer between Slack interactions
-    and the core Product Oracle functionality.
+    This handles human-in-the-loop interrupts by pausing investigations
+    and resuming them when users respond via Slack.
     """
     
     def __init__(self):
         """Initialize the Oracle client"""
-        self.active_investigations: Dict[str, str] = {}  # user_id -> thread_id mapping
-        print("[OracleClient] Initialized")
+        print("[OracleClient] Initialized with interrupt handling")
     
-    async def investigate(self, query: str, user_id: str) -> str:
+    async def investigate(
+        self, 
+        query: str, 
+        user_id: str, 
+        channel_id: str,
+        thread_ts: Optional[str] = None
+    ) -> Tuple[str, Optional[str], Optional[Dict]]:
         """
-        Run a single investigation for a user query.
+        Run an investigation with human-in-the-loop support via Slack.
         
         Args:
             query: The investigation question from the user
-            user_id: Slack user ID for thread tracking
+            user_id: Slack user ID
+            channel_id: Slack channel ID
+            thread_ts: Optional thread timestamp for threading
             
         Returns:
-            str: The investigation results or error message
+            Tuple of (message, thread_ts, interrupt_data)
+            - message: Status message or results
+            - thread_ts: Thread timestamp if investigation is paused
+            - interrupt_data: Interrupt information if paused for input
         """
         try:
             print(f"[OracleClient] Starting investigation for user {user_id}: {query}")
             
-            # Call the Product Oracle investigation function
-            result = await run_investigation(query)
+            # Create a checkpoint ID for this investigation
+            checkpoint_id = str(uuid.uuid4())
             
+            # Call the Product Oracle investigation function
+            # We'll use 'interactive' mode to preserve interrupts
+            result = await run_investigation(
+                query=query,
+                execution_context="interactive",  # Keep interrupts active
+                checkpoint_id=checkpoint_id
+            )
+            
+            # Check if we hit an interrupt
+            if isinstance(result, dict) and result.get("interrupt"):
+                print(f"[OracleClient] Investigation paused for user input")
+                
+                # Store the investigation state
+                investigation_manager.store_investigation(
+                    thread_ts=thread_ts or checkpoint_id,
+                    channel_id=channel_id,
+                    user_id=user_id,
+                    checkpoint_id=checkpoint_id,
+                    state=result.get("state", {}),
+                    waiting_for=result.get("waiting_for", "user_input"),
+                    context=result.get("context", {})
+                )
+                
+                # Format the interrupt message for Slack
+                interrupt_msg = self._format_interrupt_message(result)
+                
+                return (
+                    interrupt_msg,
+                    thread_ts or checkpoint_id,
+                    result
+                )
+            
+            # Investigation completed without interrupts
             if result:
                 print(f"[OracleClient] Investigation completed successfully")
-                return result
+                return (result, None, None)
             else:
                 print(f"[OracleClient] Investigation completed but no results returned")
-                return "Investigation completed, but no specific insights were found. Please try rephrasing your question or being more specific."
+                return (
+                    "Investigation completed, but no specific insights were found.",
+                    None,
+                    None
+                )
                 
         except Exception as e:
             error_msg = f"Investigation failed: {str(e)}"
             print(f"[OracleClient] ERROR: {error_msg}")
-            return f"❌ Sorry, the investigation encountered an error: {str(e)}"
+            return (f"❌ Sorry, the investigation encountered an error: {str(e)}", None, None)
     
-    async def investigate_with_streaming(self, query: str, user_id: str, progress_callback=None):
+    async def resume_with_response(
+        self,
+        thread_ts: str,
+        user_response: str
+    ) -> Tuple[str, Optional[str], Optional[Dict]]:
         """
-        Run investigation with streaming progress updates.
+        Resume an investigation with user's response.
         
         Args:
-            query: The investigation question from the user
-            user_id: Slack user ID for thread tracking
-            progress_callback: Optional callback for progress updates
+            thread_ts: Thread timestamp identifying the investigation
+            user_response: User's response to the interrupt
             
         Returns:
-            str: The final investigation results
+            Tuple of (message, thread_ts, interrupt_data)
         """
         try:
-            print(f"[OracleClient] Starting streaming investigation for user {user_id}: {query}")
+            # Get the stored investigation
+            investigation = investigation_manager.get_investigation(thread_ts)
+            if not investigation:
+                return (
+                    "❌ No active investigation found for this thread. Please start a new investigation.",
+                    None,
+                    None
+                )
             
-            # For now, use the basic investigation function
-            # In Phase 2, we'll implement proper streaming with progress callbacks
-            result = await run_investigation(query)
+            print(f"[OracleClient] Resuming investigation {thread_ts} with user response")
+            
+            # Update the investigation with user response
+            investigation_manager.update_with_user_response(thread_ts, user_response)
+            
+            # Resume the investigation with the updated state
+            checkpoint_id = investigation["checkpoint_id"]
+            updated_state = investigation["state"]
+            
+            # Add user response to messages
+            if "messages" not in updated_state:
+                updated_state["messages"] = []
+            updated_state["messages"].append(HumanMessage(content=user_response))
+            
+            # Resume investigation
+            result = await resume_investigation(
+                checkpoint_id=checkpoint_id,
+                state=updated_state
+            )
+            
+            # Check if we hit another interrupt
+            if isinstance(result, dict) and result.get("interrupt"):
+                print(f"[OracleClient] Investigation paused again for user input")
+                
+                # Update the stored investigation
+                investigation_manager.store_investigation(
+                    thread_ts=thread_ts,
+                    channel_id=investigation["channel_id"],
+                    user_id=investigation["user_id"],
+                    checkpoint_id=checkpoint_id,
+                    state=result.get("state", {}),
+                    waiting_for=result.get("waiting_for", "user_input"),
+                    context=result.get("context", {})
+                )
+                
+                interrupt_msg = self._format_interrupt_message(result)
+                return (interrupt_msg, thread_ts, result)
+            
+            # Investigation completed
+            investigation_manager.remove_investigation(thread_ts)
             
             if result:
-                print(f"[OracleClient] Streaming investigation completed")
-                return result
+                print(f"[OracleClient] Investigation completed after resumption")
+                return (result, None, None)
             else:
-                return "Investigation completed, but no specific insights were found."
+                return (
+                    "Investigation completed, but no specific insights were found.",
+                    None,
+                    None
+                )
                 
         except Exception as e:
-            error_msg = f"Streaming investigation failed: {str(e)}"
+            error_msg = f"Resume failed: {str(e)}"
             print(f"[OracleClient] ERROR: {error_msg}")
-            return f"❌ Investigation error: {str(e)}"
+            return (f"❌ Error resuming investigation: {str(e)}", None, None)
     
-    async def resume_investigation_for_user(self, user_id: str, user_input: str) -> str:
-        """
-        Resume an interrupted investigation with user input.
+    def _format_interrupt_message(self, interrupt_data: Dict) -> str:
+        """Format interrupt data into a user-friendly Slack message"""
+        waiting_for = interrupt_data.get("waiting_for", "user_input")
+        context = interrupt_data.get("context", {})
         
-        Args:
-            user_id: Slack user ID
-            user_input: User's input to resume the investigation
-            
-        Returns:
-            str: The investigation results or error message
-        """
-        try:
-            # Get the thread ID for this user
-            thread_id = self.active_investigations.get(user_id)
-            if not thread_id:
-                return "❌ No active investigation found to resume. Please start a new investigation."
-            
-            print(f"[OracleClient] Resuming investigation for user {user_id}, thread {thread_id}")
-            
-            # Resume the investigation
-            result = await resume_investigation(thread_id, user_input)
-            
-            if result and result.get("final_report"):
-                # Clear the active investigation since it's complete
-                self.active_investigations.pop(user_id, None)
-                final_report = result["final_report"]
-                if isinstance(final_report, list) and final_report:
-                    return final_report[0]
-                else:
-                    return final_report
+        if waiting_for == "context_clarification":
+            questions = context.get("questions", [])
+            if questions:
+                msg = "📋 **I need some additional context to proceed:**\n\n"
+                for i, q in enumerate(questions, 1):
+                    msg += f"{i}. {q}\n"
+                msg += "\nPlease provide your response in this thread."
             else:
-                return "Investigation resumed, but waiting for additional input."
-                
-        except Exception as e:
-            error_msg = f"Resume investigation failed: {str(e)}"
-            print(f"[OracleClient] ERROR: {error_msg}")
-            return f"❌ Error resuming investigation: {str(e)}"
-    
-    def track_investigation(self, user_id: str, thread_id: str):
-        """
-        Track an active investigation for a user.
+                msg = "📋 Please provide additional context to help me understand your investigation request better."
         
-        Args:
-            user_id: Slack user ID
-            thread_id: Investigation thread ID
-        """
-        self.active_investigations[user_id] = thread_id
-        print(f"[OracleClient] Tracking investigation {thread_id} for user {user_id}")
-    
-    def get_active_investigation(self, user_id: str) -> Optional[str]:
-        """
-        Get the active investigation thread ID for a user.
+        elif waiting_for == "plan_approval":
+            plan = context.get("plan", "")
+            msg = f"📝 **Investigation Plan Ready for Review:**\n\n{plan}\n\n"
+            msg += "Please respond with:\n"
+            msg += "• 'approve' or 'looks good' to proceed\n"
+            msg += "• Or provide specific changes you'd like to make"
         
-        Args:
-            user_id: Slack user ID
-            
-        Returns:
-            str or None: Thread ID if active investigation exists
-        """
-        return self.active_investigations.get(user_id)
-    
-    def clear_investigation(self, user_id: str):
-        """
-        Clear the active investigation for a user.
+        elif waiting_for == "report_approval":
+            msg = "✅ **Investigation Complete!**\n\n"
+            msg += "The investigation has been completed. Would you like to:\n"
+            msg += "• Approve the findings\n"
+            msg += "• Request modifications\n"
+            msg += "• Ask follow-up questions\n\n"
+            msg += "Please respond in this thread."
         
-        Args:
-            user_id: Slack user ID
-        """
-        thread_id = self.active_investigations.pop(user_id, None)
-        if thread_id:
-            print(f"[OracleClient] Cleared investigation {thread_id} for user {user_id}")
+        else:
+            msg = f"💬 **Input Needed:**\n\n{context.get('message', 'Please provide your input to continue the investigation.')}"
+        
+        return msg
+    
+    def get_active_investigations(self) -> Dict[str, Dict[str, Any]]:
+        """Get all active investigations waiting for input"""
+        return investigation_manager.get_all_active()
+    
+    def cancel_investigation(self, thread_ts: str) -> bool:
+        """Cancel an active investigation"""
+        investigation = investigation_manager.get_investigation(thread_ts)
+        if investigation:
+            investigation_manager.remove_investigation(thread_ts)
+            print(f"[OracleClient] Cancelled investigation {thread_ts}")
+            return True
+        return False
 
 
 # Create a singleton instance for use throughout the application

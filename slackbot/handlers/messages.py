@@ -1,7 +1,7 @@
 """
 Message handlers for Product Oracle Slackbot
 
-Handles direct messages and app mentions
+Handles direct messages, app mentions, and thread responses for human-in-the-loop
 """
 
 import asyncio
@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from oracle_client import oracle_client
+from investigation_manager import investigation_manager
 from formatters import format_investigation_result, format_error_message, format_help_message, format_typing_indicator
 
 
@@ -124,6 +125,97 @@ async def handle_app_mentions(message: Dict[str, Any], say, ack, logger):
         await say(**error_msg)
 
 
+async def handle_thread_messages(message: Dict[str, Any], say, client, logger):
+    """
+    Handle messages in threads - specifically for resuming paused investigations.
+    
+    This detects when users respond to investigation threads waiting for input.
+    """
+    try:
+        thread_ts = message.get('thread_ts')
+        user_id = message.get('user')
+        user_response = message.get('text', '').strip()
+        channel_id = message.get('channel')
+        
+        # Check if this thread has a paused investigation
+        if not investigation_manager.is_waiting_for_input(thread_ts):
+            # Not an investigation thread, ignore
+            return
+        
+        logger.info(f"[Messages] Thread response from user {user_id} in investigation {thread_ts}")
+        
+        # Show acknowledgment
+        await client.reactions_add(
+            channel=channel_id,
+            timestamp=message['ts'],
+            name="eyes"  # 👀 to show we're processing
+        )
+        
+        # Resume the investigation with user response
+        result_msg, investigation_thread_ts, interrupt_data = await oracle_client.resume_with_response(
+            thread_ts=thread_ts,
+            user_response=user_response
+        )
+        
+        # Remove the reaction
+        await client.reactions_remove(
+            channel=channel_id,
+            timestamp=message['ts'],
+            name="eyes"
+        )
+        
+        # Check if investigation needs more input
+        if interrupt_data:
+            logger.info(f"[Messages] Investigation still needs input in thread {thread_ts}")
+            
+            # Send next interrupt message
+            await say({
+                "text": result_msg,
+                "blocks": [
+                    {
+                        "type": "section",
+                        "text": {
+                            "type": "mrkdwn",
+                            "text": result_msg
+                        }
+                    },
+                    {
+                        "type": "context",
+                        "elements": [
+                            {
+                                "type": "mrkdwn",
+                                "text": "💡 _Please continue responding in this thread_"
+                            }
+                        ]
+                    }
+                ],
+                "thread_ts": thread_ts
+            })
+        else:
+            # Investigation completed
+            logger.info(f"[Messages] Investigation completed in thread {thread_ts}")
+            
+            # Format and send final results
+            formatted_response = format_investigation_result(result_msg, user_id)
+            formatted_response["thread_ts"] = thread_ts
+            
+            await say(**formatted_response)
+            
+            # Add completion reaction
+            await client.reactions_add(
+                channel=channel_id,
+                timestamp=message['ts'],
+                name="white_check_mark"  # ✅
+            )
+        
+    except Exception as e:
+        logger.error(f"[Messages] Error handling thread message: {str(e)}")
+        if 'thread_ts' in locals() and thread_ts:
+            error_msg = format_error_message(str(e), "thread response processing")
+            error_msg["thread_ts"] = thread_ts
+            await say(**error_msg)
+
+
 def filter_bot_messages(message: Dict[str, Any]) -> bool:
     """
     Filter function to ignore bot messages.
@@ -142,4 +234,4 @@ def filter_bot_messages(message: Dict[str, Any]) -> bool:
 
 
 # Export handler functions for registration
-__all__ = ['handle_direct_messages', 'handle_app_mentions', 'filter_bot_messages']
+__all__ = ['handle_direct_messages', 'handle_app_mentions', 'handle_thread_messages', 'filter_bot_messages']

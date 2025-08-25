@@ -370,15 +370,25 @@ async def main():
 # ========== Utility Functions ==========
 
 
-async def run_investigation(query: str):
+async def run_investigation(
+    query: str, 
+    execution_context: str = "interactive",
+    checkpoint_id: Optional[str] = None,
+    slack_context: Optional[Dict] = None,
+    progress_callback: Optional[callable] = None
+):
     """
-    Run a single investigation.
+    Run a single investigation with proper interrupt handling.
 
     Args:
         query: The investigation query
+        execution_context: The execution context ('slack', 'interactive', 'api')
+        checkpoint_id: Optional checkpoint ID for resumable investigations
+        slack_context: Optional Slack context (channel_id, thread_ts, user_id)
+        progress_callback: Optional callback for progress updates
 
     Returns:
-        str: The final report or None if failed
+        Union[str, dict]: The final report string OR interrupt data dict if paused
     """
 
     # Initialize subgraphs
@@ -386,6 +396,10 @@ async def run_investigation(query: str):
 
     # Build graph
     graph = build_main_graph(subgraphs)
+
+    # DON'T skip human approval in interactive mode - we want interrupts!
+    # Only skip in API mode (not Slack, since we handle interrupts there)
+    skip_human_approval = execution_context == 'api'
 
     initial_state = {
         "user_query": query,  # String, not list
@@ -412,28 +426,100 @@ async def run_investigation(query: str):
         "approval_history": None,
         "structured_response": None,
         "remaining_steps": None,
+        # Execution context fields
+        "execution_context": execution_context,
+        "slack_context": slack_context,
+        "skip_human_approval": skip_human_approval,
+        "progress_callback": progress_callback,
     }
 
+    # Use checkpoint_id if provided, otherwise generate one
+    thread_id = checkpoint_id or f"inv_{hash(query)}"
+    
     config = {
-        "configurable": {"thread_id": f"inv_{hash(query)}"},
+        "configurable": {"thread_id": thread_id},
         "run_name": f"ProductOracle_SingleInvestigation",
-        "tags": ["product-oracle", "investigation", "single-run"],
+        "tags": ["product-oracle", "investigation", "single-run", execution_context],
         "metadata": {
             "project": "product-oracle-v2",
             "query": query,
             "execution_type": "single_investigation",
+            "execution_context": execution_context,
         },
     }
 
-    result = await graph.ainvoke(initial_state, config=config)
+    print(f"[Main] Starting investigation with execution_context: {execution_context}")
     
-    # Handle final_report which might be a list
-    if result.get("final_report"):
-        if isinstance(result["final_report"], list) and result["final_report"]:
-            return result["final_report"][0]
-        else:
-            return result["final_report"]
-    return None
+    try:
+        result = await graph.ainvoke(initial_state, config=config)
+        
+        # Check if the graph was interrupted (pending input)
+        # This happens when we hit an interrupt() call in brainstorm or approval
+        state = await graph.aget_state(config)
+        
+        if state.next:  # If there are pending nodes, we're interrupted
+            print(f"[Main] Investigation interrupted, waiting for input at: {state.next}")
+            
+            # Determine what we're waiting for based on the next node
+            waiting_for = "user_input"
+            context_data = {}
+            
+            if "human_feedback_1" in state.next:
+                waiting_for = "context_clarification"
+                context_data = {
+                    "questions": result.get("context_questions", []),
+                    "message": "Please provide additional context to proceed with the investigation."
+                }
+            elif "human_feedback_2" in state.next:
+                waiting_for = "plan_approval"
+                context_data = {
+                    "plan": f"Objective: {result.get('investigation_objective', 'N/A')}\n\nTasks:\n" + 
+                           "\n".join([f"- {t.get('description', '')}" for t in result.get('investigation_tasks', [])])
+                }
+            elif "approval" in state.next or "human_feedback_collection" in state.next:
+                waiting_for = "report_approval"
+                context_data = {
+                    "message": "Investigation complete. Please review and approve the findings."
+                }
+            
+            # Return interrupt data instead of result
+            return {
+                "interrupt": True,
+                "checkpoint_id": thread_id,
+                "state": result,
+                "waiting_for": waiting_for,
+                "context": context_data,
+                "next_nodes": list(state.next) if state.next else []
+            }
+        
+        # Investigation completed without interrupts
+        if result.get("final_report"):
+            if isinstance(result["final_report"], list) and result["final_report"]:
+                return result["final_report"][0]
+            else:
+                return result["final_report"]
+        return None
+        
+    except Exception as e:
+        print(f"[Main] Error during investigation: {str(e)}")
+        # Check if this is an interrupt exception
+        if "interrupt" in str(e).lower():
+            # The graph was interrupted, get the current state
+            state = await graph.aget_state(config)
+            current_values = state.values
+            
+            # Return interrupt data
+            return {
+                "interrupt": True,
+                "checkpoint_id": thread_id,
+                "state": current_values,
+                "waiting_for": "user_input",
+                "context": {
+                    "message": "Investigation paused for your input."
+                },
+                "error": str(e)
+            }
+        raise
 
 
 async def stream_investigation(query: str):

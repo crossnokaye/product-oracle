@@ -28,6 +28,8 @@ def human_feedback_collection(
 
     Uses interrupt() function to pause execution and collect user feedback on the investigation report.
     The interrupt happens inside the node for proper deployment patterns.
+    
+    For Slack execution context, auto-approves the report.
 
     Args:
         state: OverallState containing the final report to be reviewed
@@ -35,10 +37,40 @@ def human_feedback_collection(
     Returns:
         Command: Routes to feedback_analysis with collected feedback
     """
+    
+    # Check execution context for Slack mode
+    execution_context = state.get('execution_context', 'interactive')
+    skip_approval = state.get('skip_human_approval', False)
 
     # Get final_report - it's Optional[List[str]] in OverallState
     final_report_list = state.get("final_report", [])
     final_report_str = final_report_list[0] if final_report_list else ""
+    
+    # Update approval history
+    revision_count = state.get("revision_count", 0) or 0
+
+    # Auto-approve for Slack mode or when explicitly requested
+    if execution_context == 'slack' or skip_approval:
+        print(f"[Approval] Auto-approving report in {execution_context} mode")
+        
+        feedback_entry = f"Round {revision_count + 1}: Auto-approved ({execution_context} mode)"
+        current_history = state.get("approval_history", []) or []
+        updated_history = current_history + [feedback_entry]
+        
+        return Command(
+            goto="feedback_analysis",
+            update={
+                "user_feedback": "satisfied",  # Auto-approve
+                "approval_history": updated_history,
+                "approval_status": "under_review",
+                "revision_count": revision_count + 1,
+                "messages": [
+                    AIMessage(
+                        content=f"Report auto-approved ({execution_context} mode). Finalizing investigation..."
+                    )
+                ],
+            },
+        )
 
     # Dynamic interrupt for human feedback - modern deployment pattern
     user_feedback = interrupt(
@@ -57,8 +89,6 @@ def human_feedback_collection(
         }
     )
 
-    # Update approval history
-    revision_count = state.get("revision_count", 0) or 0
     feedback_entry = f"Round {revision_count + 1}: {user_feedback}"
     current_history = state.get("approval_history", []) or []
     updated_history = current_history + [feedback_entry]

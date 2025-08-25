@@ -15,7 +15,7 @@ from slack_bolt.adapter.socket_mode.async_handler import AsyncSocketModeHandler
 from .config import SLACK_BOT_TOKEN, SLACK_APP_TOKEN, DEBUG
 
 # Import all handlers
-from .handlers.messages import handle_direct_messages, handle_app_mentions, filter_bot_messages
+from .handlers.messages import handle_direct_messages, handle_app_mentions, handle_thread_messages, filter_bot_messages
 from .handlers.commands import handle_investigate_command, handle_help_command
 from .handlers.events import handle_app_home_opened, handle_assistant_thread_started, handle_assistant_thread_context_changed, handle_message_im
 
@@ -64,13 +64,25 @@ async def handle_mentions(event, say, ack, logger):
     await handle_app_mentions(event, say, ack, logger)
 
 
+# Handle thread messages for human-in-the-loop
+@app.message(lambda message: message.get('thread_ts') is not None)
+async def handle_thread_replies(message, say, client, logger):
+    """Handle thread replies for resuming paused investigations"""
+    # Filter out bot messages
+    if not filter_bot_messages(message):
+        return
+    
+    # Pass to the thread handler
+    await handle_thread_messages(message, say, client, logger)
+
+
 # ========== Slash Command Handlers ==========
 
 # Handle /investigate command
 @app.command("/investigate")
-async def investigate_command(ack, command, say, logger):
+async def investigate_command(ack, command, say, client, logger):
     """Handle the /investigate slash command"""
-    await handle_investigate_command(ack, command, say, logger)
+    await handle_investigate_command(ack, command, say, client, logger)
 
 
 # Optional: Handle help command (if we add it to the manifest later)
