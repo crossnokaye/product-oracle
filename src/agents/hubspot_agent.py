@@ -5,6 +5,7 @@ contacts, accounts, and tickets with mandatory Product pipeline filtering.
 """
 
 from typing import Annotated, TypedDict, Dict, List, Optional, Any
+from datetime import datetime
 from langchain_core.messages import AnyMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph.message import add_messages
@@ -73,12 +74,42 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
             print(f"[{AGENT_NAME}] LIMIT REACHED - injecting completion message")
             return state  # Skip summarization when limit is reached
         
-        # Continue with existing memory management for large outputs
+        # Get the original content before any summarization
         content = last_message.content if isinstance(last_message.content, str) else str(last_message.content)
         token_count = count_tokens_approximately(content)
         
-        # If under threshold, return unchanged
+        # If under threshold, log original and return unchanged
         if token_count <= 2500:
+            # Log original content to appendix since no summarization needed
+            tool_call_count = len(state.get("tool_call_appendix", [])) + 1
+            citation_id = f"{tool_call_count}-{last_message.name if hasattr(last_message, 'name') else 'unknown'}-{AGENT_NAME}"
+            
+            # Extract tool input
+            tool_input = {}
+            if len(messages) >= 2:
+                prev_msg = messages[-2]
+                if hasattr(prev_msg, 'tool_calls') and prev_msg.tool_calls:
+                    for tool_call in prev_msg.tool_calls:
+                        if isinstance(tool_call, dict):
+                            tool_input = tool_call.get('args', {})
+                            break
+            
+            # Append to tool_call_appendix
+            tool_entry = {
+                "citation_id": citation_id,
+                "tool_name": last_message.name if hasattr(last_message, 'name') else 'unknown',
+                "agent_name": AGENT_NAME,
+                "timestamp": datetime.now().isoformat(),
+                "input_params": tool_input,
+                "output_data": content  # Original content (not summarized)
+            }
+            
+            if state.get("tool_call_appendix") is None:
+                state["tool_call_appendix"] = [tool_entry]
+            else:
+                state["tool_call_appendix"] = state["tool_call_appendix"] + [tool_entry]
+            
+            print(f"[{AGENT_NAME}] Logged tool call to appendix (no summarization): {citation_id}")
             return state
     else:
         # Not a ToolMessage, return unchanged
@@ -138,7 +169,38 @@ Data Completeness: {summary_result.data_completeness:.0%}"""
         # This preserves the original ToolMessage structure while updating its content
         last_message.content = formatted_summary
         
-        # Return the state with the modified message (no need to replace the message)
+        # NEW: Log summarized content to appendix AFTER summarization
+        tool_call_count = len(state.get("tool_call_appendix", [])) + 1
+        citation_id = f"{tool_call_count}-{last_message.name if hasattr(last_message, 'name') else 'unknown'}-{AGENT_NAME}"
+        
+        # Extract tool input
+        tool_input = {}
+        if len(messages) >= 2:
+            prev_msg = messages[-2]
+            if hasattr(prev_msg, 'tool_calls') and prev_msg.tool_calls:
+                for tool_call in prev_msg.tool_calls:
+                    if isinstance(tool_call, dict):
+                        tool_input = tool_call.get('args', {})
+                        break
+        
+        # Append summarized content to tool_call_appendix
+        tool_entry = {
+            "citation_id": citation_id,
+            "tool_name": last_message.name if hasattr(last_message, 'name') else 'unknown',
+            "agent_name": AGENT_NAME,
+            "timestamp": datetime.now().isoformat(),
+            "input_params": tool_input,
+            "output_data": formatted_summary  # Summarized content
+        }
+        
+        if state.get("tool_call_appendix") is None:
+            state["tool_call_appendix"] = [tool_entry]
+        else:
+            state["tool_call_appendix"] = state["tool_call_appendix"] + [tool_entry]
+        
+        print(f"[{AGENT_NAME}] Logged summarized tool call to appendix: {citation_id}")
+        
+        # Return the state with the modified message
         return state
         
     except Exception as e:

@@ -63,9 +63,26 @@ class OverallState(TypedDict):
     
     # ===== Report Subgraph Keys =====
     intro: Optional[str]
-    agent_insights: Optional[str]
+    agent_insights: Optional[str]  # Deprecated - will be removed after full migration
     recommendations: Optional[str]
     final_report: Optional[List[str]]
+    
+    # ===== Report Overhaul Keys =====
+    tool_call_appendix: Annotated[List[Dict[str, Any]], lambda x, y: x + y]  # Reducer to append
+    # Structure: [{
+    #   "citation_id": "1-hubspot_search_objects-hubspot",
+    #   "tool_name": "hubspot_search_objects", 
+    #   "agent_name": "hubspot",
+    #   "timestamp": "2025-08-25T14:30:00Z",
+    #   "input_params": {...},
+    #   "output_data": {...}  # Full tool output
+    # }]
+    
+    # New split insight keys (replacing agent_insights)
+    task_to_insight_mapping: Optional[Dict[int, str]]  # Task ID -> primary insight
+    insights_by_agent: Optional[Dict[str, List[str]]]  # Agent name -> insights list
+    cross_platform_patterns: Optional[List[str]]  # Cross-data patterns
+    insights_overview: Optional[str]  # Summary of all findings
     
     # ===== Approval Subgraph Keys =====
     user_feedback: Optional[str]
