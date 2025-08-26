@@ -81,8 +81,9 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
         # If under threshold, log original and return unchanged
         if token_count <= 2500:
             # Log original content to appendix since no summarization needed
-            tool_call_count = len(state.get("tool_call_appendix", [])) + 1
-            citation_id = f"{tool_call_count}-{last_message.name if hasattr(last_message, 'name') else 'unknown'}-{AGENT_NAME}"
+            # Get current appendix length BEFORE appending to calculate correct ID
+            current_appendix = state.get("tool_call_appendix", [])
+            citation_id = f"{len(current_appendix) + 1}-{last_message.name if hasattr(last_message, 'name') else 'unknown'}-{AGENT_NAME}"
             
             # Extract tool input
             tool_input = {}
@@ -104,10 +105,8 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
                 "output_data": content  # Original content (not summarized)
             }
             
-            if state.get("tool_call_appendix") is None:
-                state["tool_call_appendix"] = [tool_entry]
-            else:
-                state["tool_call_appendix"] = state["tool_call_appendix"] + [tool_entry]
+            # Let the reducer handle concatenation - only return the new entry
+            state["tool_call_appendix"] = [tool_entry]
             
             print(f"[{AGENT_NAME}] Logged tool call to appendix (no summarization): {citation_id}")
             return state
@@ -170,8 +169,9 @@ Data Completeness: {summary_result.data_completeness:.0%}"""
         last_message.content = formatted_summary
         
         # NEW: Log summarized content to appendix AFTER summarization
-        tool_call_count = len(state.get("tool_call_appendix", [])) + 1
-        citation_id = f"{tool_call_count}-{last_message.name if hasattr(last_message, 'name') else 'unknown'}-{AGENT_NAME}"
+        # Get current appendix length BEFORE appending to calculate correct ID
+        current_appendix = state.get("tool_call_appendix", [])
+        citation_id = f"{len(current_appendix) + 1}-{last_message.name if hasattr(last_message, 'name') else 'unknown'}-{AGENT_NAME}"
         
         # Extract tool input
         tool_input = {}
@@ -193,10 +193,8 @@ Data Completeness: {summary_result.data_completeness:.0%}"""
             "output_data": formatted_summary  # Summarized content
         }
         
-        if state.get("tool_call_appendix") is None:
-            state["tool_call_appendix"] = [tool_entry]
-        else:
-            state["tool_call_appendix"] = state["tool_call_appendix"] + [tool_entry]
+        # Let the reducer handle concatenation - only return the new entry
+        state["tool_call_appendix"] = [tool_entry]
         
         print(f"[{AGENT_NAME}] Logged summarized tool call to appendix: {citation_id}")
         

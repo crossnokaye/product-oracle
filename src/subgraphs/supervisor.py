@@ -45,6 +45,7 @@ def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict
     user_query = state.get('user_query', '')
     investigation_tasks = state.get('investigation_tasks', [])
     investigation_objective = state.get('investigation_objective', '')
+    messages = state.get('messages', [])
     
     # If no tasks yet, return unchanged
     if not investigation_tasks:
@@ -113,7 +114,7 @@ def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict
         if task.get('completed'):
             completed_count += 1
             if task.get('findings'):
-                task_line += f"\n   → {task['findings'][:100]}..."  # Truncate long findings
+                task_line += f"\n   → {task['findings'][:500]}..."  # Truncate long findings
         
         task_list_lines.append(task_line)
     
@@ -226,6 +227,7 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         """
         # Get task progress content from state
         task_progress = state.get('task_progress_content', '')
+        messages = state.get('messages', '')
         
         # Base supervisor prompt
         base_prompt = """You are the orchestration supervisor for Product Oracle v2, an AI-powered multi-agent investigation system that helps product managers gather comprehensive insights from their business systems.

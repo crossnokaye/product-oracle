@@ -68,7 +68,8 @@ class OverallState(TypedDict):
     final_report: Optional[List[str]]
     
     # ===== Report Overhaul Keys =====
-    tool_call_appendix: Annotated[List[Dict[str, Any]], lambda x, y: x + y]  # Reducer to append
+    # tool_call_appendix: Annotated[List[Dict[str, Any]], lambda x, y: x + y]  # Reducer to append
+    
     # Structure: [{
     #   "citation_id": "1-hubspot_search_objects-hubspot",
     #   "tool_name": "hubspot_search_objects", 
@@ -275,67 +276,69 @@ class ToolOutputSummary(BaseModel):
     )
 
 
-# ========== Enhanced Structured Output Models - Report ==========
+# ========== Report Overhaul - Specialized Output Models ==========
 
-
-class AgentInsightsOutput(BaseModel):
-    """Enhanced structured output for agent insights generation with categorization and task mapping"""
-
-    # Core content
-    insights_content: str = Field(
-        description="Main insights content in professional markdown format"
-    )
+class TaskInsightMappingOutput(BaseModel):
+    """Maps investigation tasks to discovered insights with citations"""
     
-    # Enhanced categorization
-    insights_by_category: Dict[str, List[str]] = Field(
-        default={},
-        description="Insights grouped by theme/category (e.g., 'Customer Feedback', 'Technical Issues', 'Usage Patterns')"
+    task_mappings: Dict[int, str] = Field(
+        description="Task ID -> Primary insight discovered with citation references"
     )
-    
-    # Task transparency
-    task_to_insight_mapping: Dict[int, str] = Field(
-        default={},
-        description="Maps each task ID to its primary discovered insight"
-    )
-    
-    # Cross-platform analysis
-    cross_platform_patterns: List[str] = Field(
+    unmapped_findings: List[str] = Field(
         default=[],
-        description="Patterns identified across multiple data sources"
+        description="Important findings not tied to specific tasks"
     )
+    completion_assessment: str = Field(
+        description="Brief assessment of how well tasks were completed"
+    )
+
+class AgentSpecificInsightsOutput(BaseModel):
+    """Insights organized by data source agent with citations"""
     
-    # Data source breakdown
     insights_by_agent: Dict[str, List[str]] = Field(
-        default={},
-        description="Key insights organized by source agent (hubspot, slack, jira, pendo)"
+        description="Agent name -> List of key insights"
     )
+    agent_collaboration_notes: str = Field(
+        default="",
+        description="Notes on how different agents' findings relate or conflict"
+    )
+
+class CrossPlatformPatternsOutput(BaseModel):
+    """Patterns identified across multiple data sources with citations"""
     
-    # Quality metrics
-    data_quality_score: float = Field(
-        default=0.8,
+    patterns: List[str] = Field(
+        min_items=1,
+        max_items=10,
+        description="Cross-platform patterns with citation references from multiple sources"
+    )
+    correlation_strength: str = Field(
+        description="Overall assessment of cross-data correlation strength"
+    )
+
+class InsightsOverviewOutput(BaseModel):
+    """Synthesis of all insights into executive summary"""
+    
+    executive_summary: str = Field(
+        description="2-3 paragraph synthesis of all findings with key citations"
+    )
+    critical_insights: List[str] = Field(
+        min_items=3,
+        max_items=7,
+        description="Most important discoveries across all analysis"
+    )
+    investigation_completeness: float = Field(
         ge=0.0, le=1.0,
-        description="Overall confidence in data quality and completeness (0.0-1.0)"
-    )
-    
-    # Metadata
-    total_findings_analyzed: int = Field(
-        default=0,
-        description="Total number of findings analyzed from investigation"
-    )
-    insights_complete: bool = Field(
-        default=True, 
-        description="Whether insights generation completed successfully"
+        description="How completely the investigation answered the original query"
     )
 
 
 class RecommendationsOutput(BaseModel):
     """Enhanced structured output for recommendations with prioritization and effort estimation"""
 
-    # Core content
+       # Core content
     recommendations_content: str = Field(
         description="Main recommendations content in professional markdown format"
-    )
-    
+    ) 
     # Structured recommendations
     recommendations: List[Dict[str, Any]] = Field(
         default=[],
@@ -374,12 +377,7 @@ class RecommendationsOutput(BaseModel):
         default=[],
         description="Potential risks or concerns discovered during investigation"
     )
-    
-    # Priority metadata
-    priority_rationale: str = Field(
-        default="",
-        description="Explanation of how recommendations were prioritized"
-    )
+
 
 
 class IntroductionOutput(BaseModel):

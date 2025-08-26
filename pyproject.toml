@@ -12,7 +12,7 @@ dependencies = [
     "langchain-core>=0.3.72",
     "langchain-mcp-adapters>=0.1.9",
     "langgraph>=0.6.3",
-    "langgraph-api==0.2.129",
+    "langgraph-api==0.4.1",
     "langgraph-cli>=0.3.6",
     "langgraph-prebuilt>=0.6.3",
     "langgraph-supervisor>=0.0.29",

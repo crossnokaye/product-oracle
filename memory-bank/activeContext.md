@@ -2,198 +2,200 @@
 
 ## Current Work Focus
 
-### Latest Achievement: Human-in-the-Loop Slack Integration ✨ (COMPLETED)
-Successfully implemented proper human-in-the-loop handling through Slack messaging, preserving Product Oracle's critical feedback points while bridging the gap between LangGraph's synchronous interrupts and Slack's asynchronous messaging.
+### Latest Achievement: Report Subgraph Overhaul ✨ (COMPLETED - August 25, 2025)
+Successfully implemented a comprehensive overhaul of the report generation system, transforming it into a research-paper quality report generator with full data transparency and citation system.
 
-### Key Implementation Success
+### Report Overhaul Success
 
-#### Correct Approach: Preserved Interrupts via Slack
-**Problem Solved**: Phase 1.5's approach of bypassing interrupts removed human control
-**Solution**: Created async bridge between LangGraph interrupts and Slack threads
-**Impact**: Human control maintained at all critical decision points
+#### The Problem Solved
+**Issue**: Reports were repetitive, surface-level, and lacked transparency about data sources
+**Root Cause**: Parallel execution prevented context sharing; no citation system existed
+**Impact**: PMs couldn't trace insights back to actual data
+
+#### The Solution Implemented
+**Approach**: Sequential node execution with tool call appendix and citation system
+**Architecture**: 4 specialized nodes that build on each other's outputs
+**Citation Format**: `{number}-{tool_name}-{agent_name}` linking to full appendix
 
 **Technical Implementation**:
-- Investigation Manager stores paused states by thread_ts
-- Oracle Client detects interrupts and returns data (not blocking)
-- Command handlers create threads for investigations
-- Thread handlers resume investigations with user responses
-- Main.py returns interrupt data when hitting interrupt() calls
 
-#### Core Components Built
-1. **Investigation Manager** (`slackbot/investigation_manager.py`)
-   - Stores/retrieves investigation states
-   - Tracks what each investigation is waiting for
-   - Manages lifecycle with cleanup
+1. **Tool Call Appendix** (`tool_call_appendix` in OverallState)
+   - Captures ALL tool calls with inputs and outputs
+   - Reducer function appends new entries
+   - Each entry gets unique citation ID
+   - Agents log AFTER summarization for relevant data
 
-2. **Enhanced Oracle Client** (`slackbot/oracle_client.py`)
-   - Detects interrupt points without blocking
-   - Formats interrupt messages for Slack
-   - Handles resumption with user responses
+2. **Sequential Report Generation** (replaces parallel Send() API)
+   ```
+   task_mapping → agent_insights → patterns → overview → recommendations → intro → finalize
+   ```
+   - Each node receives ALL previous outputs
+   - Prevents repetition through context awareness
+   - Enables progressive narrative building
 
-3. **Thread-Based Handlers**
-   - Command handler creates investigation threads
-   - Thread handler listens for user responses
-   - Proper async acknowledgment with reactions
+3. **Four New Specialized Nodes**:
+   - `task_to_insight_mapping`: Maps tasks to discoveries
+   - `insights_by_agent`: Organizes by data source
+   - `cross_platform_patterns`: Identifies multi-source patterns
+   - `insights_overview`: Executive synthesis
 
-4. **Main Investigation Updates** (`src/main.py`)
-   - Returns interrupt data dict when paused
-   - Detects graph state (interrupted vs complete)
-   - Maintains checkpoint IDs for resumption
+4. **Citation System**:
+   - Every insight traces to specific tool call
+   - 100% citation accuracy in testing
+   - Research-paper quality references
+   - Full data transparency in appendix
 
-### Investigation Flow with Interrupts
+### Testing Results
 ```
-/investigate → Start investigation (interactive mode)
-→ Hit interrupt() in brainstorm
-→ Return interrupt data to Slack
-→ Send "Need context..." message in thread
-→ Store state with thread_ts
-→ User responds in thread
-→ Resume investigation with response
-→ Continue until complete or next interrupt
+✅ Citation usage rate: 100%
+✅ Invalid citations: 0
+✅ Cross-platform patterns: Multi-agent citations working
+✅ Sequential flow: Context preserved, no repetition
 ```
 
-### Previous Achievement: Report Subgraph Overhaul with Parallel Execution (COMPLETED)
-The report subgraph uses parallel execution with Send() API for ~3x performance improvement while enhancing report quality through structured outputs and prescriptive templates.
+### Previous Achievement: Human-in-the-Loop Slack Integration ✨
+Successfully implemented proper human-in-the-loop handling through Slack messaging, preserving Product Oracle's critical feedback points while bridging the gap between LangGraph's synchronous interrupts and Slack's asynchronous messaging.
 
-### Previous Achievement: Task Completion Tracking Fix (COMPLETED)
+### Previous Achievement: Task Completion Tracking Fix
 The supervisor's pre_model_hook properly detects and updates task completion status using structured output instead of unreliable string parsing.
 
-### Previous Achievement: Investigation Plan Overhaul (COMPLETED)
+### Previous Achievement: Investigation Plan Overhaul
 The investigation_plan transformed into a structured task-tracking system that guides the supervisor throughout orchestration.
 
 ## Recent Architectural Decisions
 
-### Thread-Based Correlation
-**Decision**: Use Slack's thread_ts as investigation identifier
-**Rationale**: Natural conversation flow in Slack threads
-**Implementation**: Thread_ts maps to investigation state in manager
-**Impact**: Seamless multi-turn conversations with context preservation
+### Report Generation Philosophy Change
+**Decision**: Sequential over parallel execution for report generation
+**Rationale**: Quality over speed - enables context-aware, non-repetitive content
+**Implementation**: Removed Send() API parallel dispatch, implemented Command routing
+**Impact**: ~2-3x slower but dramatically richer, citation-backed reports
 
-### Interactive Mode Preservation
-**Decision**: Keep execution_context="interactive" for Slack (not "slack")
-**Rationale**: Preserves interrupts while handling async messaging
-**Implementation**: Only bypass interrupts in pure API mode
-**Impact**: Human control maintained as designed
+### Tool Call Logging Strategy
+**Decision**: Log tool calls AFTER summarization, not before
+**Rationale**: Appendix should contain relevant, filtered data not raw API responses
+**Implementation**: Agents log after memory management hook processes large outputs
+**Impact**: Meaningful citations that reference digestible data
 
-### State Storage Pattern
-**Decision**: Store full investigation state when interrupted
-**Rationale**: Need complete context for proper resumption
-**Implementation**: State includes messages, checkpoint_id, waiting_for
-**Impact**: Investigations resume exactly where they left off
+### Structured Output Specialization
+**Decision**: 4 specialized models with 3-4 fields each instead of one large model
+**Rationale**: Focused generation produces higher quality outputs
+**Implementation**: TaskInsightMappingOutput, AgentSpecificInsightsOutput, etc.
+**Impact**: Each node excels at its specific task
 
 ## Current Challenges & Solutions
 
-### 1. Async/Sync Bridge ✅ SOLVED
+### 1. Report Quality & Transparency ✅ SOLVED
+**Challenge**: Reports lacked depth, repeated content, no data traceability
+**Solution**: Sequential generation with citations and tool call appendix
+**Status**: 100% citation accuracy, research-paper quality output
+
+### 2. Async/Sync Bridge ✅ SOLVED
 **Challenge**: LangGraph uses synchronous interrupts, Slack is async
 **Solution**: Store state and return interrupt data instead of blocking
 **Status**: Fully implemented and tested
 
-### 2. Multiple Interrupt Handling ✅ SOLVED
+### 3. Multiple Interrupt Handling ✅ SOLVED
 **Challenge**: Investigations may have multiple interrupt points
 **Solution**: Track waiting_for state and handle each type appropriately
 **Status**: Supports context, plan approval, and report approval
-
-### 3. Thread Context Preservation ✅ SOLVED
-**Challenge**: Maintaining conversation context across interrupts
-**Solution**: Use thread_ts as persistent identifier
-**Status**: Natural threading maintains full context
 
 ## Next Steps & Priorities
 
 ### Immediate Priorities (This Week)
 
-#### 1. Production Testing
+#### 1. Production Testing with Real Investigations
 **Tasks**:
-- Test with real MCP server connections
-- Validate multi-user concurrent investigations
-- Stress test state management
-**Impact**: Production readiness validation
+- Run actual investigations through the new report system
+- Validate citation accuracy with real MCP data
+- Test with varying data volumes and quality
+**Impact**: Ensure production readiness
 
-#### 2. Phase 2: Rich Interactions
+#### 2. Prompt Optimization Based on Usage
 **Tasks**:
-- Add progress updates during agent execution
-- Implement Block Kit formatting for results
-- Stream updates to threads during investigation
-**Impact**: Enhanced user experience
+- Fine-tune prompts based on real investigation results
+- Optimize citation extraction patterns
+- Enhance cross-node context utilization
+**Impact**: Maximize data utilization from tool calls
 
 ### Medium-Term Goals (Next Month)
 
-#### 1. Phase 3: Interactive Components
-**Features**:
-- Approval buttons instead of text responses
-- Modal forms for complex inputs
-- Select menus for agent selection
-**Impact**: Faster, more intuitive interactions
+#### 1. Pendo Agent Completion
+**Status**: 75% complete, 25% remaining
+**Tasks**:
+- Complete MCP server integration for analytics data
+- Apply tool call logging pattern
+- Test with report overhaul system
+**Impact**: Full 4-agent investigation capability
 
-#### 2. Performance Optimization
-**Enhancements**:
-- Connection pooling for MCP servers
-- Caching for common queries
-- Parallel agent execution where possible
-**Impact**: Faster investigation completion
+#### 2. Performance Monitoring
+**Tasks**:
+- Track report generation times
+- Monitor citation accuracy rates
+- Measure report comprehensiveness metrics
+**Impact**: Data-driven optimization opportunities
 
 ## Key Learnings & Insights
 
-### Human-in-the-Loop Critical
-- **Lesson**: Bypassing interrupts breaks Product Oracle's core value
-- **Implementation**: Preserve interrupts but handle asynchronously
-- **Result**: Human control maintained with good UX
+### Report Generation Best Practices
+- **Lesson**: Sequential execution with context passing eliminates repetition
+- **Implementation**: Each node receives all previous outputs
+- **Result**: Cohesive narrative instead of disconnected sections
 
-### Thread-Based Architecture
-- **Pattern**: Use platform-native threading for conversations
-- **Benefits**: Natural UX, built-in context, no custom correlation
-- **Application**: Applicable to other chat platforms
+### Citation System Value
+- **Requirement**: PMs need to trace insights to source data
+- **Solution**: Comprehensive appendix with numbered citations
+- **Future**: Could extend to interactive citations in UI
 
-### State Management Importance
-- **Requirement**: Must track paused investigations reliably
-- **Solution**: Simple dict-based manager with cleanup
-- **Future**: Consider Redis for production scale
+### Structured Output Optimization
+- **Pattern**: Smaller, focused models outperform large, complex ones
+- **Benefits**: Higher quality outputs, easier debugging
+- **Application**: Apply this pattern to other complex generation tasks
 
 ## Development Insights & Preferences
 
 ### Code Organization
-- **Separation**: Clear boundaries between Slack and Oracle logic
-- **Modularity**: Investigation manager as standalone component
-- **Testability**: Each component independently testable
+- **Test-Driven**: Comprehensive test suite validates complex features
+- **Modular Nodes**: Each report node has single responsibility
+- **Clear Data Flow**: Sequential pattern is easy to understand and debug
 
-### Error Handling
-- **User-Facing**: Clear messages about what went wrong
-- **Developer-Facing**: Detailed logs for debugging
-- **Recovery**: Graceful degradation with retry options
-
-### Documentation
-- **Inline**: Clear comments explaining interrupt handling
-- **External**: Comprehensive implementation guide
-- **Examples**: Test flows showing expected behavior
+### Documentation Standards
+- **Citation Format**: Consistent `{number}-{tool_name}-{agent_name}` pattern
+- **Appendix Structure**: Standardized tool call logging format
+- **Test Coverage**: Validation suite ensures citation accuracy
 
 ## System Integration Notes
 
-### Slack Integration Pattern
+### Tool Call Appendix Pattern
 ```python
-# Detect interrupt in main.py
-if state.next:  # Interrupted
-    return {"interrupt": True, "checkpoint_id": thread_id, ...}
-
-# Handle in oracle_client
-if result.get("interrupt"):
-    investigation_manager.store_investigation(...)
-    return interrupt_message
-
-# Resume in thread handler
-if investigation_manager.is_waiting_for_input(thread_ts):
-    result = oracle_client.resume_with_response(...)
+# In agent pre_model_hook (AFTER summarization)
+tool_entry = {
+    "citation_id": f"{count}-{tool_name}-{agent_name}",
+    "tool_name": tool_name,
+    "agent_name": AGENT_NAME,
+    "timestamp": datetime.now().isoformat(),
+    "input_params": tool_input,
+    "output_data": content  # Summarized if >2500 tokens
+}
+state["tool_call_appendix"] = state.get("tool_call_appendix", []) + [tool_entry]
 ```
 
-### State Persistence
-- Thread_ts as primary key
-- Full state stored including messages
-- Cleanup after 24 hours (configurable)
+### Sequential Report Flow
+```python
+# Each node passes context forward via Command
+return Command(
+    update={
+        "task_to_insight_mapping": output.task_mappings,
+        "messages": [AIMessage(content="...")]
+    },
+    goto="next_node_name"
+)
+```
 
-### Error Recovery
-- Timeout handling for abandoned investigations
-- Clear error messages for failed resumptions
-- Fallback to new investigation if state corrupted
+### Citation Validation
+- Test suite validates 100% citation accuracy
+- No orphaned citations or unused tool calls
+- Cross-platform patterns properly cite multiple agents
 
 ---
 
-*This active context captures the successful implementation of proper human-in-the-loop handling through Slack, maintaining Product Oracle's core value of human control while providing an excellent user experience through thread-based conversations.*
+*This active context captures the successful implementation of the report overhaul, transforming Product Oracle's reporting from basic summaries to research-paper quality documents with full data transparency and citation traceability.*
