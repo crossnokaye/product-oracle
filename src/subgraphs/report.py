@@ -180,7 +180,7 @@ def generate_insights_by_agent(state: OverallState, llm) -> Command[Literal["gen
     messages = state.get('messages', [])
     investigation_tasks = state.get('task_progress_content', [])
     date = state.get('date', '')
-    #This prompt needs to be revamped
+    
     prompt = f"""Organize key insights by their source agent.
 
 ## INVESTIGATION TASK PROGRESS TRACKER:
@@ -191,6 +191,35 @@ def generate_insights_by_agent(state: OverallState, llm) -> Command[Literal["gen
 ## REQUIREMENTS:
 1. Group insights by agent (hubspot, slack, jira, pendo)
 2. Note how different agents' findings relate or conflict
+
+## REQUIRED OUTPUT FORMAT:
+You must return a JSON object with this exact structure:
+
+{{
+    "insights_by_agent": {{
+        "hubspot": [
+            "Customer engagement metrics show 15% decline in Q3 with enterprise accounts most affected",
+            "Pipeline velocity increased 22% for deals under $50K but stalled for larger opportunities"
+        ],
+        "slack": [
+            "Support channel activity indicates 40% increase in feature requests for dashboard improvements",
+            "Internal discussions reveal customer success team is escalating more technical issues"
+        ],
+        "jira": [
+            "Bug reports related to data sync increased 60% over past month",
+            "Feature development velocity decreased due to technical debt in integration layer"
+        ],
+        "pendo": [
+            "User engagement with new feature dropped from 80% to 45% after latest update",
+            "Most common user flow shows abandonment at data export step"
+        ]
+    }},
+    "agent_collaboration_notes": "HubSpot pipeline data correlates with Slack-reported customer concerns. Jira bug patterns align with Pendo user experience issues, suggesting systemic integration problems affecting customer satisfaction metrics."
+}}
+
+## FIELD REQUIREMENTS:
+- insights_by_agent: Dict[str, List[str]] - Agent name mapped to list of key insights
+- agent_collaboration_notes: str - How different agents' findings relate or conflict
 
 """
     
@@ -241,6 +270,25 @@ def generate_cross_platform_patterns(state: OverallState, llm) -> Command[Litera
 1. Find patterns that appear across different data sources
 2. Focus on NEW patterns not already stated in previous analyses
 3. Patterns should reveal insights impossible from single data source
+
+## REQUIRED OUTPUT FORMAT:
+You must return a JSON object with this exact structure:
+
+{{
+    "patterns": [
+        "Customer churn patterns show 78% correlation between HubSpot engagement drops and Slack support escalations, suggesting proactive intervention opportunities",
+        "Feature development velocity in Jira directly correlates with Pendo user adoption metrics - features developed faster than 2 weeks show 40% higher engagement",
+        "Cross-platform data reveals enterprise customers who engage in Slack communities have 3x higher pipeline velocity in HubSpot",
+        "Bug resolution time in Jira inversely correlates with user satisfaction scores in Pendo - each day of delay decreases satisfaction by 12%",
+        "Revenue impact analysis shows customers with high Slack activity but low Pendo engagement are 60% more likely to churn within 90 days"
+    ],
+    "correlation_strength": "Strong correlations identified across 4 data sources with statistical significance. HubSpot-Slack correlation coefficient of 0.78, Jira-Pendo correlation of 0.65, suggesting robust cross-platform relationships that enable predictive insights."
+}}
+
+## FIELD REQUIREMENTS:
+- patterns: List[str] (1-10 items) - Cross-platform patterns with citation references from multiple sources
+- correlation_strength: str - Overall assessment of cross-data correlation strength
+
 """
     
     try:
@@ -303,6 +351,26 @@ def generate_insights_overview(state: OverallState, llm) -> Command[Literal["gen
 3. Identify 3-7 critical insights that answer the user's query
 4. Assess how completely we answered the original investigation (0.0-1.0)
 5. DO NOT repeat previous content - synthesize and elevate
+
+## REQUIRED OUTPUT FORMAT:
+You must return a JSON object with this exact structure:
+
+{{
+    "executive_summary": "Our comprehensive multi-platform investigation reveals significant operational challenges affecting customer satisfaction and business performance. Cross-platform data analysis shows a 78% correlation between declining customer engagement in HubSpot and escalating support issues in Slack, indicating systemic problems requiring immediate attention. The investigation identified critical gaps in feature development velocity and user experience that are directly impacting revenue growth and customer retention rates.",
+    "critical_insights": [
+        "Customer satisfaction metrics show 15% decline correlating directly with 60% increase in technical bug reports, suggesting product quality issues are driving churn",
+        "Enterprise accounts demonstrate 3x higher pipeline velocity when engaging through community channels, revealing untapped growth opportunity",
+        "Feature development delays exceeding 2 weeks result in 40% lower user adoption rates, highlighting need for agile development processes",
+        "Data integration problems affect 60% of customer workflows, creating friction that correlates with support ticket volume",
+        "Revenue impact analysis shows $2.3M at risk from customers exhibiting early churn warning signals across multiple platforms"
+    ],
+    "investigation_completeness": 0.85
+}}
+
+## FIELD REQUIREMENTS:
+- executive_summary: str - 2-3 paragraph synthesis of all findings with key citations
+- critical_insights: List[str] (3-7 items) - Most important discoveries across all analysis
+- investigation_completeness: float (0.0-1.0) - How completely we answered the original query
 
 Focus on telling the complete story with data-backed evidence and citations."""
     
@@ -384,72 +452,52 @@ def generate_recommendations(state: OverallState, llm) -> Command[Literal["gener
 ## INVESTIGATION SCOPE:
 Analyzed data from {', '.join(selected_agents)} to investigate: {investigation_objective}
 
+## REQUIRED OUTPUT FORMAT:
+You must return a JSON object with this exact structure:
+
+{{
+    "recommendations_content": "# Strategic Recommendations\\n\\nBased on our comprehensive investigation, we recommend the following prioritized actions to address the identified challenges:\\n\\n## High Priority Actions\\n\\n1. **Implement Proactive Support Monitoring** - Set up automated alerts when customer engagement drops 15% or more\\n2. **Accelerate Bug Resolution Process** - Establish 48-hour SLA for critical integration issues\\n\\n## Strategic Initiatives\\n\\n1. **Develop Customer Health Scoring System** - Create unified scoring across all platforms\\n2. **Invest in Platform Integration Architecture** - Address the 60% workflow friction identified\\n\\n## Next Steps\\n\\n1. **Standardize Cross-Team Communication Protocols**\\n2. **Implement Weekly Data Quality Reviews**",
+    
+    "key_recommendations": [
+        "Implement proactive customer health monitoring with automated alerts for 15% engagement drops",
+        "Establish 48-hour SLA for critical integration bugs affecting customer workflows", 
+        "Develop unified customer health scoring system across all data platforms",
+        "Invest in platform integration architecture to reduce 60% workflow friction",
+        "Launch customer community engagement program to increase pipeline velocity by 3x",
+        "Create standardized customer success playbooks based on cross-platform insights"
+    ],
+    
+    "priority_level": "High"
+}}
+
+## FIELD REQUIREMENTS:
+- recommendations_content: str - Main recommendations content in professional markdown format
+- key_recommendations: List[str] (1-10 items) - List of the most important actionable recommendations  
+- priority_level: str - Overall priority assessment: High, Medium, or Low
+
 Remember: You have access to all previous analyses - use them to create targeted, non-repetitive recommendations.
 
-
-You must enforce the following strucuted output for your answer:
-
-       # Core content
-    recommendations_content: str = Field(
-        description="Main recommendations content in professional markdown format"
-    ) 
-    # Structured recommendations
-    recommendations: List[Dict[str, Any]] = Field(
-        default=[],
-        description="List of recommendations with priority, effort, and impact scores"
-    )
-    
-    # Categorized by effort/impact
-    quick_wins: List[str] = Field(
-        default=[],
-        description="Low effort, high impact recommendations that can be implemented immediately"
-    )
-    
-    strategic_initiatives: List[str] = Field(
-        default=[],
-        description="High effort, high impact recommendations requiring planning and resources"
-    )
-    
-    operational_improvements: List[str] = Field(
-        default=[],
-        description="Process and workflow optimizations"
-    )
-    
-    # Gap analysis
-    investigation_gaps: List[str] = Field(
-        default=[],
-        description="Areas requiring further investigation or data gathering"
-    )
-    
-    follow_up_questions: List[str] = Field(
-        default=[],
-        description="Suggested questions for the Product Oracle to investigate next"
-    )
-    
-    # Risk assessment
-    risks_identified: List[str] = Field(
-        default=[],
-        description="Potential risks or concerns discovered during investigation"
-    )
+CUSTOM INSTRUCTIONS: PLEASE LIMIT YOUR TOTAL RESPONSE TO LESS THAN 500 tokens!!!
 """
     
     # Generate recommendations using structured output
     try:
         recommendations_output = llm.with_structured_output(RecommendationsOutput).invoke([
-            {"role": "system", "content": prompt_content},
-            {"role": "user", "content": f"## CONVERSATION HISTORY: {messages}"}
+            {"role": "system", "content": "You are generating recommendations based on investigation findings. You must return valid JSON with exactly these 3 fields: recommendations_content, key_recommendations, priority_level."},
+            {"role": "user", "content": prompt_content + f"\n\n## CONVERSATION HISTORY: {messages}"}
         ])
         
-        print(f"✅ Generated {len(recommendations_output.recommendations)} recommendations")
-        print(f"   Quick wins: {len(recommendations_output.quick_wins)}")
-        print(f"   Strategic initiatives: {len(recommendations_output.strategic_initiatives)}")
-        print(f"   Investigation gaps: {len(recommendations_output.investigation_gaps)}")
+        print(f"✅ Generated recommendations with {len(recommendations_output.key_recommendations)} key items")
+        print(f"   Priority level: {recommendations_output.priority_level}")
+        print(f"   Content length: {len(recommendations_output.recommendations_content)} characters")
         
     except Exception as e:
         print(f"❌ Error generating recommendations: {e}")
         # Fallback to simpler recommendations
         recommendations_output = RecommendationsOutput(
-            recommendations_content="Error generating detailed recommendations. Please review investigation findings."
+            recommendations_content="Error generating detailed recommendations. Please review investigation findings.",
+            key_recommendations=["Review investigation findings", "Address critical issues identified"],
+            priority_level="High"
         )
     
     return Command(
@@ -519,6 +567,52 @@ def generate_intro(state: OverallState, llm) -> Command[Literal["finalize_report
 3. Extract 3-5 objective takeaways
 4. Reference specific data points from investigation
 5. DON'T repeat content - synthesize and elevate
+
+## REQUIRED OUTPUT FORMAT:
+You must return a JSON object with this exact structure:
+
+{{
+    "investigation_title": "Customer Experience Analysis: Cross-Platform Integration Impact on Retention",
+    
+    "executive_summary": "Our multi-platform investigation identified critical operational challenges affecting customer satisfaction and revenue. Cross-platform data reveals a 78% correlation between declining engagement and support escalations, with $2.3M in revenue at risk from integration-related customer friction.",
+    
+    "executive_bullets": [
+        "Customer satisfaction declined 15% correlating with 60% increase in technical bug reports",
+        "Enterprise customers engaging in community channels show 3x higher pipeline velocity", 
+        "Feature development delays beyond 2 weeks result in 40% lower user adoption rates",
+        "Data integration problems affect 60% of customer workflows, driving support volume",
+        "Strong predictive correlations identified across all four data platforms enable proactive intervention"
+    ],
+    
+    "investigation_scope": "Comprehensive analysis across HubSpot, Slack, Jira, and Pendo platforms examining customer engagement, support patterns, development velocity, and user experience metrics",
+    
+    "confidence_statement": "High confidence (85%) in findings based on strong cross-platform correlations and comprehensive data coverage. Some limitations in historical trend analysis due to data availability constraints.",
+    
+    "investigation_timeline": "Investigation completed over 2 hours analyzing current and recent historical data across all platforms",
+    
+    "key_metrics": {{
+        "customer_satisfaction_decline": "15%",
+        "integration_bug_increase": "60%",
+        "revenue_at_risk": "$2.3M",
+        "cross_platform_correlation": "0.78",
+        "investigation_completeness": "85%"
+    }},
+    
+    "intro_content": "# Customer Experience Analysis: Cross-Platform Integration Impact on Retention\\n\\n## Executive Overview\\n\\nOur multi-platform investigation identified critical operational challenges affecting customer satisfaction and revenue. Cross-platform data reveals a 78% correlation between declining engagement and support escalations, with $2.3M in revenue at risk from integration-related customer friction.\\n\\n## Key Findings\\n\\n- Customer satisfaction declined 15% correlating with 60% increase in technical bug reports\\n- Enterprise customers engaging in community channels show 3x higher pipeline velocity\\n- Feature development delays beyond 2 weeks result in 40% lower user adoption rates\\n- Data integration problems affect 60% of customer workflows, driving support volume\\n- Strong predictive correlations identified across all four data platforms enable proactive intervention\\n\\n**Investigation Scope**: Comprehensive analysis across HubSpot, Slack, Jira, and Pendo platforms examining customer engagement, support patterns, development velocity, and user experience metrics\\n\\n**Confidence Level**: High confidence (85%) in findings based on strong cross-platform correlations and comprehensive data coverage.",
+    
+    "report_version": "3.0"
+}}
+
+## FIELD REQUIREMENTS:
+- investigation_title: str - Dynamic, descriptive title that captures the investigation focus
+- executive_summary: str - 2-3 sentence overview for C-suite consumption  
+- executive_bullets: List[str] (3-5 items) - Key takeaways that executives can grasp immediately
+- investigation_scope: str - Brief description of what was investigated and data sources used
+- confidence_statement: str - Overall confidence level in findings with any caveats
+- investigation_timeline: str - Time taken for investigation and data recency
+- key_metrics: Dict[str, Any] - 3-5 most important metrics from the investigation
+- intro_content: str - Full introduction content in professional markdown format
+- report_version: str - Version identifier for the report
 
 Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best but don't do too much"""
     
@@ -708,7 +802,7 @@ def finalize_report(state: OverallState) -> dict:
         "---",
         "",
         # Investigation journey for transparency
-        # task_journey,
+        task_progress_tracker,
         "",
         "---",
         "",

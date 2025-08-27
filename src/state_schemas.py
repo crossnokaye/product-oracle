@@ -333,49 +333,20 @@ class InsightsOverviewOutput(BaseModel):
 
 
 class RecommendationsOutput(BaseModel):
-    """Enhanced structured output for recommendations with prioritization and effort estimation"""
+    """Simplified and robust structured output for recommendations"""
 
-       # Core content
     recommendations_content: str = Field(
-        description="Main recommendations content in professional markdown format"
-    ) 
-    # Structured recommendations
-    recommendations: List[Dict[str, Any]] = Field(
-        default=[],
-        description="List of recommendations with priority, effort, and impact scores"
+        description="Main recommendations content in markdown format"
     )
     
-    # Categorized by effort/impact
-    quick_wins: List[str] = Field(
+    key_recommendations: List[str] = Field(
         default=[],
-        description="Low effort, high impact recommendations that can be implemented immediately"
+        description="List of actionable recommendations"
     )
     
-    strategic_initiatives: List[str] = Field(
-        default=[],
-        description="High effort, high impact recommendations requiring planning and resources"
-    )
-    
-    operational_improvements: List[str] = Field(
-        default=[],
-        description="Process and workflow optimizations"
-    )
-    
-    # Gap analysis
-    investigation_gaps: List[str] = Field(
-        default=[],
-        description="Areas requiring further investigation or data gathering"
-    )
-    
-    follow_up_questions: List[str] = Field(
-        default=[],
-        description="Suggested questions for the Product Oracle to investigate next"
-    )
-    
-    # Risk assessment
-    risks_identified: List[str] = Field(
-        default=[],
-        description="Potential risks or concerns discovered during investigation"
+    priority_level: str = Field(
+        default="Medium",
+        description="Priority: High, Medium, or Low"
     )
 
 
