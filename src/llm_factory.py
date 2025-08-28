@@ -61,7 +61,7 @@ def create_llm(
         else:
             # Default Anthropic model
             model_name = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
-
+            # model_name = "gpt-5-mini-2025-08-07"
     # Map common model names to Bedrock equivalents if needed
     if is_aws and not model_name.startswith("anthropic."):
         model_name = map_to_bedrock_model(model_name)
@@ -96,6 +96,15 @@ def create_llm(
             config["api_key"] = api_key
 
         print(f"Using Anthropic API with model: {model_name}")
+
+        # OpenAI API configuration
+        # api_key = os.getenv("OPENAI_API_KEY")
+        # if api_key:
+        #     config["api_key"] = api_key
+
+        # config["model_provider"] = "openai"
+
+        # print(f"Using OpenAI API with model: {model_name}")
 
     # Create and return the LLM
     return init_chat_model(**config)
