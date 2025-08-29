@@ -632,14 +632,13 @@ def generate_intro(state: OverallState, llm) -> Command[Literal["finalize_report
 
 ### Data Sources: {data_sources}
 
-
 ## TOP RECOMMENDATIONS (for context):
 {recommendations_content}
 
 ## REQUIREMENTS:
-1. Create and objective title that captures investigation hook
+1. Create objective title that captures investigation focus
 2. Write 2-3 sentence executive summary
-3. Extract 3-5 objective takeaways
+3. Consolidate key insights, metrics, scope, and confidence into key_insights dict
 4. Reference specific data points from investigation
 5. DON'T repeat content - synthesize and elevate
 
@@ -651,43 +650,32 @@ You must return a JSON object with this exact structure:
     
     "executive_summary": "Our multi-platform investigation identified critical operational challenges affecting customer satisfaction and revenue. Cross-platform data reveals a 78% correlation between declining engagement and support escalations, with $2.3M in revenue at risk from integration-related customer friction.",
     
-    "executive_bullets": [
-        "Customer satisfaction declined 15% correlating with 60% increase in technical bug reports",
-        "Enterprise customers engaging in community channels show 3x higher pipeline velocity", 
-        "Feature development delays beyond 2 weeks result in 40% lower user adoption rates",
-        "Data integration problems affect 60% of customer workflows, driving support volume",
-        "Strong predictive correlations identified across all four data platforms enable proactive intervention"
-    ],
-    
-    "investigation_scope": "Comprehensive analysis across HubSpot, Slack, Jira, and Pendo platforms examining customer engagement, support patterns, development velocity, and user experience metrics",
-    
-    "confidence_statement": "High confidence (85%) in findings based on strong cross-platform correlations and comprehensive data coverage. Some limitations in historical trend analysis due to data availability constraints.",
-    
-    "investigation_timeline": "Investigation completed over 2 hours analyzing current and recent historical data across all platforms",
-    
-    "key_metrics": {{
-        "customer_satisfaction_decline": "15%",
-        "integration_bug_increase": "60%",
-        "revenue_at_risk": "$2.3M",
-        "cross_platform_correlation": "0.78",
-        "investigation_completeness": "85%"
-    }},
-    
-    "intro_content": "# Customer Experience Analysis: Cross-Platform Integration Impact on Retention\\n\\n## Executive Overview\\n\\nOur multi-platform investigation identified critical operational challenges affecting customer satisfaction and revenue. Cross-platform data reveals a 78% correlation between declining engagement and support escalations, with $2.3M in revenue at risk from integration-related customer friction.\\n\\n## Key Findings\\n\\n- Customer satisfaction declined 15% correlating with 60% increase in technical bug reports\\n- Enterprise customers engaging in community channels show 3x higher pipeline velocity\\n- Feature development delays beyond 2 weeks result in 40% lower user adoption rates\\n- Data integration problems affect 60% of customer workflows, driving support volume\\n- Strong predictive correlations identified across all four data platforms enable proactive intervention\\n\\n**Investigation Scope**: Comprehensive analysis across HubSpot, Slack, Jira, and Pendo platforms examining customer engagement, support patterns, development velocity, and user experience metrics\\n\\n**Confidence Level**: High confidence (85%) in findings based on strong cross-platform correlations and comprehensive data coverage.",
-    
-    "report_version": "3.0"
+    "key_insights": {{
+        "executive_bullets": [
+            "Customer satisfaction declined 15% correlating with 60% increase in technical bug reports",
+            "Enterprise customers engaging in community channels show 3x higher pipeline velocity", 
+            "Feature development delays beyond 2 weeks result in 40% lower user adoption rates",
+            "Data integration problems affect 60% of customer workflows, driving support volume"
+        ],
+        "key_metrics": {{
+            "customer_satisfaction_decline": "15%",
+            "integration_bug_increase": "60%", 
+            "revenue_at_risk": "$2.3M",
+            "cross_platform_correlation": "0.78"
+        }},
+        "investigation_scope": "Comprehensive analysis across HubSpot, Slack, Jira, and Pendo platforms examining customer engagement, support patterns, development velocity, and user experience metrics",
+        "confidence_statement": "High confidence (85%) in findings based on strong cross-platform correlations and comprehensive data coverage"
+    }}
 }}
 
 ## FIELD REQUIREMENTS:
 - investigation_title: str - Dynamic, descriptive title that captures the investigation focus
 - executive_summary: str - 2-3 sentence overview for C-suite consumption  
-- executive_bullets: List[str] (3-5 items) - Key takeaways that executives can grasp immediately
-- investigation_scope: str - Brief description of what was investigated and data sources used
-- confidence_statement: str - Overall confidence level in findings with any caveats
-- investigation_timeline: str - Time taken for investigation and data recency
-- key_metrics: Dict[str, Any] - 3-5 most important metrics from the investigation
-- intro_content: str - Full introduction content in professional markdown format
-- report_version: str - Version identifier for the report
+- key_insights: Dict[str, Any] - Consolidated insights containing:
+  * executive_bullets: List of 3-5 key takeaways
+  * key_metrics: Dict of 3-5 most important metrics
+  * investigation_scope: Brief description of what was investigated
+  * confidence_statement: Overall confidence level with any caveats
 
 Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best but don't do too much"""
     
@@ -699,25 +687,51 @@ Remember: Be objective, you aren't here to make a stance because although you ha
         ])
         
         print(f"✅ Generated introduction: '{intro_output.investigation_title}'")
-        print(f"   Executive bullets: {len(intro_output.executive_bullets)}")
-        print(f"   Key metrics: {len(intro_output.key_metrics)}")
+        # Access consolidated key_insights fields
+        executive_bullets = intro_output.key_insights.get("executive_bullets", [])
+        key_metrics = intro_output.key_insights.get("key_metrics", {})
+        print(f"   Executive bullets: {len(executive_bullets)}")
+        print(f"   Key metrics: {len(key_metrics)}")
         
     except Exception as e:
         print(f"❌ Error generating introduction: {e}")
-        # Fallback to simpler introduction
+        # Fallback to simpler introduction using new 3-field structure
         intro_output = IntroductionOutput(
             investigation_title="Product Investigation Report",
             executive_summary="Investigation completed. See findings below.",
-            executive_bullets=["Investigation complete", "Data analyzed", "Recommendations provided"],
-            investigation_scope="Multi-source investigation",
-            confidence_statement="Results available below",
-            intro_content="# Product Investigation Report\n\nInvestigation completed successfully."
+            key_insights={
+                "executive_bullets": ["Investigation complete", "Data analyzed", "Recommendations provided"],
+                "key_metrics": {"completion_status": "100%"},
+                "investigation_scope": "Multi-source investigation",
+                "confidence_statement": "Results available below"
+            }
         )
+    
+    # Generate formatted intro content from the structured output
+    intro_content = f"""# {intro_output.investigation_title}
+
+## Executive Summary
+{intro_output.executive_summary}
+
+## Key Findings
+"""
+    
+    # Add executive bullets if available
+    if "executive_bullets" in intro_output.key_insights:
+        for bullet in intro_output.key_insights["executive_bullets"]:
+            intro_content += f"- {bullet}\n"
+    
+    # Add investigation scope and confidence if available
+    if "investigation_scope" in intro_output.key_insights:
+        intro_content += f"\n**Investigation Scope**: {intro_output.key_insights['investigation_scope']}\n"
+    
+    if "confidence_statement" in intro_output.key_insights:
+        intro_content += f"\n**Confidence Level**: {intro_output.key_insights['confidence_statement']}\n"
     
     return Command(
         update={
             "messages": [AIMessage(content="Introduction and executive summary generated successfully.")],
-            "intro": intro_output.intro_content,
+            "intro": intro_content,
         },
         goto="finalize_report",
     )
@@ -892,15 +906,6 @@ def finalize_report(state: OverallState) -> dict:
         "## Strategic Recommendations & Next Steps",
         "",
         recommendations,
-        "",
-        "---",
-        "",
-        # Data Appendix
-        "## Data Appendix",
-        "",
-        "*All citations in this report reference the following tool calls:*",
-        "",
-        appendix_section,
         "",
         "---",
         "",

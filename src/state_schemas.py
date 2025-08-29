@@ -247,32 +247,15 @@ class AgentTaskCompletion(BaseModel):
     )
 
 class ToolOutputSummary(BaseModel):
-    """Structured output for summarizing large tool outputs in memory management"""
+    """Streamlined tool output summarization for memory management"""
     
-    summary_content: str = Field(
-        description="Concise summary of the tool output preserving all critical data points"
+    content_summary: str = Field(
+        description="Comprehensive summary integrating key data points, metrics, entities, and action items in well-structured text format"
     )
-    key_data_points: List[str] = Field(
-        description="List of the most important data points extracted from the tool output"
-    )
-    metrics_preserved: Dict[str, Any] = Field(
+    
+    critical_data: Dict[str, Any] = Field(
         default={},
-        description="Key metrics and numerical data that must be preserved"
-    )
-    entities_mentioned: List[str] = Field(
-        default=[],
-        description="Important entities (people, companies, projects, etc.) mentioned in the output"
-    )
-    action_items: List[str] = Field(
-        default=[],
-        description="Any action items or next steps identified in the tool output"
-    )
-    data_completeness: float = Field(
-        ge=0.0, le=1.0,
-        description="Confidence that all critical information was preserved (0.0-1.0)"
-    )
-    original_token_count: int = Field(
-        description="Token count of the original tool output"
+        description="Essential metrics, IDs, dates, and numerical data that must be preserved for citations and references"
     )
 
 
@@ -352,51 +335,16 @@ class RecommendationsOutput(BaseModel):
 
 
 class IntroductionOutput(BaseModel):
-    """Enhanced structured output for introduction with executive focus"""
+    """Simplified structured output for introduction with 3-field consolidation to prevent validation errors"""
 
-    # Core identifiers
     investigation_title: str = Field(
         description="Dynamic, descriptive title that captures the investigation focus"
     )
     
-    # Executive summary components
     executive_summary: str = Field(
         description="2-3 sentence overview for C-suite consumption"
     )
     
-    executive_bullets: List[str] = Field(
-        min_items=3,
-        max_items=5,
-        description="3-5 key takeaways that executives can grasp immediately"
-    )
-    
-    # Investigation metadata
-    investigation_scope: str = Field(
-        description="Brief description of what was investigated and data sources used"
-    )
-    
-    confidence_statement: str = Field(
-        description="Overall confidence level in findings with any caveats"
-    )
-    
-    investigation_timeline: str = Field(
-        default="",
-        description="Time taken for investigation and data recency"
-    )
-    
-    # Key metrics snapshot
-    key_metrics: Dict[str, Any] = Field(
-        default={},
-        description="3-5 most important metrics from the investigation"
-    )
-    
-    # Full formatted content
-    intro_content: str = Field(
-        description="Full introduction content in professional markdown format"
-    )
-    
-    # Report metadata
-    report_version: str = Field(
-        default="1.0",
-        description="Version identifier for the report"
+    key_insights: Dict[str, Any] = Field(
+        description="Consolidated insights containing executive_bullets, key_metrics, investigation_scope, and confidence_statement"
     )

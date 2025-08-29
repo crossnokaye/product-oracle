@@ -109,30 +109,30 @@ Original Token Count: {token_count}
 {content}
 
 TASK:
-Based on the conversation context, extract and organize the most relevant information from this tool output.
-Focus on data that directly addresses the communication analysis investigation at hand.
-Preserve ALL messages, channels, users, dates, IDs, and actionable insights.
-Target summary length: Less than 1000 tokens while maintaining data completeness."""
+Generate a comprehensive summary that integrates all important information into well-structured text, plus extract critical data separately.
+
+FORMAT YOUR RESPONSE AS:
+1. content_summary: Write a detailed summary that naturally incorporates:
+   - Key findings and insights from Slack communications
+   - Important channels, users, and message threads mentioned
+   - Critical dates, timestamps, and communication metrics
+   - Action items and decisions from conversations
+   - Communication patterns and sentiment observations
+
+2. critical_data: Extract only the most essential metrics, channel IDs, user IDs, dates, and numerical data that must be preserved for citations
+
+Target: Less than 2000 tokens while maintaining complete data integrity."""
 
         # Get structured summary using the Pydantic model
         structured_llm = llm.with_structured_output(ToolOutputSummary)
         summary_result = await structured_llm.ainvoke(summary_prompt)
         
         # Format the structured output into a readable summary
-        formatted_summary = f"""[SUMMARIZED: {token_count} → ~{count_tokens_approximately(summary_result.summary_content)} tokens]
+        formatted_summary = f"""[SUMMARIZED: {token_count} → ~{count_tokens_approximately(summary_result.content_summary)} tokens]
 
-{summary_result.summary_content}
+{summary_result.content_summary}
 
-Key Data Points:
-{chr(10).join(f'• {point}' for point in summary_result.key_data_points[:10])}
-
-{f"Metrics: {', '.join(f'{k}: {v}' for k, v in list(summary_result.metrics_preserved.items())[:10])}" if summary_result.metrics_preserved else ""}
-
-{f"Entities: {', '.join(summary_result.entities_mentioned[:10])}" if summary_result.entities_mentioned else ""}
-
-{f"Action Items:{chr(10)}{chr(10).join(f'• {item}' for item in summary_result.action_items[:5])}" if summary_result.action_items else ""}
-
-Data Completeness: {summary_result.data_completeness:.0%}"""
+{f"Critical Data: {summary_result.critical_data}" if summary_result.critical_data else ""}"""
         
         # Modify the content of the existing message in-place to avoid duplicate tool_call_id
         # This preserves the original ToolMessage structure while updating its content

@@ -183,7 +183,7 @@ Provide structured assessment with:
                 ],
                 "context_questions": evaluation.clarifying_questions,
             },
-            goto="brainstorm", #temporarily disabled
+            goto="human_feedback_1",
         )
 
 def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]:
