@@ -15,7 +15,7 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 
 # LangChain imports
-from langchain_core.messages import AnyMessage, HumanMessage, AIMessage
+from langchain_core.messages import AnyMessage, HumanMessage
 
 # LLM Factory - environment-aware LLM initialization
 from src.llm_factory import create_llm
@@ -208,27 +208,6 @@ def initialize_resources(state: OverallState) -> dict:
             updates['product_manager_context_summary'] = PRODUCT_MANAGER_CONTEXT_SUMMARY
             print("[Initialize] Added PM context to state")
     
-    # Add context message to messages if both contexts are available and not already present
-    if PRODUCT_CONTEXT_SUMMARY and PRODUCT_MANAGER_CONTEXT_SUMMARY:
-        messages = state.get('messages', [])
-        
-        # Check if context message already exists
-        context_message_exists = any(
-            isinstance(msg, AIMessage) and "Product Oracle" in msg.content 
-            for msg in messages
-        )
-        
-        if not context_message_exists:
-            context_message = AIMessage(content=f"I am the Product Oracle, an AI multi-agent orchestrator that serves the CrossnoKaye company and helps to search and find relevant information across different data sources.\n\n## PRODUCT ORACLE SYSTEM OVERVIEW\n\n**Core Architecture**: Uses LangGraph's Supervisor Pattern for sequential agent execution, enabling agents to build upon each other's findings for superior cross-data intelligence. This architectural choice prioritizes investigation quality over speed.\n\n**4-Phase Workflow**: Brainstorm → Supervisor → Report → Approval with human-in-the-loop control\n\n**Key Strengths**: Cross-data correlation, sequential intelligence building, human-controlled workflow, structured actionable insights\n\n**Technical Constraints**: Read-only access, 10 tool calls per agent, memory management via LangMem compressionPlease use it as you go throughout your investigation:\n\nBelow is critical context on CrossnoKaye's core product, ATLAS, as well as a product vertical breakdown of the product managers at CrossnoKaye. Use this information wisely to help inform you investigation: {PRODUCT_CONTEXT_SUMMARY}\n\n{PRODUCT_MANAGER_CONTEXT_SUMMARY}")
-            
-            # Add the context message to updates
-            if 'messages' not in updates:
-                updates['messages'] = [context_message]
-            else:
-                updates['messages'].append(context_message)
-            
-            print("[Initialize] Added context message to messages")
-    
     # Check and add data sources if missing
     if not state.get('data_sources'):
         updates['data_sources'] = ["hubspot", "slack", "jira", "pendo"]
@@ -391,25 +370,15 @@ async def main():
 # ========== Utility Functions ==========
 
 
-async def run_investigation(
-    query: str, 
-    execution_context: str = "interactive",
-    checkpoint_id: Optional[str] = None,
-    slack_context: Optional[Dict] = None,
-    progress_callback: Optional[callable] = None
-):
+async def run_investigation(query: str):
     """
-    Run a single investigation with proper interrupt handling.
+    Run a single investigation.
 
     Args:
         query: The investigation query
-        execution_context: The execution context ('slack', 'interactive', 'api')
-        checkpoint_id: Optional checkpoint ID for resumable investigations
-        slack_context: Optional Slack context (channel_id, thread_ts, user_id)
-        progress_callback: Optional callback for progress updates
 
     Returns:
-        Union[str, dict]: The final report string OR interrupt data dict if paused
+        str: The final report or None if failed
     """
 
     # Initialize subgraphs
@@ -417,10 +386,6 @@ async def run_investigation(
 
     # Build graph
     graph = build_main_graph(subgraphs)
-
-    # DON'T skip human approval in interactive mode - we want interrupts!
-    # Only skip in API mode (not Slack, since we handle interrupts there)
-    skip_human_approval = execution_context == 'api'
 
     initial_state = {
         "user_query": query,  # String, not list
@@ -447,101 +412,28 @@ async def run_investigation(
         "approval_history": None,
         "structured_response": None,
         "remaining_steps": None,
-        # Execution context fields
-        "execution_context": execution_context,
-        "slack_context": slack_context,
-        "skip_human_approval": skip_human_approval,
-        "progress_callback": progress_callback,
     }
 
-    # Use checkpoint_id if provided, otherwise generate one
-    thread_id = checkpoint_id or f"inv_{hash(query)}"
-    
     config = {
-        "configurable": {"thread_id": thread_id},
+        "configurable": {"thread_id": f"inv_{hash(query)}"},
         "run_name": f"ProductOracle_SingleInvestigation",
-        "tags": ["product-oracle", "investigation", "single-run", execution_context],
+        "tags": ["product-oracle", "investigation", "single-run"],
         "metadata": {
             "project": "product-oracle-v2",
             "query": query,
             "execution_type": "single_investigation",
-            "execution_context": execution_context,
         },
-        "recursion_limit": 100,
     }
 
-    print(f"[Main] Starting investigation with execution_context: {execution_context}")
+    result = await graph.ainvoke(initial_state, config=config)
     
-    try:
-        result = await graph.ainvoke(initial_state, config=config)
-        
-        # Check if the graph was interrupted (pending input)
-        # This happens when we hit an interrupt() call in brainstorm or approval
-        state = await graph.aget_state(config)
-        
-        if state.next:  # If there are pending nodes, we're interrupted
-            print(f"[Main] Investigation interrupted, waiting for input at: {state.next}")
-            
-            # Determine what we're waiting for based on the next node
-            waiting_for = "user_input"
-            context_data = {}
-            
-            if "human_feedback_1" in state.next:
-                waiting_for = "context_clarification"
-                context_data = {
-                    "questions": result.get("context_questions", []),
-                    "message": "Please provide additional context to proceed with the investigation."
-                }
-            elif "human_feedback_2" in state.next:
-                waiting_for = "plan_approval"
-                context_data = {
-                    "plan": f"Objective: {result.get('investigation_objective', 'N/A')}\n\nTasks:\n" + 
-                           "\n".join([f"- {t.get('description', '')}" for t in result.get('investigation_tasks', [])])
-                }
-            elif "approval" in state.next or "human_feedback_collection" in state.next:
-                waiting_for = "report_approval"
-                context_data = {
-                    "message": "Investigation complete. Please review and approve the findings."
-                }
-            
-            # Return interrupt data instead of result
-            return {
-                "interrupt": True,
-                "checkpoint_id": thread_id,
-                "state": result,
-                "waiting_for": waiting_for,
-                "context": context_data,
-                "next_nodes": list(state.next) if state.next else []
-            }
-        
-        # Investigation completed without interrupts
-        if result.get("final_report"):
-            if isinstance(result["final_report"], list) and result["final_report"]:
-                return result["final_report"][0]
-            else:
-                return result["final_report"]
-        return None
-        
-    except Exception as e:
-        print(f"[Main] Error during investigation: {str(e)}")
-        # Check if this is an interrupt exception
-        if "interrupt" in str(e).lower():
-            # The graph was interrupted, get the current state
-            state = await graph.aget_state(config)
-            current_values = state.values
-            
-            # Return interrupt data
-            return {
-                "interrupt": True,
-                "checkpoint_id": thread_id,
-                "state": current_values,
-                "waiting_for": "user_input",
-                "context": {
-                    "message": "Investigation paused for your input."
-                },
-                "error": str(e)
-            }
-        raise
+    # Handle final_report which might be a list
+    if result.get("final_report"):
+        if isinstance(result["final_report"], list) and result["final_report"]:
+            return result["final_report"][0]
+        else:
+            return result["final_report"]
+    return None
 
 
 async def stream_investigation(query: str):
@@ -597,7 +489,6 @@ async def stream_investigation(query: str):
             "query": query,
             "execution_type": "streaming_investigation",
         },
-        "recursion_limit": 100,
     }
 
     # Stream events as they happen
@@ -630,7 +521,7 @@ async def resume_investigation(thread_id: str, user_input: str):
     # Build graph
     graph = build_main_graph(subgraphs)
 
-    config = {"configurable": {"thread_id": thread_id}, "recursion_limit": 100}
+    config = {"configurable": {"thread_id": thread_id}}
 
     # Resume with Command
     from langgraph.types import Command

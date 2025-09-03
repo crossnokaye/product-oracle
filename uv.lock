@@ -728,7 +728,7 @@ wheels = [
 
 [[package]]
 name = "langgraph-api"
-version = "0.4.1"
+version = "0.4.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cloudpickle" },
@@ -751,9 +751,9 @@ dependencies = [
     { name = "uvicorn" },
     { name = "watchfiles" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/81/c5/1bcaf07f3f973a4a540bd341f20dfc60f0fc3cac8e7c2dc606680cb1d11e/langgraph_api-0.4.1.tar.gz", hash = "sha256:6f12b8be914ad9a9f11e3b73278fc90aeb7b4988b0418afbdf686c6fd5577c74", size = 1579764, upload-time = "2025-08-26T12:23:48.172Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c9/d1/96705baafd9f465ff9156d8ef3830af48636c28db3ca1a199be82483e972/langgraph_api-0.4.7.tar.gz", hash = "sha256:0b27935d12f473b82f49b1f884aa85293e623372118fd749cf10bc2c983b0c53", size = 1580998, upload-time = "2025-08-30T01:45:22.924Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4e/5e/b36e6035b52e06a9c0bd04030255a03b2444c9d2cad347b96193674cf4f5/langgraph_api-0.4.1-py3-none-any.whl", hash = "sha256:1f5f8d33bca30200e954e81416f4de26bce173a7f2e623b1e509d1b8a44b49a3", size = 1536988, upload-time = "2025-08-26T12:23:45.834Z" },
+    { url = "https://files.pythonhosted.org/packages/58/e0/f000e7e8297544eb7d507ff25491c4dac9853e1d16b3802b41fde05266f1/langgraph_api-0.4.7-py3-none-any.whl", hash = "sha256:5764f0812b17e578f950f9a40bfa4a54b2b3f2c14792b5ee46d344aade1d9e43", size = 1537867, upload-time = "2025-08-30T01:45:18.77Z" },
 ]
 
 [[package]]
@@ -1205,8 +1205,8 @@ requires-dist = [
     { name = "langchain-mcp-adapters", specifier = ">=0.1.9" },
     { name = "langchain-openai", specifier = ">=0.3.32" },
     { name = "langgraph", specifier = ">=0.6.3" },
-    { name = "langgraph-api", specifier = "==0.4.1" },
-    { name = "langgraph-cli", specifier = ">=0.3.6" },
+    { name = "langgraph-api", specifier = "==0.4.7" },
+    { name = "langgraph-cli", specifier = "==0.4.0" },
     { name = "langgraph-prebuilt", specifier = ">=0.6.3" },
     { name = "langgraph-supervisor", specifier = ">=0.0.29" },
     { name = "langmem", specifier = ">=0.0.29" },

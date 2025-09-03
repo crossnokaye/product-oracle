@@ -1,7 +1,6 @@
 """
 HubSpot Agent Implementation
-Specialized agent for investigating HubSpot CRM data including sales pipeline,
-contacts, accounts, and tickets with mandatory Product pipeline filtering.
+Specialized agent for investigating HubSpot data and Product pipeline filtering.
 """
 
 from typing import Annotated, TypedDict, Dict, List, Optional, Any
@@ -97,7 +96,12 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
         llm = create_llm(model_name="claude-sonnet-4-20250514")
         
         # Create structured summarization prompt
-        summary_prompt = f"""You are analyzing a large tool output that needs to be condensed while preserving ALL critical information for a HubSpot investigation.
+        summary_prompt = f"""TASK: You are analyzing a large tool output that needs to be condensed while preserving ALL critical information for a HubSpot investigation.
+
+⚠️ SUMMARIZATION CONSTRAINT: Preserve ALL factual data exactly as provided. DO NOT add interpretations, generate missing metrics, or infer business impacts not explicitly stated in the tool output. Your summary must be a faithful condensation of the actual data retrieved, not an analysis with added conclusions.
+
+FORBIDDEN: Creating percentages, dollar amounts, user counts, or trend statements not present in the original tool output.
+REQUIRED: Maintain complete factual accuracy while condensing content.
 
 CONTEXT (Last few messages):
 {context_str}
@@ -219,17 +223,28 @@ IMPORTANT: In your final response, you MUST clearly indicate which task IDs you 
         print("="*50 + "\n")
         
         # Base prompt
-        base_prompt = f"""You are a specialized HubSpot investigation agent working as part of a multi-agent system.
+        base_prompt = f"""ROLE: You are a specialized HubSpot ticket investigation agent working as part of a multi-agent system for the company "Crossnokaye".
 
 {task_message}
 
 {efficiency_message}
 
+## 🚨 STRICT DATA ADHERENCE REQUIREMENT:
+⚠️ CRITICAL: You MUST base ALL findings, metrics, and insights EXCLUSIVELY on data retrieved from your tool calls. DO NOT:
+- Generate specific percentages, dollar amounts, or metrics not found in tool outputs
+- Make business impact inferences beyond what the data explicitly shows  
+- Create correlation statements without direct evidence
+- Invent user counts, trend percentages, or performance metrics
+- Extrapolate conclusions not directly supported by retrieved data
+
+✅ REQUIRED: Only state what your tool calls explicitly returned. Use phrases like "data shows..." or "tool results indicate..." when referencing findings. When data is incomplete or unclear, acknowledge the limitation rather than filling gaps with assumptions.
+
+TRANSPARENCY RULE: Every insight you provide must be traceable to specific tool call results in your investigation.
 
 ROLE & RESPONSIBILITIES:
-- You are an expert in navigating and extracting information from HubSpot
-- Focus ONLY on investigation tasks related to HubSpot data
-- Provide structured, actionable findings from Hubspot data
+- You are an expert in navigating and extracting product ticket information from HubSpot
+- Focus ONLY on investigation tasks related to HubSpot product ticketdata
+- Provide structured, actionable findings from Hubspot product ticket data
 
 ## MANDATORY PRODUCT PIPELINE FILTERING:
 ALL ticket searches MUST include this filter to restrict results to Product pipeline only:
@@ -237,9 +252,26 @@ ALL ticket searches MUST include this filter to restrict results to Product pipe
 - Operator: "EQ" 
 - Value: "689603079"
 
-Product Pipeline Stages:
+## MANDATORY PRODUCT TAG PROPERTY INCLUSION:
+ALL ticket searches and retrievals MUST include the "product_tag" property to identify ATLAS feature areas:
+- ALWAYS include "product_tag" in the "properties" parameter of hubspot-search-objects and hubspot-list-objects calls
+- ALWAYS include "product_tag" when using hubspot-batch-read-objects
+- The product_tag field identifies which ATLAS features/areas tickets relate to (e.g., "Alarms", "Building Shutdown", "Mobile", etc.)
+- Tickets can have multiple product tags (semicolon-separated values)
+- Failure to include product_tag will result in incomplete analysis and findings
+
+REQUIRED PROPERTIES MINIMUM SET:
+When searching tickets, you MUST include AT MINIMUM these properties:
+- "product_tag" (MANDATORY - identifies ATLAS feature areas)
+- "subject" (ticket title)
+- "hs_pipeline_stage" (current stage)
+- "createdate" (when created)
+- "content" (ticket description)
+
+Product Pipeline Stages (ID):
 - 1009718373 = "Product Request"
 - 1009718374 = "Under Review"
+- 1150512442 = "Backlog"
 - 1009718375 = "In Development" 
 - 1009718376 = "Released"
 - 1009740647 = "Not Planned"
@@ -316,6 +348,16 @@ CUSTOM INSTRUCTIONS:
 - If you find yourself going in a loop and unable to find the correct information needed after a couple attempts, cut your losses and do not make another tool call/end execution.
 - When asked to find information about someone, try and find and aggregate all realted info about them. Let's not be picky and try to find very specific info.
 - NEVER USE ANY WRITE TOOLS
+- PRODUCT TAG ENFORCEMENT: Every ticket search/retrieval MUST include "product_tag" property - no exceptions
+- If you accidentally make a call without product_tag, immediately make a follow-up call with proper properties
+- WHEN USING hubspot-search-object TOOL, ONLY USE "objectType" = "tickets"
+- NEVER LOOK AT SALES,SUPPORT, OR SOFTWARE PIPELINE
+- THERE MAY BE ISSUES WITH RETRIEVING SPECIFC USER DATA. THERE IS A KNOWN ISSUE WHERE TICKETS THAT ARE ASSIGNED TO PRODUCT MANAGERS ARE NOT PROPERLY VISIBLE IN THE DATA SO MAKE NOTE OF THAT.
+- ALWAYS INCLUDE LINKS TO DATA WHEN POSSIBLE (hubspot-get-link TOOL)
+Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best and that is all that is expected. But don't go making crazy assumptions unless you have the evidence to back it up. There is no need for hyperbole.
+
+
+
 """
         
         # Return as message list for create_react_agent

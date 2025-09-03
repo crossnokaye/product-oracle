@@ -116,6 +116,43 @@ def write_messages_debug(messages):
         except:
             pass
 
+def write_final_report_debug(final_report):
+    """Write final report markdown data to debug file for inspection."""
+    try:
+        import os
+        debug_path = os.path.join("tests", "final_report.md")
+        
+        with open(debug_path, 'w', encoding='utf-8') as f:
+            if not final_report:
+                f.write("# Final Report\n\nNo final report content available.\n")
+                return
+            
+            # Extract the first (and typically only) report from the list
+            if isinstance(final_report, list) and len(final_report) > 0:
+                report_content = final_report[0]
+            elif isinstance(final_report, str):
+                report_content = final_report
+            else:
+                f.write("# Final Report\n\nInvalid final report format.\n")
+                return
+            
+            # Write the markdown content directly (it's already formatted)
+            f.write(report_content)
+            
+    except Exception as e:
+        print(f"Final report debug write failed: {e}")
+        # Fallback to create an error file
+        try:
+            debug_path = os.path.join("tests", "final_report.md")
+            with open(debug_path, 'w', encoding='utf-8') as f:
+                f.write("# Final Report\n\n")
+                f.write("EXPORT FAILED - ERROR DETAILS:\n")
+                f.write(f"Error: {str(e)}\n\n")
+                f.write("RAW OUTPUT:\n")
+                f.write(str(final_report))
+        except:
+            pass
+
 def extract_task_details(investigation_tasks: List[Dict[str, Any]]) -> str:
     """Format investigation tasks with their findings for context."""
     if not investigation_tasks:
@@ -130,38 +167,6 @@ def extract_task_details(investigation_tasks: List[Dict[str, Any]]) -> str:
         task_lines.append(task_line)
     
     return "\n".join(task_lines)
-
-def extract_messages_context(messages: List[Any], max_tokens: int = 50000) -> str:
-    """Extract relevant content from messages while respecting token limits."""
-    if not messages:
-        return "No messages available."
-    
-    # Start from most recent and work backwards
-    relevant_messages = []
-    current_tokens = 0
-    
-    for msg in reversed(messages):
-        if hasattr(msg, 'content'):
-            msg_content = str(msg.content)
-            msg_tokens = count_tokens_approximately(msg_content)
-            
-            if current_tokens + msg_tokens > max_tokens:
-                break
-                
-            # Add message type prefix for context
-            if hasattr(msg, '__class__'):
-                msg_type = msg.__class__.__name__
-                formatted_msg = f"[{msg_type}]: {msg_content}"
-            else:
-                formatted_msg = msg_content
-                
-            relevant_messages.append(formatted_msg)
-            current_tokens += msg_tokens
-    
-    # Reverse to maintain chronological order
-    relevant_messages.reverse()
-    
-    return "\n---\n".join(relevant_messages)
 
 def calculate_investigation_metrics(state: OverallState) -> Dict[str, Any]:
     """Calculate key metrics from the investigation."""
@@ -256,7 +261,22 @@ def generate_insights_by_agent(state: OverallState, llm) -> Command[Literal["gen
     investigation_tasks = state.get('task_progress_content', [])
     date = state.get('date', '')
     
-    prompt = f"""Organize key insights by their source agent.
+    prompt = f"""TASK: Organize key insights by their source agent.
+
+⚠️ CRITICAL CONSTRAINT: You MUST ONLY use information explicitly found in the conversation history below. DO NOT generate, infer, or extrapolate any data points, metrics, percentages, dollar amounts, or specific details that are not directly stated in the messages. If a specific metric or detail is not mentioned, do not create it. When in doubt, be vague rather than specific.
+
+FORBIDDEN:
+- Creating specific percentages (e.g., "15% decline")  
+- Inventing dollar amounts (e.g., "$2.3M at risk")
+- Making up correlation coefficients (e.g., "0.78 correlation")
+- Generating precise metrics not found in the data
+- Inferring business impacts not explicitly discussed
+
+REQUIRED:
+- Quote directly from conversation when possible
+- Use phrases like "investigation revealed..." or "conversation indicated..." 
+- Stay general when specifics aren't provided in the source data
+- Acknowledge data limitations explicitly
 
 ## INVESTIGATION TASK PROGRESS TRACKER:
 {investigation_tasks}
@@ -296,6 +316,10 @@ You must return a JSON object with this exact structure:
 - insights_by_agent: Dict[str, List[str]] - Agent name mapped to list of key insights
 - agent_collaboration_notes: str - How different agents' findings relate or conflict
 
+IMPORTANT: It is important to acknowledge that the information that you collected may be incomplete and almost certainly does not show the full truth. It is important to premptively acknowledge these potential knowledge gaps to to encourage the user to verify the results and where they should redirect their research. For example, some of the MCP tools used to gather the information may not be working correctly or provide the whole picture. It is important to stay transparent above all else!
+Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best with the information you have and that is all that is expected of you. There is no need for hyperbole.
+FINAL VALIDATION: Before generating your response, re-read the conversation history and verify that EVERY specific claim, metric, and detail in your output can be directly traced to explicit statements in the conversation. Remove any content that cannot be sourced directly from the provided messages.
+
 """
     
     try:
@@ -334,7 +358,23 @@ def generate_cross_platform_patterns(state: OverallState, llm) -> Command[Litera
     messages = state.get('messages', [])
     date = state.get('date', '')
     
-    prompt = f"""Identify patterns that span multiple data sources with citations.
+    prompt = f"""TASK: Identify patterns that span multiple data sources with citations.
+
+⚠️ CRITICAL CONSTRAINT: You MUST ONLY use information explicitly found in the conversation history below. DO NOT generate, infer, or extrapolate any data points, metrics, percentages, dollar amounts, or specific details that are not directly stated in the messages. If a specific metric or detail is not mentioned, do not create it. When in doubt, be vague rather than specific.
+
+FORBIDDEN:
+- Creating specific percentages (e.g., "15% decline")  
+- Inventing dollar amounts (e.g., "$2.3M at risk")
+- Making up correlation coefficients (e.g., "0.78 correlation")
+- Generating precise metrics not found in the data
+- Inferring business impacts not explicitly discussed
+
+REQUIRED:
+- Quote directly from conversation when possible
+- Use phrases like "investigation revealed..." or "conversation indicated..." 
+- Stay general when specifics aren't provided in the source data
+- Acknowledge data limitations explicitly
+
 ## DATE: {date}
 ## PREVIOUS ANALYSES:
 
@@ -363,6 +403,11 @@ You must return a JSON object with this exact structure:
 ## FIELD REQUIREMENTS:
 - patterns: List[str] (1-10 items) - Cross-platform patterns with citation references from multiple sources
 - correlation_strength: str - Overall assessment of cross-data correlation strength
+
+IMPORTANT: It is important to acknowledge that the information that you collected may be incomplete and almost certainly does not show the full truth. It is important to premptively acknowledge these potential knowledge gaps to to encourage the user to verify the results and where they should redirect their research. For example, some of the MCP tools used to gather the information may not be working correctly or provide the whole picture. It is important to stay transparent above all else!
+
+Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best with the information you have and that is all that is expected of you. There is no need for hyperbole.
+FINAL VALIDATION: Before generating your response, re-read the conversation history and verify that EVERY specific claim, metric, and detail in your output can be directly traced to explicit statements in the conversation. Remove any content that cannot be sourced directly from the provided messages.
 
 """
     
@@ -405,7 +450,22 @@ def generate_insights_overview(state: OverallState, llm) -> Command[Literal["gen
     messages = state.get('messages', [])
     date = state.get('date', '')
     
-    prompt = f"""Create executive synthesis of all investigation insights with key citations.
+    prompt = f"""TASK: Create executive synthesis of all investigation insights with key citations.
+
+⚠️ CRITICAL CONSTRAINT: You MUST ONLY use information explicitly found in the conversation history below. DO NOT generate, infer, or extrapolate any data points, metrics, percentages, dollar amounts, or specific details that are not directly stated in the messages. If a specific metric or detail is not mentioned, do not create it. When in doubt, be vague rather than specific.
+
+FORBIDDEN:
+- Creating specific percentages (e.g., "15% decline")  
+- Inventing dollar amounts (e.g., "$2.3M at risk")
+- Making up correlation coefficients (e.g., "0.78 correlation")
+- Generating precise metrics not found in the data
+- Inferring business impacts not explicitly discussed
+
+REQUIRED:
+- Quote directly from conversation when possible
+- Use phrases like "investigation revealed..." or "conversation indicated..." 
+- Stay general when specifics aren't provided in the source data
+- Acknowledge data limitations explicitly
 
 ## USER QUERY: {user_query}
 ## DATE: {date}
@@ -447,7 +507,14 @@ You must return a JSON object with this exact structure:
 - critical_insights: List[str] (3-7 items) - Most important discoveries across all analysis
 - investigation_completeness: float (0.0-1.0) - How completely we answered the original query
 
-Focus on telling the complete story with data-backed evidence and citations."""
+Focus on telling the complete story with data-backed evidence and citations.
+
+IMPORTANT: It is important to acknowledge that the information that you collected may be incomplete and almost certainly does not show the full truth. It is important to premptively acknowledge these potential knowledge gaps to to encourage the user to verify the results and where they should redirect their research. For example, some of the MCP tools used to gather the information may not be working correctly or provide the whole picture. It is important to stay transparent above all else!
+
+Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best with the information you have and that is all that is expected of you. There is no need for hyperbole.
+FINAL VALIDATION: Before generating your response, re-read the conversation history and verify that EVERY specific claim, metric, and detail in your output can be directly traced to explicit statements in the conversation. Remove any content that cannot be sourced directly from the provided messages.
+
+"""
     
     try:
         output = llm.with_structured_output(InsightsOverviewOutput).invoke([
@@ -500,7 +567,24 @@ def generate_recommendations(state: OverallState, llm) -> Command[Literal["gener
     date = state.get('date', '')
     
     # Create enhanced prompt with all context
-    prompt_content = f"""Generate recommendations based on comprehensive investigation with citations.
+    prompt_content = f"""TASK: Generate recommendations based on comprehensive investigation with citations.
+
+⚠️ CRITICAL CONSTRAINT: You MUST ONLY use information explicitly found in the conversation history below. DO NOT generate, infer, or extrapolate any data points, metrics, percentages, dollar amounts, or specific details that are not directly stated in the messages. If a specific metric or detail is not mentioned, do not create it. When in doubt, be vague rather than specific.
+
+FORBIDDEN:
+- Creating specific percentages (e.g., "15% decline")  
+- Inventing dollar amounts (e.g., "$2.3M at risk")
+- Making up correlation coefficients (e.g., "0.78 correlation")
+- Generating precise metrics not found in the data
+- Inferring business impacts not explicitly discussed
+
+REQUIRED:
+- Quote directly from conversation when possible
+- Use phrases like "investigation revealed..." or "conversation indicated..." 
+- Stay general when specifics aren't provided in the source data
+- Acknowledge data limitations explicitly
+
+## MANDATORY RULE: DO NOT MAKE UP ANY INFORMATION AND STRI
 
 ## USER QUERY: {user_query}
 ## DATE: {date}
@@ -550,9 +634,14 @@ You must return a JSON object with this exact structure:
 - key_recommendations: List[str] (1-10 items) - List of the most important actionable recommendations  
 - priority_level: str - Overall priority assessment: High, Medium, or Low
 
+IMPORTANT: It is important to acknowledge that the information that you collected may be incomplete and almost certainly does not show the full truth. It is important to premptively acknowledge these potential knowledge gaps to to encourage the user to verify the results and where they should redirect their research. For example, some of the MCP tools used to gather the information may not be working correctly or provide the whole picture. It is important to stay transparent above all else!
+
 Remember: You have access to all previous analyses - use them to create targeted, non-repetitive recommendations.
+Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best with the information you have and that is all that is expected of you. There is no need for hyperbole.
 
 CUSTOM INSTRUCTIONS: PLEASE LIMIT YOUR TOTAL RESPONSE TO LESS THAN 500 tokens!!!
+FINAL VALIDATION: Before generating your response, re-read the conversation history and verify that EVERY specific claim, metric, and detail in your output can be directly traced to explicit statements in the conversation. Remove any content that cannot be sourced directly from the provided messages.
+
 """
     
     # Generate recommendations using structured output
@@ -612,7 +701,22 @@ def generate_intro(state: OverallState, llm) -> Command[Literal["finalize_report
     data_sources = ', '.join([agent.upper() for agent in selected_agents])
     
     # Build comprehensive prompt with full context
-    prompt_content = f"""Create executive introduction with complete investigation context.
+    prompt_content = f"""TASK: Create executive introduction with complete investigation context.
+
+⚠️ CRITICAL CONSTRAINT: You MUST ONLY use information explicitly found in the conversation history below. DO NOT generate, infer, or extrapolate any data points, metrics, percentages, dollar amounts, or specific details that are not directly stated in the messages. If a specific metric or detail is not mentioned, do not create it. When in doubt, be vague rather than specific.
+
+FORBIDDEN:
+- Creating specific percentages (e.g., "15% decline")  
+- Inventing dollar amounts (e.g., "$2.3M at risk")
+- Making up correlation coefficients (e.g., "0.78 correlation")
+- Generating precise metrics not found in the data
+- Inferring business impacts not explicitly discussed
+
+REQUIRED:
+- Quote directly from conversation when possible
+- Use phrases like "investigation revealed..." or "conversation indicated..." 
+- Stay general when specifics aren't provided in the source data
+- Acknowledge data limitations explicitly
 
 ## USER QUERY: {user_query}
 ## DATE: {date}
@@ -677,7 +781,12 @@ You must return a JSON object with this exact structure:
   * investigation_scope: Brief description of what was investigated
   * confidence_statement: Overall confidence level with any caveats
 
-Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best but don't do too much"""
+IMPORTANT: It is important to acknowledge that the information that you collected may be incomplete and almost certainly does not show the full truth. It is important to premptively acknowledge these potential knowledge gaps to to encourage the user to verify the results and where they should redirect their research. For example, some of the MCP tools used to gather the information may not be working correctly or provide the whole picture. It is important to stay transparent above all else!
+
+Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best with the information you have and that is all that is expected of you. There is no need for hyperbole.
+FINAL VALIDATION: Before generating your response, re-read the conversation history and verify that EVERY specific claim, metric, and detail in your output can be directly traced to explicit statements in the conversation. Remove any content that cannot be sourced directly from the provided messages.
+
+"""
     
     # Generate introduction using structured output
     try:
@@ -893,7 +1002,7 @@ def finalize_report(state: OverallState) -> dict:
         # Investigation journey for transparency
         task_progress_tracker,
         "",
-        "---",
+        # "---",
         "",
         # Main insights section with new decomposed structure
         "## Investigation Insights & Findings",
@@ -937,6 +1046,9 @@ def finalize_report(state: OverallState) -> dict:
     print(f"  - Data Appendix: {'✅' if tool_call_appendix else '❌'}")
     print(f"Total report length: {len(compiled_report)} characters")
     print("="*60 + "\n")
+    
+    # Write final report to debug file
+    write_final_report_debug([compiled_report])
     
     # Return final report
     return {

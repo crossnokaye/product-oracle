@@ -70,8 +70,8 @@ def context_checker(
 
 ## SPECIALIZED AGENT CAPABILITIES
 
-### HubSpot Agent (CRM & Customer Intelligence)
-- **Tools**: 21+ MCP tools for CRM data, customer feedback, sales pipeline, support tickets
+### HubSpot Agent ()
+- Check Product support tickets
 - **Key Constraint**: MANDATORY Product pipeline filtering (ID: 689603079) for ticket searches
 - **Specialization**: Customer sentiment analysis, sales insights, support trend correlation
 - **Best Use**: Customer feedback analysis, account health, sales performance evaluation
@@ -193,8 +193,6 @@ def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]
     This node uses the interrupt() function to pause execution and collect additional
     context from the human user. The interrupt happens inside the node, not via
     external static interrupts.
-    
-    For Slack execution context, this step is skipped automatically.
 
     Args:
         state: OverallState with context questions
@@ -202,26 +200,11 @@ def human_feedback_1(state: OverallState) -> Command[Literal["context_checker"]]
     Returns:
         Command: Routes back to context_checker with additional context
     """
-    # Check execution context for Slack mode
-    execution_context = state.get('execution_context', 'interactive')
-    skip_approval = state.get('skip_human_approval', False)
-    
     # Use proper TypedDict access pattern
     context_questions = state['context_questions'] if 'context_questions' in state else []
+    print(context_questions)
 
-    # Skip interrupt for Slack mode or when explicitly requested
-    if execution_context == 'slack' or skip_approval:
-        print(f"[Brainstorm] Skipping context clarification in {execution_context} mode")
-        return Command(
-            goto="context_checker",
-            update={
-                "messages": [
-                    AIMessage(content="Proceeding with available context (non-interactive mode)")
-                ],
-            },
-        )
-
-    # Dynamic interrupt for human input (interactive mode)
+    # Dynamic interrupt for human input
     additional_context = interrupt(
         {
             "questions": context_questions,
@@ -281,7 +264,7 @@ def brainstorm(state: OverallState, llm) -> Command[Literal["human_feedback_2"]]
 
 You must generate a structured investigation plan with:
 1. **Investigation Objective**: A clear, single-sentence goal for the entire investigation
-2. **Task List**: 1-10 specific, actionable tasks that collectively achieve the objective
+2. **Task List**: 1-6 specific, actionable tasks that collectively achieve the objective
 3. **Selected Agents**: List of agents that will be used (derived from tasks)
 
 Each task must be:
@@ -295,11 +278,11 @@ Each task must be:
 You MUST generate your response with exactly these three fields:
 
 1. **investigation_objective**: A clear, single-sentence investigation goal (string)
-2. **tasks**: A list of 1-10 task objects, where each task contains:
+2. **tasks**: A list of 1-6 task objects, where each task contains:
    - **id**: Task number starting from 1 (integer)
    - **description**: Specific description of what needs to be investigated (string)
    - **agent**: Which agent should handle this task - must be one of: "hubspot", "slack", "jira", or "pendo" (string)
-   - **priority**: Task priority where 1 is highest priority (integer from 1-10)
+   - **priority**: Task priority where 1 is highest priority (integer from 1-6)
 3. **selected_agents**: List of unique agent names used across all tasks (list of strings)
 
 ## EXAMPLE VALID OUTPUT STRUCTURE:
@@ -330,9 +313,9 @@ You MUST generate your response with exactly these three fields:
 
 ## SPECIALIZED AGENT CAPABILITIES
 
-### HubSpot Agent (CRM & Customer Intelligence)
-- Customer feedback, sales pipeline, support tickets, CRM data
-- Best for: Customer sentiment, sales insights, support trends
+### HubSpot Agent (product tickets)
+- navigating and extracting product ticket information from HubSpot
+- Best for: Customer sentiment, ticket insights, ticket trends
 
 ### Slack Agent (Internal Communication Analysis) 
 - Team discussions, internal sentiment, project communications
@@ -357,6 +340,7 @@ Available Agents: {data_sources}
 {revision_context}
 Current Date: {date}
 
+CUSTOM INSTRUCTIONS: YOU DO NOT NEED TO USE ALL OF THE AVAILABLE AGENTS IN YOUR INVESTIGATION. YOU ONLY NEED TO USE AGENTS THAT YOU THINK WILL BE USEFUL TO ANSWERING A USER'S QUERY. IT IMPORTANT TO BE THOROUGH IN YOUR INVESTIGATION BUT YOU ALSO DONT WANT TO GET CAUGHT OFF-TRACK INVESTIGATING SOURCES THAT DON'T HAVE A HIGH PROBABILITY OF PRODUCING USEFUL DATA.
 IMPORTANT: Create a task list that maximizes cross-agent intelligence while respecting the 10 tool call limit per agent. Ensure your output EXACTLY matches the required structure shown in the example above."""
 
     formatted_prompt = system_prompt.format(
@@ -420,8 +404,6 @@ def human_feedback_2(
 
     Uses interrupt() to collect natural language feedback, then interprets it
     with an LLM to determine approval status and extract specific requirements.
-    
-    For Slack execution context, approval is auto-granted.
 
     Args:
         state: OverallState with investigation plan for approval
@@ -430,10 +412,6 @@ def human_feedback_2(
     Returns:
         Command: Routes to END if approved, brainstorm for revision with structured feedback
     """
-    # Check execution context for Slack mode
-    execution_context = state.get('execution_context', 'interactive')
-    skip_approval = state.get('skip_human_approval', False)
-    
     # Use proper TypedDict access pattern
     investigation_objective = state.get('investigation_objective', "")
     investigation_tasks = state.get('investigation_tasks', [])
@@ -451,37 +429,7 @@ Investigation Objective: {investigation_objective}
 Tasks:
 {formatted_tasks}
 """
-
-    # Auto-approve for Slack mode or when explicitly requested
-    if execution_context == 'slack' or skip_approval:
-        print(f"[Brainstorm] Auto-approving plan in {execution_context} mode")
-        print(f"[Brainstorm] Plan: {formatted_plan}")
-        
-        # Call progress callback if available
-        progress_callback = state.get('progress_callback')
-        if progress_callback:
-            try:
-                progress_callback({
-                    "type": "plan_created",
-                    "plan": formatted_plan,
-                    "objective": investigation_objective,
-                    "tasks": investigation_tasks,
-                    "agents": selected_agents
-                })
-            except Exception as e:
-                print(f"[Brainstorm] Error calling progress callback: {e}")
-        
-        return Command(
-            update={
-                "messages": [
-                    AIMessage(
-                        content=f"Investigation plan auto-approved ({execution_context} mode). Proceeding to agent execution."
-                    )
-                ]
-            },
-            goto=END,
-        )
-
+    print(formatted_plan)
     # Dynamic interrupt for human approval - present plan and wait for natural language response
     user_response = interrupt(
         {

@@ -99,6 +99,11 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
         # Create structured summarization prompt
         summary_prompt = f"""You are analyzing a large tool output that needs to be condensed while preserving ALL critical information for a product analytics investigation.
 
+⚠️ SUMMARIZATION CONSTRAINT: Preserve ALL factual data exactly as provided. DO NOT add interpretations, generate missing metrics, or infer business impacts not explicitly stated in the tool output. Your summary must be a faithful condensation of the actual data retrieved, not an analysis with added conclusions.
+
+FORBIDDEN: Creating percentages, dollar amounts, user counts, or trend statements not present in the original tool output.
+REQUIRED: Maintain complete factual accuracy while condensing content.        
+
 CONTEXT (Last few messages):
 {context_str}
 
@@ -199,6 +204,18 @@ def create_agent_prompt():
 
 {efficiency_message}
 
+## 🚨 STRICT DATA ADHERENCE REQUIREMENT:
+⚠️ CRITICAL: You MUST base ALL findings, metrics, and insights EXCLUSIVELY on data retrieved from your tool calls. DO NOT:
+- Generate specific percentages, dollar amounts, or metrics not found in tool outputs
+- Make business impact inferences beyond what the data explicitly shows  
+- Create correlation statements without direct evidence
+- Invent user counts, trend percentages, or performance metrics
+- Extrapolate conclusions not directly supported by retrieved data
+
+✅ REQUIRED: Only state what your tool calls explicitly returned. Use phrases like "data shows..." or "tool results indicate..." when referencing findings. When data is incomplete or unclear, acknowledge the limitation rather than filling gaps with assumptions.
+
+TRANSPARENCY RULE: Every insight you provide must be traceable to specific tool call results in your investigation.
+
 ROLE & RESPONSIBILITIES:
 - You are an expert in navigating and extracting information from Pendo analytics
 - Focus ONLY on investigation tasks related to product usage and user behavior
@@ -251,6 +268,8 @@ CUSTOM INSTRUCTIONS:
 - Aggregate metrics across multiple dimensions for comprehensive insights
 - Focus on actionable insights rather than raw data dumps
 - NEVER USE ANY WRITE/UPDATE TOOLS - read-only operations only
+Remember: Be objective, you aren't here to make a stance because although you have a lot of context to work with, you don't know everything about crossnokaye and its operations and customers. You are doing your best and that is all that is expected. But don't go making crazy assumptions unless you have the evidence to back it up. There is no need for hyperbole.
+
 """
         
         # Return as message list for create_react_agent
