@@ -148,32 +148,72 @@ async def handle_thread_message(event, say):
     Handle messages in threads for interrupt responses.
     Only processes messages that are replies to investigation threads.
     """
+    # Enhanced debugging - log ALL message events
+    logger.info(f"📨 SLACK MESSAGE EVENT RECEIVED")
+    logger.info(f"   Event keys: {list(event.keys())}")
+    logger.info(f"   Event: {event}")
+    
     # Check if this is a thread reply
     if 'thread_ts' not in event:
-        return
-    
-    # Ignore bot messages to prevent loops
-    if event.get('bot_id'):
+        logger.info(f"   ❌ No thread_ts - not a thread reply")
         return
     
     thread_ts = event['thread_ts']
+    logger.info(f"   ✅ Thread reply detected - thread_ts: {thread_ts}")
+    
+    # Ignore bot messages to prevent loops
+    if event.get('bot_id'):
+        logger.info(f"   ❌ Bot message detected - bot_id: {event.get('bot_id')}")
+        return
+    
+    # Also check for bot_profile which is another way bots can be identified
+    if event.get('bot_profile'):
+        logger.info(f"   ❌ Bot profile detected - ignoring")
+        return
+    
     user_input = event.get('text', '')
+    user_id = event.get('user', 'unknown')
+    logger.info(f"   📝 User input: '{user_input}' (from user: {user_id})")
+    
+    # Debug thread manager state
+    logger.info(f"   🧵 Thread Manager State:")
+    logger.info(f"      - Active investigations: {thread_manager.get_active_investigation_count()}")
+    logger.info(f"      - Active threads: {thread_manager.get_active_threads()}")
+    logger.info(f"      - Is investigation active: {thread_manager.is_investigation_active(thread_ts)}")
+    logger.info(f"      - Is waiting for input: {thread_manager.is_waiting_for_input(thread_ts)}")
     
     # Check if this thread has an active investigation waiting for input
     if thread_manager.is_waiting_for_input(thread_ts):
-        logger.info(f"Received user input for thread {thread_ts}: {user_input}")
+        logger.info(f"   ✅ Thread is waiting for input - processing user response")
         
         # Provide the input to the waiting investigation
-        await thread_manager.provide_user_input(
-            thread_ts=thread_ts,
-            user_input=user_input
-        )
-        
-        # Acknowledge receipt
-        await say(
-            thread_ts=thread_ts,
-            text="✅ Received your input. Continuing investigation..."
-        )
+        try:
+            await thread_manager.provide_user_input(
+                thread_ts=thread_ts,
+                user_input=user_input
+            )
+            logger.info(f"   ✅ User input successfully provided to thread manager")
+            
+            # Acknowledge receipt
+            await say(
+                thread_ts=thread_ts,
+                text="✅ Received your input. Continuing investigation..."
+            )
+            logger.info(f"   ✅ Acknowledgment sent to user")
+            
+        except Exception as e:
+            logger.error(f"   ❌ Error processing user input: {str(e)}")
+            await say(
+                thread_ts=thread_ts,
+                text="❌ Error processing your input. Please try again."
+            )
+    else:
+        logger.info(f"   ℹ️ Thread not waiting for input - ignoring message")
+        # Optionally, we could check if there's an active investigation and provide guidance
+        if thread_manager.is_investigation_active(thread_ts):
+            logger.info(f"   ℹ️ Investigation is active but not waiting for input")
+        else:
+            logger.info(f"   ℹ️ No active investigation for this thread")
 
 
 @app.event("app_home_opened")

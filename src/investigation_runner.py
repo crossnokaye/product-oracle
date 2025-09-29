@@ -19,6 +19,7 @@ from src.slack_formatters import (
     format_final_report,
     format_agent_update
 )
+from src.utils.debug_logger import DebugLogger
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ logger = logging.getLogger(__name__)
 class InvestigationRunner:
     """
     Manages the execution of Product Oracle investigations through Slack.
-    Handles the async/sync bridge between Slack and LangGraph.
+    Uses native async execution with LangGraph for optimal interrupt/resume support.
     """
     
     def __init__(self, thread_manager):
@@ -105,6 +106,13 @@ class InvestigationRunner:
         # Create unique LangGraph thread ID
         lg_thread_id = f"slack_{thread_ts}_{uuid.uuid4()}"
         
+        DebugLogger.log_separator(f"NEW INVESTIGATION: {thread_ts[:10]}...")
+        DebugLogger.log("INVESTIGATION", thread_ts, "🚀 STARTING NEW INVESTIGATION", {
+            "query": query,
+            "channel": channel,
+            "lg_thread_id": lg_thread_id
+        }, lg_thread_id)
+        
         # Initialize state and config
         state = self._create_initial_state(query)
         config = {
@@ -121,6 +129,7 @@ class InvestigationRunner:
         try:
             # Track this investigation
             self.thread_manager.start_investigation(thread_ts)
+            DebugLogger.log("INVESTIGATION", thread_ts, "Investigation registered with thread manager", lg_thread_id=lg_thread_id)
             
             logger.info(f"Starting investigation for thread {thread_ts} with query: {query}")
             
@@ -132,32 +141,42 @@ class InvestigationRunner:
             
             # Run investigation loop with interrupt handling
             investigation_complete = False
+            iteration_count = 0
             while not investigation_complete:
                 try:
-                    # Execute graph (run in thread pool to avoid blocking)
-                    result = await asyncio.get_event_loop().run_in_executor(
-                        None,
-                        self._sync_invoke,
-                        state,
-                        config
-                    )
+                    iteration_count += 1
+                    DebugLogger.log("INVESTIGATION", thread_ts, f"📊 GRAPH EXECUTION - Iteration {iteration_count}", 
+                                  {"state_type": type(state).__name__}, lg_thread_id)
+                    
+                    # Execute graph with native async invocation
+                    DebugLogger.log("INVESTIGATION", thread_ts, "Invoking graph (async)...", lg_thread_id=lg_thread_id)
+                    result = await self.graph.ainvoke(state, config)
+                    DebugLogger.log("INVESTIGATION", thread_ts, "Graph invocation completed", 
+                                  {"has_interrupt": "__interrupt__" in result}, lg_thread_id)
                     
                     # Check for interrupts
                     if "__interrupt__" in result and result["__interrupt__"]:
                         interrupt_data = result["__interrupt__"][0]
+                        DebugLogger.log_interrupt_data(thread_ts, interrupt_data)
                         logger.info(f"Interrupt detected for thread {thread_ts}")
                         
                         # Handle the interrupt
+                        DebugLogger.log("INTERRUPT", thread_ts, "Posting interrupt message to Slack...", lg_thread_id=lg_thread_id)
                         await self._handle_interrupt(
                             thread_ts, channel, interrupt_data, say
                         )
                         
                         # Wait for user response
+                        DebugLogger.log("INTERRUPT", thread_ts, "⏳ WAITING FOR USER INPUT...", lg_thread_id=lg_thread_id)
                         user_response = await self.thread_manager.wait_for_input(thread_ts)
+                        DebugLogger.log("RESUME", thread_ts, f"✅ USER RESPONSE RECEIVED", 
+                                      {"response": user_response[:100] if len(user_response) > 100 else user_response}, lg_thread_id)
                         logger.info(f"Received user response for thread {thread_ts}: {user_response}")
                         
                         # Resume with user input
+                        DebugLogger.log("RESUME", thread_ts, "Creating Command(resume=...) to continue graph", lg_thread_id=lg_thread_id)
                         state = Command(resume=user_response)
+                        DebugLogger.log_state_transition(thread_ts, "INTERRUPTED", "RESUMING", "user_input")
                     else:
                         # Check if investigation is actually complete
                         if result.get("investigation_complete") or result.get("final_report"):
@@ -197,12 +216,6 @@ class InvestigationRunner:
             self.thread_manager.complete_investigation(thread_ts)
             logger.info(f"Cleaned up investigation for thread {thread_ts}")
     
-    def _sync_invoke(self, state, config):
-        """
-        Synchronous wrapper for graph invocation.
-        Required because LangGraph's invoke is synchronous.
-        """
-        return self.graph.invoke(state, config)
     
     async def _handle_interrupt(self, thread_ts: str, channel: str, interrupt_data, say):
         """

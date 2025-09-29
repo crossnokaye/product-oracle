@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 # LangGraph imports
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
+from langgraph.checkpoint.memory import InMemorySaver
 
 # LangChain imports
 from langchain_core.messages import AnyMessage, HumanMessage, AIMessage
@@ -105,16 +106,21 @@ def initialize_subgraphs():
     Initialize all subgraphs with proper configuration.
     
     All subgraphs now use the unified OverallState schema.
+    Now includes InMemorySaver checkpointers for interrupt/resume functionality.
 
     Returns:
         dict: Dictionary of initialized subgraphs
     """
 
-    # Core subgraphs - checkpointer handled automatically by LangGraph API
-    brainstorm_subgraph = build_brainstorm_subgraph(llm=llm)
-    supervisor_subgraph = build_supervisor_subgraph(llm=llm)
-    report_subgraph = build_report_subgraph(llm=llm)
-    approval_subgraph = build_approval_subgraph(llm=llm)
+    # Create checkpointer for interrupt/resume functionality
+    checkpointer = InMemorySaver()
+    print("[Initialize] Created InMemorySaver checkpointer for subgraphs")
+
+    # Core subgraphs - now with checkpointers for interrupt support
+    brainstorm_subgraph = build_brainstorm_subgraph(llm=llm, checkpointer=checkpointer)
+    supervisor_subgraph = build_supervisor_subgraph(llm=llm, checkpointer=checkpointer)
+    report_subgraph = build_report_subgraph(llm=llm, checkpointer=checkpointer)
+    approval_subgraph = build_approval_subgraph(llm=llm, checkpointer=checkpointer)
 
     return {
         "brainstorm": brainstorm_subgraph,
@@ -261,7 +267,7 @@ def build_main_graph(subgraphs: dict):
         subgraphs: Dictionary of initialized subgraphs
 
     Returns:
-        Compiled StateGraph ready for execution
+        Compiled StateGraph ready for execution with checkpointer for interrupt support
     """
 
     # Initialize graph with OverallState schema
@@ -293,8 +299,12 @@ def build_main_graph(subgraphs: dict):
 
     builder.add_conditional_edges("approval", check_approval)
 
-    # Compile and return - checkpointer handled automatically by LangGraph API
-    return builder.compile()
+    # Create checkpointer for main graph interrupt/resume functionality
+    main_checkpointer = InMemorySaver()
+    print("[BuildGraph] Created InMemorySaver checkpointer for main graph")
+
+    # Compile with checkpointer for interrupt/resume support
+    return builder.compile(checkpointer=main_checkpointer)
 
 
 # ========== Main Execution ==========

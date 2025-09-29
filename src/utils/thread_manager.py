@@ -7,6 +7,7 @@ import asyncio
 import logging
 from typing import Dict, Optional, Set
 from datetime import datetime
+from src.utils.debug_logger import DebugLogger
 
 logger = logging.getLogger(__name__)
 
@@ -60,9 +61,14 @@ class ThreadManager:
         """
         if thread_ts not in self.active_investigations:
             logger.error(f"No active investigation for thread {thread_ts}")
+            DebugLogger.log("ERROR", thread_ts, "Cannot mark waiting - no active investigation")
             return
         
         self.waiting_for_input.add(thread_ts)
+        DebugLogger.log("THREAD_MGR", thread_ts, "🚦 MARKED AS WAITING FOR INPUT", {
+            "active_investigations": len(self.active_investigations),
+            "threads_waiting": len(self.waiting_for_input)
+        })
         logger.info(f"Thread {thread_ts} is now waiting for user input")
     
     def is_waiting_for_input(self, thread_ts: str) -> bool:
@@ -97,19 +103,44 @@ class ThreadManager:
             thread_ts: Slack thread timestamp
             user_input: The user's input text
         """
+        DebugLogger.log("THREAD_MGR", thread_ts, f"🎯 PROVIDE_USER_INPUT CALLED", {
+            "input_preview": user_input[:100] if len(user_input) > 100 else user_input,
+            "input_length": len(user_input),
+            "user_inputs_exists": thread_ts in self.user_inputs,
+            "was_waiting": thread_ts in self.waiting_for_input,
+            "active_investigation_exists": thread_ts in self.active_investigations
+        })
+        
         if thread_ts not in self.user_inputs:
-            logger.error(f"No input queue for thread {thread_ts}")
+            logger.error(f"❌ No input queue for thread {thread_ts}")
+            DebugLogger.log("ERROR", thread_ts, "Cannot provide input - no queue exists", {
+                "available_queues": list(self.user_inputs.keys())
+            })
             return
+        
+        DebugLogger.log_queue_operation(thread_ts, "PUT", user_input)
         
         # Add input to the queue
         await self.user_inputs[thread_ts].put(user_input)
+        DebugLogger.log("THREAD_MGR", thread_ts, "✅ User input queued successfully", {
+            "input_preview": user_input[:100] if len(user_input) > 100 else user_input,
+            "was_waiting": thread_ts in self.waiting_for_input,
+            "queue_size_after": self.user_inputs[thread_ts].qsize()
+        })
         
         # Remove from waiting set
+        was_waiting_before = thread_ts in self.waiting_for_input
         self.waiting_for_input.discard(thread_ts)
+        DebugLogger.log("THREAD_MGR", thread_ts, f"🚦 Updated waiting status: {was_waiting_before} → {thread_ts in self.waiting_for_input}")
         
         # Signal that input is available
         if thread_ts in self.active_investigations:
             self.active_investigations[thread_ts].set()
+            DebugLogger.log("THREAD_MGR", thread_ts, "🔔 Event signaled - input available")
+        else:
+            DebugLogger.log("ERROR", thread_ts, "❌ Cannot signal event - no active investigation", {
+                "active_investigations": list(self.active_investigations.keys())
+            })
         
         logger.info(f"Provided input for thread {thread_ts}: {user_input[:50]}...")
     
@@ -129,6 +160,7 @@ class ThreadManager:
             asyncio.TimeoutError: If timeout is reached
         """
         if thread_ts not in self.user_inputs:
+            DebugLogger.log("ERROR", thread_ts, "Cannot wait for input - no queue exists")
             raise ValueError(f"No investigation for thread {thread_ts}")
         
         # Clear the event
@@ -136,20 +168,31 @@ class ThreadManager:
             self.active_investigations[thread_ts].clear()
         
         try:
+            DebugLogger.log_queue_operation(thread_ts, "WAITING")
+            
             # Wait for input with optional timeout
             if timeout:
+                DebugLogger.log("THREAD_MGR", thread_ts, f"Waiting for input with timeout: {timeout}s")
                 user_input = await asyncio.wait_for(
                     self.user_inputs[thread_ts].get(),
                     timeout=timeout
                 )
             else:
+                DebugLogger.log("THREAD_MGR", thread_ts, "Waiting for input (no timeout)")
                 user_input = await self.user_inputs[thread_ts].get()
+            
+            DebugLogger.log_queue_operation(thread_ts, "GET", user_input)
+            DebugLogger.log("THREAD_MGR", thread_ts, "✅ Successfully retrieved user input from queue", {
+                "input_length": len(user_input),
+                "input_preview": user_input[:100] if len(user_input) > 100 else user_input
+            })
             
             logger.info(f"Retrieved input for thread {thread_ts}: {user_input[:50]}...")
             return user_input
             
         except asyncio.TimeoutError:
             logger.warning(f"Timeout waiting for input on thread {thread_ts}")
+            DebugLogger.log("ERROR", thread_ts, f"⏱️ TIMEOUT waiting for input (timeout: {timeout}s)")
             raise
     
     def complete_investigation(self, thread_ts: str) -> None:
