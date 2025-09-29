@@ -1,0 +1,254 @@
+"""
+Slack Bot for Product Oracle v2
+Handles /investigate commands and manages investigations through Slack threads.
+"""
+
+import os
+import asyncio
+import logging
+from typing import Dict, Any
+from slack_bolt.adapter.socket_mode.aiohttp import AsyncSocketModeHandler
+from slack_bolt.app.async_app import AsyncApp
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Import investigation components
+from src.utils.thread_manager import ThreadManager
+
+# Initialize the app with tokens
+app = AsyncApp(
+    token=os.environ.get("SLACK_BOT_TOKEN"),
+    # Socket Mode requires app-level token
+    # app_token is handled by SocketModeHandler
+)
+
+# Initialize managers
+thread_manager = ThreadManager()
+investigation_runner = None  # Will be initialized on first use
+
+def get_investigation_runner():
+    """Lazy initialization of investigation runner to avoid startup issues"""
+    global investigation_runner
+    if investigation_runner is None:
+        from src.investigation_runner import InvestigationRunner
+        investigation_runner = InvestigationRunner(thread_manager)
+    return investigation_runner
+
+
+def create_investigation_start_blocks(query: str) -> list:
+    """Create the initial blocks for starting an investigation"""
+    return [
+        {
+            "type": "header",
+            "text": {
+                "type": "plain_text",
+                "text": "🔍 Product Oracle Investigation",
+                "emoji": True
+            }
+        },
+        {
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": f"*Query:* {query}"
+            }
+        },
+        {
+            "type": "context",
+            "elements": [
+                {
+                    "type": "mrkdwn",
+                    "text": "*Status:* Initializing investigation..."
+                }
+            ]
+        },
+        {
+            "type": "divider"
+        }
+    ]
+
+
+@app.command("/investigate")
+async def handle_investigate(ack, command, say):
+    """
+    Handle the /investigate slash command.
+    Creates a new thread and starts an investigation in the background.
+    """
+    # Acknowledge the command immediately
+    await ack()
+    
+    query = command.get('text', '').strip()
+    
+    # Validate query
+    if not query:
+        await say(
+            text="❌ Please provide a query after /investigate",
+            ephemeral=True  # Only visible to the user
+        )
+        return
+    
+    logger.info(f"Starting investigation for query: {query}")
+    
+    try:
+        # Create thread with initial message
+        result = await say(
+            text=f"🔍 Starting investigation: {query}",
+            blocks=create_investigation_start_blocks(query)
+        )
+        
+        # Extract thread timestamp for threading
+        thread_ts = result['ts']
+        channel = command['channel_id']
+        
+        # Start investigation in background (non-blocking)
+        asyncio.create_task(
+            run_investigation_with_error_handling(
+                thread_ts=thread_ts,
+                channel=channel,
+                query=query,
+                say=say
+            )
+        )
+        
+    except Exception as e:
+        logger.error(f"Error starting investigation: {str(e)}")
+        await say(
+            text=f"❌ Failed to start investigation: {str(e)}",
+            ephemeral=True
+        )
+
+
+async def run_investigation_with_error_handling(thread_ts: str, channel: str, query: str, say):
+    """Wrapper to run investigation with error handling"""
+    try:
+        runner = get_investigation_runner()
+        await runner.run_investigation(
+            thread_ts=thread_ts,
+            channel=channel,
+            query=query,
+            say=say
+        )
+    except Exception as e:
+        logger.error(f"Investigation failed for thread {thread_ts}: {str(e)}")
+        await say(
+            thread_ts=thread_ts,
+            text=f"❌ Investigation failed: {str(e)}"
+        )
+
+
+@app.event("message")
+async def handle_thread_message(event, say):
+    """
+    Handle messages in threads for interrupt responses.
+    Only processes messages that are replies to investigation threads.
+    """
+    # Check if this is a thread reply
+    if 'thread_ts' not in event:
+        return
+    
+    # Ignore bot messages to prevent loops
+    if event.get('bot_id'):
+        return
+    
+    thread_ts = event['thread_ts']
+    user_input = event.get('text', '')
+    
+    # Check if this thread has an active investigation waiting for input
+    if thread_manager.is_waiting_for_input(thread_ts):
+        logger.info(f"Received user input for thread {thread_ts}: {user_input}")
+        
+        # Provide the input to the waiting investigation
+        await thread_manager.provide_user_input(
+            thread_ts=thread_ts,
+            user_input=user_input
+        )
+        
+        # Acknowledge receipt
+        await say(
+            thread_ts=thread_ts,
+            text="✅ Received your input. Continuing investigation..."
+        )
+
+
+@app.event("app_home_opened")
+async def update_home_tab(client, event):
+    """Update the app home tab when a user opens it"""
+    try:
+        # Provide a helpful home screen
+        await client.views_publish(
+            user_id=event["user"],
+            view={
+                "type": "home",
+                "blocks": [
+                    {
+                        "type": "header",
+                        "text": {
+                            "type": "plain_text",
+                            "text": "Welcome to Product Oracle 🔮",
+                            "emoji": True
+                        }
+                    },
+                    {
+                        "type": "section",
+                        "text": {
+                            "type": "mrkdwn",
+                            "text": "*How to use Product Oracle:*\n\n"
+                                   "1. Type `/investigate` followed by your query\n"
+                                   "2. I'll create a thread with the investigation\n"
+                                   "3. If I need clarification, I'll ask in the thread\n"
+                                   "4. Reply in the thread to provide input\n"
+                                   "5. I'll provide a comprehensive report when complete"
+                        }
+                    },
+                    {
+                        "type": "divider"
+                    },
+                    {
+                        "type": "section",
+                        "text": {
+                            "type": "mrkdwn",
+                            "text": "*Example queries:*\n"
+                                   "• `/investigate What are our top customer pain points?`\n"
+                                   "• `/investigate How is feature X performing?`\n"
+                                   "• `/investigate What are the team's concerns about the new release?`"
+                        }
+                    },
+                    {
+                        "type": "divider"
+                    },
+                    {
+                        "type": "context",
+                        "elements": [
+                            {
+                                "type": "mrkdwn",
+                                "text": "Product Oracle uses AI to analyze data from HubSpot, Slack, Jira, and Pendo"
+                            }
+                        ]
+                    }
+                ]
+            }
+        )
+    except Exception as e:
+        logger.error(f"Error publishing home tab: {e}")
+
+
+# Main function to run the bot
+async def main():
+    """Main function to start the Socket Mode handler"""
+    handler = AsyncSocketModeHandler(
+        app,
+        os.environ["SLACK_APP_TOKEN"]
+    )
+    
+    logger.info("⚡ Product Oracle Slack bot is starting...")
+    await handler.start_async()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

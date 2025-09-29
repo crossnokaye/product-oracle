@@ -260,6 +260,7 @@ def generate_insights_by_agent(state: OverallState, llm) -> Command[Literal["gen
     messages = state.get('messages', [])
     investigation_tasks = state.get('task_progress_content', [])
     date = state.get('date', '')
+    agents = state.get('selected_agents')
     
     prompt = f"""TASK: Organize key insights by their source agent.
 
@@ -339,8 +340,16 @@ FINAL VALIDATION: Before generating your response, re-read the conversation hist
             data_quality_by_agent={},
             agent_collaboration_notes=""
         )
-    
-    return Command(
+    if len(agents) <= 1:
+        return Command(
+            update={
+                "insights_by_agent": output.insights_by_agent,
+                "messages": [AIMessage(content=f"Organized insights for {len(output.insights_by_agent)} agents")]
+            },
+            goto="generate_insights_overview"
+        )
+    else:
+            return Command(
         update={
             "insights_by_agent": output.insights_by_agent,
             "messages": [AIMessage(content=f"Organized insights for {len(output.insights_by_agent)} agents")]
@@ -477,7 +486,7 @@ REQUIRED:
 ### 1. Agent Insights:
 {insights_by_agent}
 
-### 2. Cross-Platform Patterns:
+### 2. Cross-Platform Patterns (if there are some):
 {cross_patterns}
 
 ## REQUIREMENTS:
@@ -925,7 +934,7 @@ def format_decomposed_insights(state: OverallState) -> str:
             sections.append(f"{i}. {pattern}")
         sections.append("")
     
-    return "\n".join(sections) if sections else "No detailed insights available."
+    return "\n".join(sections) if sections else "No cross-platform insights available (only 1 data source searched)"
 
 
 def finalize_report(state: OverallState) -> dict:

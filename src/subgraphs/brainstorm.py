@@ -143,7 +143,7 @@ Provide structured assessment with:
 - **Recommended Strategy**: Optimal agent combinations for superior insights
 - **Enhancement Questions**: Specific questions to improve investigation quality when needed
 
-**Custom Instructions**: Respect user preferences to proceed without additional context. Focus on investigation quality while setting appropriate expectations about system capabilities and constraints."""
+"""
 
     user_content = f"""
     User Query: {user_query}

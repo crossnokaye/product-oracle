@@ -78,7 +78,7 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
         token_count = count_tokens_approximately(content)
         
         # If under threshold, return unchanged
-        if token_count <= 2500:
+        if token_count <= 5000:
             return state
     else:
         # Not a ToolMessage, return unchanged
@@ -126,7 +126,9 @@ FORMAT YOUR RESPONSE AS:
 
 2. critical_data: Extract only the most essential metrics, page IDs, feature names, dates, and numerical data that must be preserved for citations
 
-Target: Less than 2000 tokens while maintaining complete data integrity."""
+Target: Less than 2000 tokens while maintaining complete data integrity.
+IMPORTANT: MAKE SURE THAT YOU KEEP NAMES ATTACHED TO THEIR CORESSPONDING IDs, OTHERWISE WE WILL NEVER KNOW WHICH ID AND CORRESPONDING METRICS ARE ATTACHED TO WHAT SPECIFIC PAGE OR FEATURE.
+"""
 
         # Get structured summary using the Pydantic model
         structured_llm = llm.with_structured_output(ToolOutputSummary)

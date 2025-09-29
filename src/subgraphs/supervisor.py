@@ -100,7 +100,7 @@ def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict
     # Generate visual task list
     task_list_lines = [
         f"## 📋 INVESTIGATION PROGRESS",
-        f"**User's Query**: {user_query}",
+        f"**User's Query**: {user_query[:500]}",
         f"**Objective**: {investigation_objective}",
         "",
         "**Tasks**:"

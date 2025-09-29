@@ -15,7 +15,7 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 
 # LangChain imports
-from langchain_core.messages import AnyMessage, HumanMessage
+from langchain_core.messages import AnyMessage, HumanMessage, AIMessage
 
 # LLM Factory - environment-aware LLM initialization
 from src.llm_factory import create_llm
@@ -207,7 +207,26 @@ def initialize_resources(state: OverallState) -> dict:
         if PRODUCT_MANAGER_CONTEXT_SUMMARY:
             updates['product_manager_context_summary'] = PRODUCT_MANAGER_CONTEXT_SUMMARY
             print("[Initialize] Added PM context to state")
-    
+    # Add context message to messages if both contexts are available and not already present
+    if PRODUCT_CONTEXT_SUMMARY and PRODUCT_MANAGER_CONTEXT_SUMMARY:
+        messages = state.get('messages', [])
+        
+        # Check if context message already exists
+        context_message_exists = any(
+            isinstance(msg, AIMessage) and "Product Oracle" in msg.content 
+            for msg in messages
+        )
+        
+        if not context_message_exists:
+            context_message = AIMessage(content=f"I am the Product Oracle, an AI multi-agent orchestrator that serves the CrossnoKaye company and helps to search and find relevant information across different data sources.\n\n## PRODUCT ORACLE SYSTEM OVERVIEW\n\n**Core Architecture**: Uses LangGraph's Supervisor Pattern for sequential agent execution, enabling agents to build upon each other's findings for superior cross-data intelligence. This architectural choice prioritizes investigation quality over speed.\n\n**4-Phase Workflow**: Brainstorm → Supervisor → Report → Approval with human-in-the-loop control\n\n**Key Strengths**: Cross-data correlation, sequential intelligence building, human-controlled workflow, structured actionable insights\n\n**Technical Constraints**: Read-only access, 10 tool calls per agent, memory management via LangMem compressionPlease use it as you go throughout your investigation:\n\nBelow is critical context on CrossnoKaye's core product, ATLAS, as well as a product vertical breakdown of the product managers at CrossnoKaye. Use this information wisely to help inform you investigation: {PRODUCT_CONTEXT_SUMMARY}\n\n{PRODUCT_MANAGER_CONTEXT_SUMMARY}")
+            
+            # Add the context message to updates
+            if 'messages' not in updates:
+                updates['messages'] = [context_message]
+            else:
+                updates['messages'].append(context_message)
+            
+            print("[Initialize] Added context message to messages")
     # Check and add data sources if missing
     if not state.get('data_sources'):
         updates['data_sources'] = ["hubspot", "slack", "jira", "pendo"]
