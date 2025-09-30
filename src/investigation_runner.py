@@ -6,6 +6,8 @@ Manages LangGraph execution with async/sync bridge for Slack integration.
 import asyncio
 import uuid
 import logging
+import tempfile
+import os
 from typing import Optional, Dict, Any
 from datetime import datetime, timezone
 from langchain_core.messages import HumanMessage, AIMessage
@@ -17,6 +19,7 @@ from src.slack_formatters import (
     format_interrupt_message,
     format_progress_update,
     format_final_report,
+    format_final_report_with_file_upload,
     format_agent_update
 )
 from src.utils.debug_logger import DebugLogger
@@ -220,6 +223,7 @@ class InvestigationRunner:
     async def _handle_interrupt(self, thread_ts: str, channel: str, interrupt_data, say):
         """
         Handle interrupt by posting to Slack and marking thread as waiting.
+        Handles both regular blocks and file uploads for large content.
         
         Args:
             thread_ts: Slack thread timestamp
@@ -230,12 +234,91 @@ class InvestigationRunner:
         # Format interrupt message based on type
         blocks = format_interrupt_message(interrupt_data)
         
-        # Post to thread
-        await say(
-            thread_ts=thread_ts,
-            blocks=blocks,
-            text="Input needed for investigation"
-        )
+        # Check if this requires file upload (for large report reviews)
+        if len(blocks) == 1 and blocks[0].get("type") == "special_file_upload":
+            # Handle large report review with file upload using the same PDF system as final reports
+            upload_data = blocks[0]["data"]
+            
+            logger.info(f"Large report review interrupt detected - using PDF upload for thread {thread_ts}")
+            
+            try:
+                # Get the Slack app client (same logic as in _post_final_report)
+                app_client = getattr(say, 'client', None) or getattr(say, '_client', None)
+                
+                if app_client is None:
+                    # Fallback: try to get it from say function's bound context
+                    import inspect
+                    if hasattr(say, '__self__') and hasattr(say.__self__, 'client'):
+                        app_client = say.__self__.client
+                    elif hasattr(say, 'im_self') and hasattr(say.im_self, 'client'):
+                        app_client = say.im_self.client
+                
+                if app_client:
+                    # Import the PDF upload function
+                    from src.slack_formatters import upload_report_as_file
+                    
+                    # Create a mock result structure for the PDF generation
+                    mock_result = {
+                        "investigation_title": upload_data.get("title", "Investigation Report Review"),
+                        "investigation_objective": "Report review for user approval",
+                        "selected_agents": ["system"],  # Will be overridden if available
+                        "intro": "Please review the investigation report below and provide your approval or feedback."
+                    }
+                    
+                    # Use the same PDF upload function as final reports
+                    upload_success = await upload_report_as_file(
+                        app_client=app_client,
+                        channel=channel,
+                        thread_ts=thread_ts,
+                        report_content=upload_data["report_content"],
+                        result=mock_result
+                    )
+                    
+                    if upload_success:
+                        logger.info(f"Successfully uploaded interrupt report PDF to Slack")
+                        
+                        # Post additional instruction message
+                        await say(
+                            thread_ts=thread_ts,
+                            text="✅ Please review the PDF report above and reply 'approve' to proceed or provide feedback for revisions."
+                        )
+                    else:
+                        # PDF upload failed - fall back to truncated text
+                        logger.warning(f"PDF upload failed for interrupt. Falling back to text.")
+                        
+                        # Post truncated report as text
+                        report_preview = upload_data["report_content"][:2000] + "..." if len(upload_data["report_content"]) > 2000 else upload_data["report_content"]
+                        
+                        await say(
+                            thread_ts=thread_ts,
+                            text=f"📊 **Investigation Report Review**\n\n{upload_data['message']}\n\n**Report Preview:**\n```\n{report_preview}\n```\n\n⚠️ Full report was too large for PDF upload. Please reply 'approve' to proceed."
+                        )
+                else:
+                    # No app client available - fall back to text
+                    logger.warning("No Slack app client available for interrupt PDF upload - falling back to text")
+                    
+                    report_preview = upload_data["report_content"][:2000] + "..." if len(upload_data["report_content"]) > 2000 else upload_data["report_content"]
+                    
+                    await say(
+                        thread_ts=thread_ts,
+                        text=f"📊 **Investigation Report Review**\n\n{upload_data['message']}\n\n**Report Preview:**\n```\n{report_preview}\n```\n\nPlease reply 'approve' to proceed or provide feedback."
+                    )
+                    
+            except Exception as e:
+                logger.error(f"Error handling PDF upload interrupt: {str(e)}")
+                
+                # Emergency fallback to simple text
+                await say(
+                    thread_ts=thread_ts,
+                    text=f"📊 **Investigation Report Review**\n\nReport completed but too large to display. Please reply 'approve' to proceed.\n\n❌ Error: {str(e)}"
+                )
+        else:
+            # Regular interrupt handling with blocks
+            await say(
+                thread_ts=thread_ts,
+                blocks=blocks,
+                text="Input needed for investigation"
+            )
         
         # Mark thread as waiting for input
         self.thread_manager.mark_waiting_for_input(thread_ts)
@@ -262,7 +345,7 @@ class InvestigationRunner:
     
     async def _post_final_report(self, thread_ts: str, channel: str, result: Dict[str, Any], say):
         """
-        Format and post the final investigation report.
+        Format and post the final investigation report, using file upload for large reports.
         
         Args:
             thread_ts: Slack thread timestamp
@@ -272,18 +355,86 @@ class InvestigationRunner:
         """
         logger.info(f"Posting final report for thread {thread_ts}")
         
-        # Format the report
-        blocks = format_final_report(result)
-        
-        # Post to thread
-        await say(
-            thread_ts=thread_ts,
-            blocks=blocks,
-            text="Investigation Complete"
-        )
-        
-        # Post completion notification
-        await say(
-            thread_ts=thread_ts,
-            text="✅ Investigation complete! The report above contains all findings and recommendations."
-        )
+        try:
+            # Get the Slack app client from the say function context
+            # The say function should have access to the client
+            app_client = getattr(say, 'client', None) or getattr(say, '_client', None)
+            
+            if app_client is None:
+                # Fallback: try to get it from say function's bound context
+                import inspect
+                if hasattr(say, '__self__') and hasattr(say.__self__, 'client'):
+                    app_client = say.__self__.client
+                elif hasattr(say, 'im_self') and hasattr(say.im_self, 'client'):
+                    app_client = say.im_self.client
+            
+            # If we have an app client, try the file upload approach
+            if app_client:
+                logger.info("Using file upload approach for final report")
+                
+                format_result = await format_final_report_with_file_upload(
+                    app_client=app_client,
+                    channel=channel,
+                    thread_ts=thread_ts,
+                    result=result
+                )
+                
+                if format_result.get("upload_success"):
+                    # File upload successful - no need to post blocks
+                    logger.info("Report successfully uploaded as file attachment")
+                    
+                    # Post completion notification
+                    await say(
+                        thread_ts=thread_ts,
+                        text="✅ Investigation complete! The full report has been uploaded as a file attachment above."
+                    )
+                else:
+                    # File upload failed or not needed - use blocks
+                    logger.info("Using blocks for final report (file upload not needed or failed)")
+                    
+                    blocks = format_result.get("blocks", format_final_report(result))
+                    
+                    # Post to thread
+                    await say(
+                        thread_ts=thread_ts,
+                        blocks=blocks,
+                        text="Investigation Complete"
+                    )
+                    
+                    # Post completion notification with any fallback message
+                    completion_message = "✅ Investigation complete! The report above contains all findings and recommendations."
+                    if format_result.get("fallback_message"):
+                        completion_message += f"\n\n{format_result['fallback_message']}"
+                    
+                    await say(
+                        thread_ts=thread_ts,
+                        text=completion_message
+                    )
+            else:
+                # No app client available - fallback to original blocks method
+                logger.warning("No Slack app client available - falling back to blocks method")
+                
+                # Format the report using original method
+                blocks = format_final_report(result)
+                
+                # Post to thread
+                await say(
+                    thread_ts=thread_ts,
+                    blocks=blocks,
+                    text="Investigation Complete"
+                )
+                
+                # Post completion notification
+                await say(
+                    thread_ts=thread_ts,
+                    text="✅ Investigation complete! The report above contains all findings and recommendations."
+                )
+                
+        except Exception as e:
+            logger.error(f"Error posting final report: {str(e)}")
+            
+            # Emergency fallback to basic text message
+            await say(
+                thread_ts=thread_ts,
+                text=f"❌ Error posting final report: {str(e)}\n\nPlease check the logs for more details."
+            )
