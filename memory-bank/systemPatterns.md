@@ -274,6 +274,177 @@ def create_llm(temperature=0.1):
         return ChatAnthropic(model="claude-3-5-sonnet-20241022")
 ```
 
+## Slack Bot Integration Patterns
+
+### Socket Mode Architecture
+
+Product Oracle v2 uses **Slack's Socket Mode** for real-time bidirectional communication without requiring public webhooks.
+
+#### Key Components:
+```python
+# Socket Mode setup with async handler
+app = AsyncApp(
+    token=os.environ.get("SLACK_BOT_TOKEN"),
+    app_token=os.environ.get("SLACK_APP_TOKEN")
+)
+
+handler = AsyncSocketModeHandler(app, os.environ["SLACK_APP_TOKEN"])
+await handler.start_async()
+```
+
+#### Benefits:
+- **No Public URLs**: Works behind firewalls, no webhook setup needed
+- **Real-Time**: WebSocket connection for instant message delivery
+- **Development-Friendly**: Same code works locally and in production
+- **Secure**: No exposed endpoints to protect
+
+### Thread-Based Conversation Pattern
+
+All investigation communication happens within **Slack threads** for organization and context preservation.
+
+#### Thread Management:
+```python
+# Start investigation in thread
+result = await say(
+    text="🔍 Starting investigation...",
+    blocks=create_blocks(query)
+)
+thread_ts = result['ts']  # Use as thread identifier
+
+# All subsequent messages use thread_ts
+await say(
+    thread_ts=thread_ts,
+    text="Progress update..."
+)
+```
+
+#### Benefits:
+- **Organized**: All investigation messages grouped together
+- **Contextual**: Easy to follow conversation flow
+- **Concurrent**: Multiple investigations in same channel don't interfere
+- **Persistent**: Full investigation history preserved
+
+### Async/Sync Bridge Pattern
+
+Bridges **LangGraph's synchronous interrupts** with **Slack's asynchronous messaging** using asyncio queues.
+
+#### Implementation:
+```python
+class ThreadManager:
+    def __init__(self):
+        self.user_inputs: Dict[str, asyncio.Queue] = {}
+        self.waiting_for_input: Set[str] = set()
+    
+    async def provide_user_input(self, thread_ts: str, user_input: str):
+        """Called by Slack message handler"""
+        await self.user_inputs[thread_ts].put(user_input)
+    
+    async def wait_for_input(self, thread_ts: str) -> str:
+        """Called by investigation runner"""
+        return await self.user_inputs[thread_ts].get()
+```
+
+#### Flow:
+1. Investigation encounters LangGraph interrupt
+2. Post formatted message to Slack thread
+3. Mark thread as waiting for input
+4. Investigation awaits on asyncio.Queue.get()
+5. User replies in thread
+6. Message handler detects reply, adds to queue
+7. Investigation resumes with Command(resume=user_input)
+
+### Concurrent Investigation Management
+
+**ThreadManager** enables multiple simultaneous investigations without state conflicts.
+
+#### Tracking Pattern:
+```python
+# Each thread_ts gets independent resources
+self.active_investigations[thread_ts] = asyncio.Event()
+self.user_inputs[thread_ts] = asyncio.Queue()
+
+# Thread-safe state access
+def is_waiting_for_input(self, thread_ts: str) -> bool:
+    return thread_ts in self.waiting_for_input
+```
+
+#### Key Features:
+- **Independent State**: Each investigation has own queue and tracking
+- **No Conflicts**: thread_ts as unique key prevents collisions
+- **Automatic Cleanup**: Resources freed when investigation completes
+- **Timeout Support**: Optional timeout handling for stale investigations
+
+### Rich Message Formatting Pattern
+
+**Slack Block Kit** provides rich, interactive message formatting for all communication.
+
+#### Formatter Organization:
+```python
+# Specialized formatters for each message type
+format_interrupt_message(interrupt_data)  # Handles all interrupt types
+format_context_questions(value)           # Context clarification
+format_plan_approval(value)               # Investigation plan approval
+format_report_review(value)               # Report review with approval
+format_final_report(result)               # Final report with sections
+format_agent_update(agent_name, status)   # Progress updates
+```
+
+#### Block Kit Patterns:
+- **Headers**: Distinctive section headers with emojis
+- **Sections**: Formatted text with markdown support
+- **Dividers**: Visual separation between sections
+- **Context**: Metadata and guidance text
+- **Truncation**: Automatic handling of Slack's 3000 char limit
+
+### PDF Generation Pattern
+
+**ReportLab** integration for professional PDF reports when content exceeds Slack's limits.
+
+#### Automatic Triggering:
+```python
+def should_upload_as_file(result: Dict[str, Any]) -> bool:
+    """Determine if report needs PDF"""
+    final_report = result.get("final_report", "")
+    return len(final_report) > 6000  # Conservative threshold
+```
+
+#### Generation Pipeline:
+```python
+# 1. Parse markdown to ReportLab elements
+elements = _parse_markdown_to_elements(markdown_text)
+
+# 2. Build PDF with custom styling
+doc = SimpleDocTemplate(temp_pdf_path, pagesize=A4)
+doc.build(elements)
+
+# 3. Upload to Slack
+upload_response = await app_client.files_upload_v2(
+    channel=channel,
+    file=temp_pdf_path,
+    thread_ts=thread_ts
+)
+```
+
+#### Markdown Support:
+- **Headers**: H1-H6 with custom styling
+- **Text Formatting**: Bold, italic, inline code
+- **Lists**: Bullet points and numbered lists
+- **Code Blocks**: Syntax highlighted
+- **Emoji**: Hybrid font system (Helvetica + NotoEmoji)
+
+#### Hybrid Font System:
+```python
+# Regular text uses Helvetica
+body_style = ParagraphStyle(
+    'CustomBody',
+    fontName='Helvetica',
+    fontSize=11
+)
+
+# Emojis wrapped with NotoEmoji font tags
+text = wrap_emojis_with_font_tags(text)  # Inline font switching
+```
+
 ## Integration Patterns
 
 ### MCP Server Architecture

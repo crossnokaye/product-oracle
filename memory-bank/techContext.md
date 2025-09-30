@@ -86,11 +86,78 @@ pydantic = ">=2.7.4"                   # Type-safe data validation
 typing-extensions = ">=4.12.2"         # Enhanced type annotations
 ```
 
+#### Slack Bot Integration:
+```toml
+slack-bolt = ">=1.21.4"                # Slack app framework with Socket Mode
+aiohttp = ">=3.11.11"                  # Async HTTP client for Socket Mode
+```
+
+#### PDF Generation:
+```toml
+reportlab = ">=4.4.4"                  # Professional PDF generation
+markdown2 = ">=2.5.4"                  # Markdown to HTML conversion
+pillow = ">=11.3.0"                    # Image processing (reportlab dependency)
+```
+
 #### Development & Observability:
 ```toml
 python-dotenv = ">=1.0.1"             # Environment variable management
 langsmith = ">=0.1.0"                 # Tracing and observability (optional)
 ```
+
+### Slack Bot Architecture
+
+#### Components:
+Product Oracle v2 includes a complete Slack-native frontend interface with 6 major components:
+
+```
+src/
+├── slack_bot.py              # Socket Mode app with slash command handlers
+├── investigation_runner.py   # Async wrapper for LangGraph execution
+├── slack_formatters.py       # Block Kit formatting and PDF generation
+└── utils/
+    ├── thread_manager.py     # Concurrent investigation tracking
+    └── debug_logger.py       # Comprehensive debug logging
+```
+
+#### Slack Bot Core (`src/slack_bot.py`):
+- **Socket Mode**: WebSocket-based real-time connection
+- **Slash Commands**: `/investigate` command handler
+- **Event Handlers**: Thread message monitoring for interrupt responses
+- **App Home**: User guidance and documentation
+- **Background Execution**: Non-blocking asyncio task creation
+
+#### Investigation Runner (`src/investigation_runner.py`):
+- **LangGraph Bridge**: Async wrapper for synchronous graph execution
+- **Interrupt Detection**: Monitors `__interrupt__` in graph results
+- **Resume Logic**: Uses `Command(resume=...)` for continuation
+- **PDF Integration**: Automatic file upload for large reports
+- **Error Handling**: Comprehensive try/catch with Slack notifications
+- **Progress Updates**: Real-time investigation status messages
+
+#### Thread Manager (`src/utils/thread_manager.py`):
+- **Concurrent Tracking**: Dict-based management of active investigations
+- **AsyncIO Queues**: Per-thread input routing
+- **State Management**: Tracks waiting_for_input status
+- **Cleanup**: Automatic resource deallocation
+- **Timeout Support**: Optional timeout handling for stale investigations
+
+#### Slack Formatters (`src/slack_formatters.py`):
+- **Block Kit Formatting**: Rich interactive messages for all scenarios
+- **Interrupt Handlers**: Context questions, plan approval, report review
+- **PDF Generation**: Full ReportLab integration with markdown support
+- **Hybrid Fonts**: Helvetica + NotoEmoji for text and emoji rendering
+- **Smart Routing**: Automatic decision between Slack blocks and PDF upload
+- **File Upload**: Integration with Slack files API
+
+#### Key Features:
+- **Socket Mode Integration**: No webhooks or public URLs required
+- **Thread-Based Communication**: All messages grouped in Slack threads
+- **Concurrent Investigations**: Multiple simultaneous investigations supported
+- **Rich Formatting**: Professional Block Kit messages with sections and dividers
+- **PDF Reports**: Automatic generation for large reports (>6000 chars)
+- **Emoji Support**: NotoEmoji font with text fallbacks
+- **Error Recovery**: Multiple fallback mechanisms for reliability
 
 ### External Integration Architecture
 
@@ -152,9 +219,12 @@ uv run python src/main.py             # Run main investigation system
 # Core AI Services
 ANTHROPIC_API_KEY=your_anthropic_key_here
 
+# Slack Bot Integration (required for Slack interface)
+SLACK_BOT_TOKEN=xoxb-your-bot-token    # Bot User OAuth Token
+SLACK_APP_TOKEN=xapp-your-app-token    # App-Level Token for Socket Mode
+
 # External Service Authentication  
 HUBSPOT_API_KEY=your_hubspot_private_app_token
-SLACK_BOT_TOKEN=your_slack_bot_token
 JIRA_API_TOKEN=your_jira_api_token
 PENDO_API_KEY=your_pendo_integration_key
 
@@ -168,6 +238,18 @@ AWS_REGION=us-west-2                   # Enables Bedrock integration
 DEPLOYMENT_ENV=aws                     # Forces AWS mode
 ```
 
+#### Slack Bot Setup Requirements:
+1. **Slack App Creation**: Create app at api.slack.com/apps
+2. **OAuth Scopes**: Required bot token scopes:
+   - `commands` - For /investigate slash command
+   - `chat:write` - For posting messages
+   - `files:write` - For PDF uploads
+   - `channels:history` - For reading messages in threads
+   - `groups:history` - For private channel access
+3. **Socket Mode**: Enable Socket Mode and generate App-Level Token
+4. **Slash Command**: Configure `/investigate` command (no request URL needed)
+5. **Event Subscriptions**: Subscribe to `message.channels` and `message.groups` events
+
 ### Architecture Patterns
 
 #### Project Structure:
@@ -177,6 +259,9 @@ src/
 ├── main.py                    # Main orchestration graph
 ├── llm_factory.py            # Environment-aware LLM creation
 ├── state_schemas.py          # Unified state and structured models
+├── slack_bot.py              # Slack bot with Socket Mode
+├── investigation_runner.py   # Async LangGraph wrapper
+├── slack_formatters.py       # Block Kit and PDF formatting
 ├── subgraphs/               # 4-phase workflow implementation
 │   ├── brainstorm.py        # Investigation planning
 │   ├── supervisor.py        # Agent orchestration  
@@ -187,11 +272,19 @@ src/
 │   ├── slack_agent.py
 │   ├── jira_agent.py
 │   └── pendo_agent.py
-└── mcp_servers/            # External integration servers
-    ├── hubspot_mcp.py
-    ├── slack_mcp.py
-    ├── jira_mcp.py
-    └── pendo_mcp.py
+├── mcp_servers/            # External integration servers
+│   ├── hubspot_mcp.py
+│   ├── slack_mcp.py
+│   ├── jira_mcp.py
+│   └── pendo_mcp.py
+└── utils/                  # Utility modules
+    ├── thread_manager.py   # Investigation state tracking
+    └── debug_logger.py     # Debug logging utilities
+
+run_slack_bot.py            # Slack bot entry point
+resources/
+└── fonts/                  # PDF emoji font support
+    └── NotoEmoji-Regular.ttf
 ```
 
 #### State Management Philosophy:
@@ -229,6 +322,18 @@ async for event in graph.astream(state, config):
 
 ### Development Workflow
 
+#### Running the Slack Bot:
+```bash
+# Ensure environment variables are set in .env
+# SLACK_BOT_TOKEN and SLACK_APP_TOKEN required
+
+# Run the Slack bot
+uv run python run_slack_bot.py
+
+# Or with direct python
+python run_slack_bot.py
+```
+
 #### Testing Strategy:
 ```bash
 # Individual component testing
@@ -237,6 +342,12 @@ uv run python -m src.agents.hubspot_agent
 
 # Integration testing
 uv run python src/main.py
+
+# Slack bot testing (requires Slack workspace)
+uv run python run_slack_bot.py
+
+# PDF generation testing
+uv run python tests/test_pdf_generation.py
 
 # Agent evaluation (future)
 uv run python -m agentevals --config evaluation_config.yaml
