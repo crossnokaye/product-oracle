@@ -142,6 +142,97 @@ async def run_investigation_with_error_handling(thread_ts: str, channel: str, qu
         )
 
 
+@app.action("approve_plan_button")
+async def handle_approve_plan_button(ack, body, say):
+    """
+    Handle the 'Approve Plan' button click.
+    """
+    # Acknowledge the action immediately
+    await ack()
+    
+    # Extract thread timestamp
+    # Button clicks in threads have thread_ts in the message
+    message = body.get('message', {})
+    thread_ts = message.get('thread_ts') or message.get('ts')
+    
+    logger.info(f"✅ Approve Plan button clicked for thread {thread_ts}")
+    
+    # Check if thread is waiting for input
+    if thread_manager.is_waiting_for_input(thread_ts):
+        try:
+            # Provide the approval text to the thread manager
+            await thread_manager.provide_user_input(
+                thread_ts=thread_ts,
+                user_input="Approve Plan"
+            )
+            
+            logger.info(f"Plan approved for thread {thread_ts}")
+            
+            # Acknowledge receipt
+            await say(
+                thread_ts=thread_ts,
+                text="✅ Plan approved. Continuing investigation..."
+            )
+            
+        except Exception as e:
+            logger.error(f"Error processing plan approval: {str(e)}")
+            await say(
+                thread_ts=thread_ts,
+                text="❌ Error processing your approval. Please try replying with 'approve' in the thread."
+            )
+    else:
+        logger.warning(f"Thread {thread_ts} not waiting for input when approve button clicked")
+        await say(
+            thread_ts=thread_ts,
+            text="⚠️ This investigation is not currently waiting for input. Please start a new investigation."
+        )
+
+
+@app.action("regenerate_plan_button")
+async def handle_regenerate_plan_button(ack, body, say):
+    """
+    Handle the 'Regenerate Investigation Plan' button click.
+    """
+    # Acknowledge the action immediately
+    await ack()
+    
+    # Extract thread timestamp
+    message = body.get('message', {})
+    thread_ts = message.get('thread_ts') or message.get('ts')
+    
+    logger.info(f"🔄 Regenerate Plan button clicked for thread {thread_ts}")
+    
+    # Check if thread is waiting for input
+    if thread_manager.is_waiting_for_input(thread_ts):
+        try:
+            # Provide the regenerate text to the thread manager
+            await thread_manager.provide_user_input(
+                thread_ts=thread_ts,
+                user_input="Regenerate Investigation Plan"
+            )
+            
+            logger.info(f"Plan regeneration requested for thread {thread_ts}")
+            
+            # Acknowledge receipt
+            await say(
+                thread_ts=thread_ts,
+                text="🔄 Regenerating investigation plan..."
+            )
+            
+        except Exception as e:
+            logger.error(f"Error processing plan regeneration: {str(e)}")
+            await say(
+                thread_ts=thread_ts,
+                text="❌ Error processing your request. Please try replying with 'regenerate' in the thread."
+            )
+    else:
+        logger.warning(f"Thread {thread_ts} not waiting for input when regenerate button clicked")
+        await say(
+            thread_ts=thread_ts,
+            text="⚠️ This investigation is not currently waiting for input. Please start a new investigation."
+        )
+
+
 @app.event("message")
 async def handle_thread_message(event, say):
     """

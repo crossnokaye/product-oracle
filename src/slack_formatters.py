@@ -254,11 +254,40 @@ def format_plan_approval(interrupt_value: Dict[str, Any]) -> List[Dict[str, Any]
         })
     
     blocks.append({"type": "divider"})
+    
+    # Add quick reply buttons
+    blocks.append({
+        "type": "actions",
+        "elements": [
+            {
+                "type": "button",
+                "text": {
+                    "type": "plain_text",
+                    "text": "✅ Approve Plan",
+                    "emoji": True
+                },
+                "value": "approve_plan",
+                "action_id": "approve_plan_button",
+                "style": "primary"
+            },
+            {
+                "type": "button",
+                "text": {
+                    "type": "plain_text",
+                    "text": "🔄 Regenerate Investigation Plan",
+                    "emoji": True
+                },
+                "value": "regenerate_plan",
+                "action_id": "regenerate_plan_button"
+            }
+        ]
+    })
+    
     blocks.append({
         "type": "context",
         "elements": [{
             "type": "mrkdwn",
-            "text": "_✅ Reply 'approve' to proceed or provide feedback for changes_"
+            "text": "_💡 Click a button above or reply in the thread with your feedback_"
         }]
     })
     
