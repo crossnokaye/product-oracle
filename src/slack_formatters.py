@@ -14,9 +14,84 @@ from reportlab.lib.units import inch
 from reportlab.lib.colors import HexColor
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.platypus.tableofcontents import TableOfContents
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 import re
 
 logger = logging.getLogger(__name__)
+
+# Global flag to track if emoji font is available
+_EMOJI_FONT_AVAILABLE = None
+_EMOJI_FONT_NAME = 'NotoEmoji'
+
+# Emoji replacement map for PDF rendering
+EMOJI_REPLACEMENTS = {
+    '✅': '[✓]',
+    '❌': '[✗]',
+    '⚠️': '[!]',
+    '🎯': '[TARGET]',
+    '📊': '[CHART]',
+    '📈': '[TRENDING UP]',
+    '📉': '[TRENDING DOWN]',
+    '💡': '[IDEA]',
+    '🔍': '[SEARCH]',
+    '📋': '[CLIPBOARD]',
+    '📁': '[FOLDER]',
+    '📝': '[MEMO]',
+    '✨': '[SPARKLES]',
+    '🎉': '[CELEBRATION]',
+    '🏢': '[BUILDING]',
+    '👥': '[PEOPLE]',
+    '🤖': '[ROBOT]',
+    '💬': '[CHAT]',
+    '⏳': '[HOURGLASS]',
+    '🔧': '[WRENCH]',
+    '❄️': '[SNOWFLAKE]',
+    '💨': '[WIND]',
+    '📅': '[CALENDAR]',
+    '⬜': '[ ]',
+    '☑️': '[✓]',
+}
+
+def replace_emojis_for_pdf(text: str) -> str:
+    """Replace emojis with text equivalents for PDF rendering (fallback only)."""
+    for emoji, replacement in EMOJI_REPLACEMENTS.items():
+        text = text.replace(emoji, replacement)
+    return text
+
+
+def wrap_emojis_with_font_tags(text: str) -> str:
+    """
+    Wrap emoji characters with NotoEmoji font tags for proper rendering.
+    Regular text stays in Helvetica, emojis use NotoEmoji.
+    """
+    import re
+    
+    # Define comprehensive emoji unicode ranges
+    emoji_pattern = re.compile(
+        "["
+        "\U0001F600-\U0001F64F"  # Emoticons
+        "\U0001F300-\U0001F5FF"  # Miscellaneous Symbols and Pictographs
+        "\U0001F680-\U0001F6FF"  # Transport and Map Symbols
+        "\U0001F1E0-\U0001F1FF"  # Flags
+        "\U00002600-\U000027BF"  # Miscellaneous Symbols
+        "\U0001F900-\U0001F9FF"  # Supplemental Symbols and Pictographs
+        "\U0001FA00-\U0001FA6F"  # Chess Symbols
+        "\U0001FA70-\U0001FAFF"  # Symbols and Pictographs Extended-A
+        "\U00002700-\U000027BF"  # Dingbats
+        "\U0001F018-\U0001F270"  # Various asian characters
+        "\U0000FE00-\U0000FE0F"  # Variation Selectors
+        "\U0001F200-\U0001F251"  # Enclosed characters
+        "]+",
+        flags=re.UNICODE
+    )
+    
+    # Wrap each emoji with font tag
+    def replace_emoji(match):
+        emoji = match.group(0)
+        return f'<font name="NotoEmoji">{emoji}</font>'
+    
+    return emoji_pattern.sub(replace_emoji, text)
 
 
 def format_interrupt_message(interrupt_data) -> List[Dict[str, Any]]:
@@ -608,18 +683,74 @@ def format_investigation_summary(
     return blocks
 
 
+def _get_emoji_font_name():
+    """Get the name of the emoji font if available, otherwise return standard font."""
+    global _EMOJI_FONT_AVAILABLE
+    
+    if _EMOJI_FONT_AVAILABLE is None:
+        # Try to register emoji font on first use
+        try:
+            emoji_font_path = os.path.join(os.path.dirname(__file__), '..', 'resources', 'fonts', 'NotoEmoji-Regular.ttf')
+            if os.path.exists(emoji_font_path):
+                emoji_font = TTFont(_EMOJI_FONT_NAME, emoji_font_path)
+                pdfmetrics.registerFont(emoji_font)
+                _EMOJI_FONT_AVAILABLE = True
+                logger.info(f"Successfully registered {_EMOJI_FONT_NAME} font for emoji support")
+            else:
+                _EMOJI_FONT_AVAILABLE = False
+                logger.warning(f"Emoji font not found at {emoji_font_path} - using text equivalents")
+        except Exception as e:
+            _EMOJI_FONT_AVAILABLE = False
+            logger.warning(f"Failed to register emoji font: {e} - using text equivalents")
+    
+    return _EMOJI_FONT_NAME if _EMOJI_FONT_AVAILABLE else 'Helvetica'
+
+
+def _process_inline_formatting(text: str, emoji_font_available: bool) -> str:
+    """
+    Process all inline formatting including bold, italic, code, and emoji wrapping.
+    This is a centralized function to ensure consistent formatting everywhere.
+    """
+    # Bold text
+    text = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', text)
+    # Italic text
+    text = re.sub(r'\*(.*?)\*', r'<i>\1</i>', text)
+    # Inline code
+    text = re.sub(r'`(.*?)`', r'<font name="Courier" size="9" backColor="#f1f5f9">\1</font>', text)
+    
+    # Wrap emojis with font tags if emoji font is available
+    if emoji_font_available:
+        text = wrap_emojis_with_font_tags(text)
+    
+    return text
+
+
 def _parse_markdown_to_elements(markdown_text: str):
-    """Parse markdown text into ReportLab elements."""
+    """Parse markdown text into ReportLab elements with hybrid font support."""
+    # Register emoji font (will set global flag)
+    emoji_font_available = _get_emoji_font_name() == 'NotoEmoji'
+    
+    # Log emoji font status for debugging
+    logger.info(f"Emoji font available: {emoji_font_available}")
+    
+    # If emoji font is not available, fall back to text equivalents
+    if not emoji_font_available:
+        markdown_text = replace_emojis_for_pdf(markdown_text)
+        logger.info("Using emoji text equivalents (no emoji font)")
+    else:
+        logger.info("Using NotoEmoji font for emoji rendering")
+    
     styles = getSampleStyleSheet()
     
-    # Define custom styles
+    # Define custom styles using Helvetica as base (emoji handled inline)
     title_style = ParagraphStyle(
         'CustomTitle',
         parent=styles['Heading1'],
         fontSize=24,
         textColor=HexColor('#1a365d'),
         spaceAfter=20,
-        spaceBefore=10
+        spaceBefore=10,
+        fontName='Helvetica-Bold'
     )
     
     heading_style = ParagraphStyle(
@@ -628,7 +759,8 @@ def _parse_markdown_to_elements(markdown_text: str):
         fontSize=16,
         textColor=HexColor('#2d3748'),
         spaceAfter=12,
-        spaceBefore=18
+        spaceBefore=18,
+        fontName='Helvetica-Bold'
     )
     
     subheading_style = ParagraphStyle(
@@ -637,7 +769,38 @@ def _parse_markdown_to_elements(markdown_text: str):
         fontSize=14,
         textColor=HexColor('#4a5568'),
         spaceAfter=8,
-        spaceBefore=12
+        spaceBefore=12,
+        fontName='Helvetica-Bold'
+    )
+    
+    h4_style = ParagraphStyle(
+        'CustomH4',
+        parent=styles['Heading3'],
+        fontSize=12,
+        textColor=HexColor('#4a5568'),
+        spaceAfter=6,
+        spaceBefore=10,
+        fontName='Helvetica-Bold'
+    )
+    
+    h5_style = ParagraphStyle(
+        'CustomH5',
+        parent=styles['Normal'],
+        fontSize=11,
+        textColor=HexColor('#4a5568'),
+        spaceAfter=4,
+        spaceBefore=8,
+        fontName='Helvetica-Bold'
+    )
+    
+    h6_style = ParagraphStyle(
+        'CustomH6',
+        parent=styles['Normal'],
+        fontSize=10,
+        textColor=HexColor('#718096'),
+        spaceAfter=4,
+        spaceBefore=6,
+        fontName='Helvetica-Bold'
     )
     
     body_style = ParagraphStyle(
@@ -647,6 +810,7 @@ def _parse_markdown_to_elements(markdown_text: str):
         textColor=HexColor('#333333'),
         spaceAfter=8,
         alignment=0,  # Left align
+        fontName='Helvetica'
     )
     
     code_style = ParagraphStyle(
@@ -656,7 +820,8 @@ def _parse_markdown_to_elements(markdown_text: str):
         textColor=HexColor('#333333'),
         backColor=HexColor('#f1f5f9'),
         leftIndent=10,
-        spaceAfter=8
+        spaceAfter=8,
+        fontName='Courier'  # Keep Courier for code blocks
     )
     
     elements = []
@@ -679,32 +844,71 @@ def _parse_markdown_to_elements(markdown_text: str):
             elements.append(Paragraph(line or ' ', code_style))
             continue
         
-        # Handle headers
+        # Handle headers - apply ALL inline formatting
         if line.startswith('# '):
             if current_paragraph:
-                elements.append(Paragraph(' '.join(current_paragraph), body_style))
+                text = ' '.join(current_paragraph)
+                text = _process_inline_formatting(text, emoji_font_available)
+                elements.append(Paragraph(text, body_style))
                 current_paragraph = []
-            elements.append(Paragraph(line[2:], title_style))
+            text = _process_inline_formatting(line[2:], emoji_font_available)
+            elements.append(Paragraph(text, title_style))
             elements.append(Spacer(1, 6))
             
         elif line.startswith('## '):
             if current_paragraph:
-                elements.append(Paragraph(' '.join(current_paragraph), body_style))
+                text = ' '.join(current_paragraph)
+                text = _process_inline_formatting(text, emoji_font_available)
+                elements.append(Paragraph(text, body_style))
                 current_paragraph = []
-            elements.append(Paragraph(line[3:], heading_style))
+            text = _process_inline_formatting(line[3:], emoji_font_available)
+            elements.append(Paragraph(text, heading_style))
             
         elif line.startswith('### '):
             if current_paragraph:
-                elements.append(Paragraph(' '.join(current_paragraph), body_style))
+                text = ' '.join(current_paragraph)
+                text = _process_inline_formatting(text, emoji_font_available)
+                elements.append(Paragraph(text, body_style))
                 current_paragraph = []
-            elements.append(Paragraph(line[4:], subheading_style))
+            text = _process_inline_formatting(line[4:], emoji_font_available)
+            elements.append(Paragraph(text, subheading_style))
             
-        # Handle bullet points
+        elif line.startswith('#### '):
+            if current_paragraph:
+                text = ' '.join(current_paragraph)
+                text = _process_inline_formatting(text, emoji_font_available)
+                elements.append(Paragraph(text, body_style))
+                current_paragraph = []
+            text = _process_inline_formatting(line[5:], emoji_font_available)
+            elements.append(Paragraph(text, h4_style))
+            
+        elif line.startswith('##### '):
+            if current_paragraph:
+                text = ' '.join(current_paragraph)
+                text = _process_inline_formatting(text, emoji_font_available)
+                elements.append(Paragraph(text, body_style))
+                current_paragraph = []
+            text = _process_inline_formatting(line[6:], emoji_font_available)
+            elements.append(Paragraph(text, h5_style))
+            
+        elif line.startswith('###### '):
+            if current_paragraph:
+                text = ' '.join(current_paragraph)
+                text = _process_inline_formatting(text, emoji_font_available)
+                elements.append(Paragraph(text, body_style))
+                current_paragraph = []
+            text = _process_inline_formatting(line[7:], emoji_font_available)
+            elements.append(Paragraph(text, h6_style))
+            
+        # Handle bullet points - apply ALL inline formatting
         elif line.startswith('- ') or line.startswith('* '):
             if current_paragraph:
-                elements.append(Paragraph(' '.join(current_paragraph), body_style))
+                text = ' '.join(current_paragraph)
+                text = _process_inline_formatting(text, emoji_font_available)
+                elements.append(Paragraph(text, body_style))
                 current_paragraph = []
             bullet_text = f"• {line[2:]}"
+            bullet_text = _process_inline_formatting(bullet_text, emoji_font_available)
             bullet_style = ParagraphStyle(
                 'Bullet',
                 parent=body_style,
@@ -713,12 +917,15 @@ def _parse_markdown_to_elements(markdown_text: str):
             )
             elements.append(Paragraph(bullet_text, bullet_style))
             
-        # Handle numbered lists
+        # Handle numbered lists - apply ALL inline formatting
         elif re.match(r'^\d+\. ', line):
             if current_paragraph:
-                elements.append(Paragraph(' '.join(current_paragraph), body_style))
+                text = ' '.join(current_paragraph)
+                text = _process_inline_formatting(text, emoji_font_available)
+                elements.append(Paragraph(text, body_style))
                 current_paragraph = []
-            elements.append(Paragraph(line, body_style))
+            text = _process_inline_formatting(line, emoji_font_available)
+            elements.append(Paragraph(text, body_style))
             
         # Handle empty lines
         elif line == '':
@@ -727,22 +934,15 @@ def _parse_markdown_to_elements(markdown_text: str):
                 current_paragraph = []
             elements.append(Spacer(1, 6))
             
-        # Regular text
+        # Regular text - apply ALL inline formatting
         else:
-            # Process inline formatting
-            processed_line = line
-            # Bold text
-            processed_line = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', processed_line)
-            # Italic text
-            processed_line = re.sub(r'\*(.*?)\*', r'<i>\1</i>', processed_line)
-            # Inline code
-            processed_line = re.sub(r'`(.*?)`', r'<font name="Courier" size="9" backColor="#f1f5f9">\1</font>', processed_line)
-            
+            processed_line = _process_inline_formatting(line, emoji_font_available)
             current_paragraph.append(processed_line)
     
-    # Handle any remaining paragraph
+    # Handle any remaining paragraph - apply ALL inline formatting
     if current_paragraph:
-        elements.append(Paragraph(' '.join(current_paragraph), body_style))
+        paragraph_text = ' '.join(current_paragraph)
+        elements.append(Paragraph(paragraph_text, body_style))
     
     return elements
 
@@ -782,46 +982,9 @@ async def upload_report_as_file(
             bottomMargin=1*inch
         )
         
-        styles = getSampleStyleSheet()
         elements = []
         
-        # Add header
-        title_style = ParagraphStyle(
-            'Title',
-            parent=styles['Title'],
-            fontSize=20,
-            textColor=HexColor('#1a365d'),
-            alignment=1,  # Center align
-            spaceAfter=30
-        )
-        
-        elements.append(Paragraph(result.get("investigation_title", "Product Oracle Investigation Report"), title_style))
-        
-        # Add metadata box
-        metadata_data = [
-            ["Generated:", __import__('datetime').datetime.now().strftime('%Y-%m-%d %H:%M:%S')],
-            ["Objective:", result.get("investigation_objective", "N/A")],
-            ["Data Sources:", ", ".join([agent.upper() for agent in result.get("selected_agents", [])])]
-        ]
-        
-        metadata_table = Table(metadata_data, colWidths=[2*inch, 4*inch])
-        metadata_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), HexColor('#f0f8f4')),
-            ('TEXTCOLOR', (0, 0), (-1, -1), HexColor('#333333')),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, HexColor('#e2e8f0')),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ]))
-        
-        elements.append(metadata_table)
-        elements.append(Spacer(1, 20))
-        
-        # Parse markdown content and add to elements
+        # Parse markdown content and add to elements (no redundant header)
         markdown_elements = _parse_markdown_to_elements(report_content)
         elements.extend(markdown_elements)
         

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="profile" href="https://gmpg.org/xfn/11">
+<link rel="pingback" href="https://dn-works.com/xmlrpc.php">
+
+<title>Page not found &#8211; DN-Works</title>
+<meta name='robots' content='max-image-preview:large' />
+	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
+	<link rel='dns-prefetch' href='//fonts.googleapis.com' />
+<link rel="alternate" type="application/rss+xml" title="DN-Works &raquo; Feed" href="https://dn-works.com/feed/" />
+<link rel="alternate" type="application/rss+xml" title="DN-Works &raquo; Comments Feed" href="https://dn-works.com/comments/feed/" />
+<script type="text/javascript">
+/* <![CDATA[ */
+window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/15.1.0\/72x72\/","ext":".png","svgUrl":"https:\/\/s.w.org\/images\/core\/emoji\/15.1.0\/svg\/","svgExt":".svg","source":{"concatemoji":"https:\/\/dn-works.com\/wp-includes\/js\/wp-emoji-release.min.js?ver=6.8.1"}};
+/*! This file is auto-generated */
+!function(i,n){var o,s,e;function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(o,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data),r=(e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0),new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data));return t.every(function(e,t){return e===r[t]})}function u(e,t,n){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\uddfa\ud83c\uddf3","\ud83c\uddfa\u200b\ud83c\uddf3")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!n(e,"\ud83d\udc26\u200d\ud83d\udd25","\ud83d\udc26\u200b\ud83d\udd25")}return!1}function f(e,t,n){var r="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):i.createElement("canvas"),a=r.getContext("2d",{willReadFrequently:!0}),o=(a.textBaseline="top",a.font="600 32px Arial",{});return e.forEach(function(e){o[e]=t(a,e,n)}),o}function t(e){var t=i.createElement("script");t.src=e,t.defer=!0,i.head.appendChild(t)}"undefined"!=typeof Promise&&(o="wpEmojiSettingsSupports",s=["flag","emoji"],n.supports={everything:!0,everythingExceptFlag:!0},e=new Promise(function(e){i.addEventListener("DOMContentLoaded",e,{once:!0})}),new Promise(function(t){var n=function(){try{var e=JSON.parse(sessionStorage.getItem(o));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(s),u.toString(),p.toString()].join(",")+"));",r=new Blob([e],{type:"text/javascript"}),a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=function(e){c(n=e.data),a.terminate(),t(n)})}catch(e){}c(n=f(s,u,p))}t(n)}).then(function(e){for(var t in e)n.supports[t]=e[t],n.supports.everything=n.supports.everything&&n.supports[t],"flag"!==t&&(n.supports.everythingExceptFlag=n.supports.everythingExceptFlag&&n.supports[t]);n.supports.everythingExceptFlag=n.supports.everythingExceptFlag&&!n.supports.flag,n.DOMReady=!1,n.readyCallback=function(){n.DOMReady=!0}}).then(function(){return e}).then(function(){var e;n.supports.everything||(n.readyCallback(),(e=n.source||{}).concatemoji?t(e.concatemoji):e.wpemoji&&e.twemoji&&(t(e.twemoji),t(e.wpemoji)))}))}((window,document),window._wpemojiSettings);
+/* ]]> */
+</script>
+<link rel='stylesheet' id='scap.flashblock-css' href='https://dn-works.com/wp-content/plugins/compact-wp-audio-player/css/flashblock.css?ver=6.8.1' type='text/css' media='all' />
+<link rel='stylesheet' id='scap.player-css' href='https://dn-works.com/wp-content/plugins/compact-wp-audio-player/css/player.css?ver=6.8.1' type='text/css' media='all' />
+<style id='wp-emoji-styles-inline-css' type='text/css'>
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+</style>
+<link rel='stylesheet' id='wp-block-library-css' href='https://dn-works.com/wp-includes/css/dist/block-library/style.min.css?ver=6.8.1' type='text/css' media='all' />
+<style id='classic-theme-styles-inline-css' type='text/css'>
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+</style>
+<style id='global-styles-inline-css' type='text/css'>
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgba(255, 255, 255, 1), 6px 6px rgba(0, 0, 0, 1);--wp--preset--shadow--crisp: 6px 6px 0px rgba(0, 0, 0, 1);}:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+</style>
+<link rel='stylesheet' id='plyr-css-css' href='https://dn-works.com/wp-content/plugins/easy-video-player/lib/plyr.css?ver=6.8.1' type='text/css' media='all' />
+<link rel='stylesheet' id='juno-style-css' href='https://dn-works.com/wp-content/themes/juno/style.css?ver=6.8.1' type='text/css' media='all' />
+<link rel='stylesheet' id='google-font-primary-css' href='//fonts.googleapis.com/css?family=Montserrat%3A400%2C700&#038;ver=1.1.5' type='text/css' media='all' />
+<link rel='stylesheet' id='google-font-body-css' href='//fonts.googleapis.com/css?family=Lato%3A100%2C300%2C400%2C700%2C900%2C300italic%2C400italic&#038;ver=1.1.5' type='text/css' media='all' />
+<link rel='stylesheet' id='bootstrap-css' href='https://dn-works.com/wp-content/themes/juno/inc/css/bootstrap.min.css?ver=1.1.5' type='text/css' media='all' />
+<link rel='stylesheet' id='animate-css' href='https://dn-works.com/wp-content/themes/juno/inc/css/animate.min.css?ver=1.1.5' type='text/css' media='all' />
+<link rel='stylesheet' id='font-awesome-css' href='https://dn-works.com/wp-content/themes/juno/inc/css/font-awesome.min.css?ver=1.1.5' type='text/css' media='all' />
+<link rel='stylesheet' id='slicknav-css' href='https://dn-works.com/wp-content/themes/juno/inc/css/slicknav.min.css?ver=1.1.5' type='text/css' media='all' />
+<link rel='stylesheet' id='camera-css' href='https://dn-works.com/wp-content/themes/juno/inc/css/camera.css?ver=1.1.5' type='text/css' media='all' />
+<link rel='stylesheet' id='juno-main-style-css' href='https://dn-works.com/wp-content/themes/juno/inc/css/style.css?ver=1.1.5' type='text/css' media='all' />
+<script type="text/javascript" src="https://dn-works.com/wp-content/plugins/compact-wp-audio-player/js/soundmanager2-nodebug-jsmin.js?ver=6.8.1" id="scap.soundmanager2-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1" id="jquery-core-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1" id="jquery-migrate-js"></script>
+<script type="text/javascript" id="plyr-js-js-extra">
+/* <![CDATA[ */
+var easy_video_player = {"plyr_iconUrl":"https:\/\/dn-works.com\/wp-content\/plugins\/easy-video-player\/lib\/plyr.svg","plyr_blankVideo":"https:\/\/dn-works.com\/wp-content\/plugins\/easy-video-player\/lib\/blank.mp4"};
+/* ]]> */
+</script>
+<script type="text/javascript" src="https://dn-works.com/wp-content/plugins/easy-video-player/lib/plyr.js?ver=6.8.1" id="plyr-js-js"></script>
+<link rel="https://api.w.org/" href="https://dn-works.com/wp-json/" /><meta name="generator" content="WordPress 6.8.1" />
+
+    <style type="text/css">
+        
+        /* ---------- FONT SIZES ---------- */
+        
+        body {
+            font-size: 14px; 
+        }
+                
+        #site-branding a {
+            font-size: 36px; 
+        }
+        
+        ul#primary-menu > li > a,
+        .slicknav_nav a {
+            font-size: 10px; 
+        }
+        
+        header#masthead img.custom-logo { 
+            max-height: 75px;
+        }
+        
+        /* ---------- FONT FAMILIES ---------- */
+        
+        h1,h2,h3,h4,h5,h6,
+        a.accent-button,
+        #site-branding a,
+        ul#primary-menu > li.menu-item,
+        .slicknav_nav a,
+        .camera_caption a,
+        #subscribe-module input[type="submit"],
+        #single-page-container nav.navigation.post-navigation a,
+        #single-post-container nav.navigation.post-navigation a,
+        #comments p.logged-in-as, #comments p.logged-in-as a,
+        #comments p.comment-form-comment label,
+        #comments input[type="submit"],
+        input.search-submit,
+        .error-404 input.search-submit,
+        #comments .comment-body .reply,
+        span.edit-link a {
+            font-family: Montserrat, sans-serif;
+        }
+        
+        body {
+            font-family: Lato, sans-serif;
+        }
+        
+        /* ---------- THEME COLORS ---------- */
+        
+                
+        /* --- JUMBOTRON TINT --- */
+        #jumbotron-section .camera_overlayer {
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        /* --- DARK COLOR --- */
+        header#masthead,
+        .camera_wrap .camera_pag .camera_pag_ul li.cameracurrent > span,
+        footer#colophon #footer-sidebar-wrapper,
+        footer #footer-widget-area .widget_categories ul li a,
+        #subscribe-module .widget_calendar table th {
+            background-color: #0b0077;
+        }
+        ul.slicknav_nav ul.sub-menu li a,
+        ul#primary-menu > li.menu-item > ul.sub-menu > li a,
+        ul#primary-menu > li.menu-item.current-menu-item > a,
+        #about-section #about-primary,
+        .juno-blog-content .blog-roll-item .inner h3.post-title a,
+        #single-page-container nav.navigation.post-navigation a,
+        #single-post-container nav.navigation.post-navigation a,
+        #comments p.logged-in-as, #comments p.logged-in-as a,
+        footer .widget_calendar table td,
+        #subscribe-module .widget_calendar table caption,
+        #subscribe-module .widget_calendar table td {
+            color: #0b0077;
+        }
+        .widgettitle,
+        .widget-title,
+        #front-page-blog div#frontpage-page .entry-title,
+        .front-page-widget h6.feature-title,
+        .sidebar-container h6.feature-title {
+            border-bottom: #333;
+        }
+        
+        footer .widget_calendar table th,
+        footer .widget_calendar table td {
+            border-color: #0b0077;
+        }
+        
+        /* --- PRIMARY COLOR --- */
+        div#site-navigation,
+        .camera_wrap .camera_pag .camera_pag_ul li:hover > span,
+        div#subscribe-module,
+        #blog-title-box,
+        #comments input[type="submit"],
+        div#social-module,
+        div.social-bubble,
+        .pagination-links .page-numbers.current,
+        #subscribe-module .widget_categories ul li a,
+        .widget_calendar table th,
+        div#single-title-box.no-header-img,
+        .widget_juno-recent-articles-widget .related-article-title,
+        nav.posts-navigation .nav-links a,
+        #comments .comment-body .reply {
+            background-color: #00aeff;
+        }
+        ul#primary-menu > li.menu-item > ul.sub-menu > li a:hover,
+        .juno-blog-content .blog-roll-item .post-category a,
+        div.social-bubble:hover i,
+        div#footer-widget-area a,
+        .widget_calendar table a,
+        .widget_calendar caption,
+        footer .widget_calendar caption,
+        .widget a:hover {
+            color: #00aeff;
+        }
+        footer#colophon #footer-sidebar-wrapper {
+            border-top: 15px solid #00aeff;
+        }
+        div#single-title-box {
+            background-color: rgba(0,174,255,0.75);
+        }
+        #subscribe-module .widget_calendar table th,
+        #subscribe-module .widget_calendar table td {
+            border-color: #00aeff;
+        }
+        
+        /* --- ACCENT COLOR --- */
+        a.accent-button,
+        #subscribe-module input[type="submit"],
+        input.search-submit,
+        .error-404 input.search-submit {
+            background-color: #ffaa00;
+        }
+        input.search-field,
+        .error-404 input.search-field,
+        .error-404 input.search-submit {
+            border: thin solid #ffaa00;
+        }
+        input.search-submit {
+            border: thin solid #ffaa00 !important;
+        }
+        hr.accent-divider {
+            border-color: #ffaa00;
+        }
+    
+        /* --- JUMBOTRON TITLE --- */
+        #jumbotron-section .camera_caption a {
+            font-size: 28px;
+            color: #ffffff; 
+        }
+
+        /* --- JUMBOTRON CONTENT --- */
+        #jumbotron-section .camera_caption p.slide-content {
+            font-size: 18px;
+        }
+ 
+        /* --- BLOG ROLL HOVER TAB COLOR --- */
+        .juno-blog-content .blog-roll-item .inner .image-corner {
+            border-color: transparent transparent #ffc859 transparent;
+        }
+        .juno-blog-content .blog-roll-item .inner i.icon {
+            color: #ffffff;
+        }
+
+        /* --- BLOG ROLL MASONRY COLUMNS --- */
+        .grid-sizer,
+        .blog-roll-item { 
+            width: 48%; 
+        }
+        
+        /* --- BLOG ROLL TYPOGRAPHY  --- */
+        .juno-blog-content .blog-roll-item .inner h3.post-title { 
+            font-size: 16px;
+        }
+        .blog-roll-item .post-content { 
+            font-size: 14px;
+        }
+        .juno-blog-content .blog-roll-item .post-category a,
+        .blog-roll-item h5.post-meta { 
+            font-size: 12px;
+        }
+        
+        /* --- SINGLE POST TYPOGRAPHY  --- */
+        div#single-title-box .entry-title { 
+            font-size: 24px;
+        }
+        #single-post-container .entry-content,
+        #single-page-container .entry-content { 
+            font-size: 14px;
+        }
+        div#single-title-box .post-meta { 
+            font-size: 10px;
+        }
+        
+        
+        
+        
+    </style>
+    
+        
+    <script type="text/javascript">
+    
+        jQuery(document).ready( function( $ ) {
+            
+            /*
+            * Handle Blog Roll Masonry
+            */
+            function doMasonry() {
+
+                var $grid = $( "#masonry-blog-wrapper" ).imagesLoaded(function () {
+                    $grid.masonry({
+                        itemSelector: '.blog-roll-item',
+                        columnWidth: '.grid-sizer',
+                        percentPosition: true,
+                        gutter: '.gutter-sizer',
+                        transitionDuration: '.75s'
+                    });
+                });
+
+                
+                    if ( $( window ).width() >= 768 ) {
+
+                        $('.juno-blog-content .gutter-sizer').css('width', '2%');
+                        $('.juno-blog-content .grid-sizer').css('width', '48%');
+                        $('.juno-blog-content .blog-roll-item').css('width', '48%');
+
+                    } else {
+
+                        $('.juno-blog-content .gutter-sizer').css('width', '0%');
+                        $('.juno-blog-content .grid-sizer').css('width', '100%');
+                        $('.juno-blog-content .blog-roll-item').css('width', '100%');
+
+                    }
+
+                
+            }
+
+            /**
+            * Call Masonry on window resize and load
+            */
+            $( window ).resize( function() {
+                doMasonry();
+            });
+            doMasonry();
+            
+                        
+                /**
+                * Blog Roll Tab Hover Effect
+                */
+                $( '.blog-roll-item article').mouseenter( function() {
+
+                    $( this ).find( '.inner .image-corner' ).stop().animate({
+                        borderWidth: "0 0 60px 60px"
+                    }, 200 );
+
+                    $( this ).find( '.inner .icon' ).stop().animate({
+                        fontSize: "14px",
+                        opacity: "1" 
+                    }, 400 );
+
+                }).mouseleave( function() {
+
+                    $( this ).find( '.inner .icon' ).stop().animate({
+                        fontSize: "0px",
+                        opacity: "0"
+                    }, 200 );
+
+                    $( this ).find( '.inner .image-corner' ).stop().animate({
+                        borderWidth: "0 0 0 0"
+                    }, 400 );
+
+                });
+                
+                        
+                        
+            /*
+            * Initialize the homepage slider module (only if the element exists on the page)
+            */
+            if ( $( "#camera_slider" ).length ) {
+                
+                var viewport_height = $(window).height(),
+                    header_height = $( 'header#masthead' ).height(),
+                    jumbotron_height = null;
+                
+                if ( $(window).width() > 767 ) {
+                    jumbotron_height = viewport_height - header_height + 'px';
+                } else {
+                    jumbotron_height = 300 + 'px';
+                }
+                
+                $('#jumbotron-section').animate({
+                    height: jumbotron_height
+                });
+                
+                $( "#camera_slider" ).camera({ 
+                    height: jumbotron_height,
+                    hover: true,
+                    transPeriod: 1000,
+                    time: 4300,
+                    fx: 'simpleFade',
+                    pagination: false,
+                    playPause: false,
+                    loader: 'none',
+                    navigation: false,
+                    autoAdvance: false,
+                    mobileAutoAdvance: false,
+                });
+
+            }
+            
+        });
+    
+    </script>
+    
+<link rel="icon" href="https://dn-works.com/wp-content/uploads/2024/09/cropped-cropped-DNW-Logo-32x32.jpg" sizes="32x32" />
+<link rel="icon" href="https://dn-works.com/wp-content/uploads/2024/09/cropped-cropped-DNW-Logo-192x192.jpg" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://dn-works.com/wp-content/uploads/2024/09/cropped-cropped-DNW-Logo-180x180.jpg" />
+<meta name="msapplication-TileImage" content="https://dn-works.com/wp-content/uploads/2024/09/cropped-cropped-DNW-Logo-270x270.jpg" />
+		<style type="text/css" id="wp-custom-css">
+			.plyr__control svg {
+display: none;
+}
+#container {
+margin-top: -40px;
+}
+#container {
+margin-bottom: -25px;
+}
+.nav-previous {
+    display: none;
+}
+.nav-next {
+    display: none;
+}		</style>
+		</head>
+
+<body data-rsssl=1 class="error404 wp-custom-logo wp-theme-juno hfeed">
+<div id="page" class="site">
+    
+    <a class="skip-link screen-reader-text" href="#main">Skip to content</a>
+
+    <header id="masthead" class="site-header" role="banner" style=height:150px>
+           
+        <div class="container-fluid">
+            
+            <div class="row">
+           
+                <div id="site-branding" class="col-sm-12" style=padding-bottom:5px>
+                
+                    <a href="https://dn-works.com/" class="custom-logo-link" rel="home"><img width="302" height="300" src="https://dn-works.com/wp-content/uploads/2024/09/cropped-DNW-Logo.jpg" class="custom-logo" alt="DN-Works" decoding="async" fetchpriority="high" srcset="https://dn-works.com/wp-content/uploads/2024/09/cropped-DNW-Logo.jpg 302w, https://dn-works.com/wp-content/uploads/2024/09/cropped-DNW-Logo-300x298.jpg 300w, https://dn-works.com/wp-content/uploads/2024/09/cropped-DNW-Logo-150x150.jpg 150w" sizes="(max-width: 302px) 100vw, 302px" /></a>
+                    <div id="slicknav-menu-toggle">
+
+                        <i class="fa fa-bars"></i>
+
+                    </div>
+                    
+                </div>
+                
+                <div id="site-navigation" class="col-sm-12">
+                   
+                    <nav class="main-nav main-navigation">
+
+                        
+                            <div class="menu-menu-1-container"><ul id="primary-menu" class="menu"><li id="menu-item-891" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-891"><a href="https://dn-works.com/">Home</a></li>
+<li id="menu-item-1155" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1155"><a href="https://dn-works.com/ufas/">UFAS</a></li>
+<li id="menu-item-1118" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-1118"><a href="https://dn-works.com/guitar-music-at-the-edge-of-terra-firma/">Guitarra en Fisterra</a>
+<ul class="sub-menu">
+	<li id="menu-item-1120" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1120"><a href="https://dn-works.com/previous-concerts/">Previous Concerts</a></li>
+	<li id="menu-item-1119" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1119"><a href="https://dn-works.com/next-concert/">Next Concert</a></li>
+</ul>
+</li>
+<li id="menu-item-452" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-452"><a href="https://dn-works.com/family/">Family</a></li>
+<li id="menu-item-1168" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-1168"><a href="https://dn-works.com/about/">About</a>
+<ul class="sub-menu">
+	<li id="menu-item-1167" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1167"><a href="https://dn-works.com/privacy-polic/">Privacy Policy</a></li>
+	<li id="menu-item-229" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-229"><a href="https://dn-works.com/contact-ufas/">Contact Form</a></li>
+</ul>
+</li>
+</ul></div>
+                        
+                    </nav>
+               
+                </div>
+                
+            </div>
+            
+        </div>
+        
+    </header><!-- #masthead -->
+
+    <div id="content" class="site-content">
+
+    <div id="primary" class="content-area">
+
+        <main id="main" class="site-main" role="main">
+        
+            <div id="single-page-container" class="container">
+
+                <div class="row">
+
+                    <div id="error-page-wrapper" class="col-md-12">
+                    
+			<section class="error-404 not-found">
+                            
+				<header class="page-header">
+					
+                                        <h1 class="page-title">
+                                            Oops!                                        </h1>
+                                        
+                                        <p class="page-subtitle">
+                                            It looks like nothing was found at this location, please check the address and try again!                                        </p>
+                                        
+                                        <form role="search" method="get" class="search-form" action="https://dn-works.com/">
+				<label>
+					<span class="screen-reader-text">Search for:</span>
+					<input type="search" class="search-field" placeholder="Search &hellip;" value="" name="s" />
+				</label>
+				<input type="submit" class="search-submit" value="Search" />
+			</form>                                        
+                                </header><!-- .page-header -->
+
+				
+			</section><!-- .error-404 -->
+
+                        </div>
+                    </div>
+                
+                </div>
+                        
+        </main><!-- #main -->
+        
+    </div><!-- #primary -->
+
+
+    </div><!-- #content -->
+
+    <footer id="colophon" class="site-footer" role="contentinfo">
+        
+            
+    <div id="footer-sidebar-wrapper" class="container-fluid">
+
+        <div class="row">
+
+            <div class="col-md-12">
+
+                <div class="container">
+                    
+                    <div class="row">
+
+                                                    <div class="col-md-12">
+
+                                <div id="footer-widget-area">
+
+                                    
+<aside id="secondary" class="widget-area" role="complementary">
+    <div class="row">
+        <div class="col-sm-4"><section id="text-2" class="widget widget_text"><h4 class="widget-title">Media Links</h4>			<div class="textwidget"><p>Facebook: <a href="https://www.facebook.com/dimitrios.douros.3/">https://www.facebook.com/dimitrios.douros.3/</a>    YouTube: <a href="https://www.youtube.com/user/dnworks">https://www.youtube.com/user/dnworks</a></p>
+</div>
+		</section></div>    </div>
+</aside><!-- #secondary -->
+
+                                </div>
+
+                            </div>
+                                               
+                    </div>
+                    
+                </div>
+                
+            </div>
+    
+        </div>
+            
+    </div>
+    
+    <div id="footer-branding-wrapper" class="container-fluid">
+
+        <div class="row">
+
+            <div class="col-md-12">
+
+                <div class="container">
+                    
+                    <div class="row">
+                        
+                        <div class="col-md-12">
+                            
+                            <div id="footer-branding">
+
+                                                                    <span class="site-info">
+                                        DN-Works                                    </span>
+                                    |
+                                                                
+                                <a href="https://smartcatdesign.net">
+                                    Designed by Smartcat 
+
+                                    <img src="https://dn-works.com/wp-content/themes/juno/inc/images/sc-emblem-skyblue.png" alt="Smartcat Logo" />
+                                </a>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-12">
+                            
+                            <div id="footer-jumper">
+                    
+                                <span class="fa fa-caret-up"></span>
+
+                            </div>
+                            
+                        </div>
+                        
+                    </div>
+                    
+                </div>
+                
+            </div>
+    
+        </div>
+            
+    </div>
+    
+        
+    </footer><!-- #colophon -->
+</div><!-- #page -->
+
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"\/*"},{"not":{"href_matches":["\/wp-*.php","\/wp-admin\/*","\/wp-content\/uploads\/*","\/wp-content\/*","\/wp-content\/plugins\/*","\/wp-content\/themes\/juno\/*","\/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+
+<!-- WP Audio player plugin v1.9.15 - https://www.tipsandtricks-hq.com/wordpress-audio-music-player-plugin-4556/ -->
+    <script type="text/javascript">
+        soundManager.useFlashBlock = true; // optional - if used, required flashblock.css
+        soundManager.url = 'https://dn-works.com/wp-content/plugins/compact-wp-audio-player/swf/soundmanager2.swf';
+        function play_mp3(flg, ids, mp3url, volume, loops)
+        {
+            //Check the file URL parameter value
+            var pieces = mp3url.split("|");
+            if (pieces.length > 1) {//We have got an .ogg file too
+                mp3file = pieces[0];
+                oggfile = pieces[1];
+                //set the file URL to be an array with the mp3 and ogg file
+                mp3url = new Array(mp3file, oggfile);
+            }
+
+            soundManager.createSound({
+                id: 'btnplay_' + ids,
+                volume: volume,
+                url: mp3url
+            });
+
+            if (flg == 'play') {
+    stop_all_tracks();                soundManager.play('btnplay_' + ids, {
+                    onfinish: function() {
+                        if (loops == 'true') {
+                            loopSound('btnplay_' + ids);
+                        }
+                        else {
+                            document.getElementById('btnplay_' + ids).style.display = 'inline';
+                            document.getElementById('btnstop_' + ids).style.display = 'none';
+                        }
+                    }
+                });
+            }
+            else if (flg == 'stop') {
+    //soundManager.stop('btnplay_'+ids);
+                soundManager.pause('btnplay_' + ids);
+            }
+        }
+        function show_hide(flag, ids)
+        {
+            if (flag == 'play') {
+                document.getElementById('btnplay_' + ids).style.display = 'none';
+                document.getElementById('btnstop_' + ids).style.display = 'inline';
+            }
+            else if (flag == 'stop') {
+                document.getElementById('btnplay_' + ids).style.display = 'inline';
+                document.getElementById('btnstop_' + ids).style.display = 'none';
+            }
+        }
+        function loopSound(soundID)
+        {
+            window.setTimeout(function() {
+                soundManager.play(soundID, {onfinish: function() {
+                        loopSound(soundID);
+                    }});
+            }, 1);
+        }
+        function stop_all_tracks()
+        {
+            soundManager.stopAll();
+            var inputs = document.getElementsByTagName("input");
+            for (var i = 0; i < inputs.length; i++) {
+                if (inputs[i].id.indexOf("btnplay_") == 0) {
+                    inputs[i].style.display = 'inline';//Toggle the play button
+                }
+                if (inputs[i].id.indexOf("btnstop_") == 0) {
+                    inputs[i].style.display = 'none';//Hide the stop button
+                }
+            }
+        }
+    </script>
+    <script type="text/javascript" src="https://dn-works.com/wp-content/themes/juno/inc/js/jquery.easing.1.3.js?ver=1.1.5" id="jquery-easing-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-content/themes/juno/inc/js/jquery.mobile.custom.min.js?ver=1.1.5" id="jquery-mobile-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-includes/js/jquery/ui/core.min.js?ver=1.13.3" id="jquery-ui-core-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-content/themes/juno/inc/js/camera.min.js?ver=1.1.5" id="camera-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-content/themes/juno/inc/js/jquery.slicknav.min.js?ver=1.1.5" id="slicknav-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-includes/js/imagesloaded.min.js?ver=5.0.0" id="imagesloaded-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-includes/js/masonry.min.js?ver=4.2.2" id="masonry-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-includes/js/jquery/jquery.masonry.min.js?ver=3.1.2b" id="jquery-masonry-js"></script>
+<script type="text/javascript" src="https://dn-works.com/wp-content/themes/juno/inc/js/custom.js?ver=1.1.5" id="juno-main-script-js"></script>
+
+</body>
+</html>
