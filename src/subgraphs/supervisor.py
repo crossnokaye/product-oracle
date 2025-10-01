@@ -11,6 +11,8 @@ from langchain_core.messages.utils import count_tokens_approximately
 from langgraph.types import interrupt
 from langchain_core.runnables import RunnableConfig
 from langgraph_supervisor import create_supervisor
+from langgraph.config import get_stream_writer
+from datetime import datetime
 
 
 # Import unified state schema and structured output models
@@ -143,6 +145,125 @@ def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict
     print(task_progress_content)
     print("="*60 + "\n")
     
+    return state
+
+
+# ========== Supervisor Decision Capture Hook ==========
+
+def _clean_supervisor_content(content: str) -> str:
+    """
+    Clean supervisor decision content to extract only the summary text.
+    
+    Removes:
+    - Markdown headers (##)
+    - JSON code blocks
+    - "FINAL ANSWER" sections
+    - Internal formatting markers
+    
+    Args:
+        content: Raw supervisor message content
+        
+    Returns:
+        Cleaned summary text
+    """
+    import re
+    
+    # Split by markdown headers (##) and take only the first part
+    parts = content.split('##')
+    summary = parts[0].strip()
+    
+    # Remove markdown code blocks (```json ... ``` or ``` ... ```)
+    summary = re.sub(r'```[a-z]*\n.*?\n```', '', summary, flags=re.DOTALL)
+    summary = re.sub(r'```.*?```', '', summary, flags=re.DOTALL)
+    
+    # Remove any remaining curly braces blocks that look like JSON
+    summary = re.sub(r'\{[^}]*\}', '', summary, flags=re.DOTALL)
+    
+    # Clean up extra whitespace
+    summary = ' '.join(summary.split())
+    
+    return summary.strip()
+
+
+def post_model_supervisor_capture(state: Dict[str, Any], config: RunnableConfig) -> Dict[str, Any]:
+    """
+    Post-model hook to capture supervisor decisions for status tracking.
+    Runs after the model generates a decision but before transitioning.
+    
+    This hook:
+    1. Extracts the most recent AIMessage (supervisor's decision)
+    2. Cleans the content to remove JSON/formatting markers
+    3. Emits custom stream event for real-time updates
+    4. Appends to supervisor_decision_history with timestamp
+    5. Sets status_update_needed flag for investigation_runner
+    
+    Args:
+        state: Current state with messages
+        config: Runtime configuration
+        
+    Returns:
+        Updated state with decision captured
+    """
+    messages = state.get('messages', [])
+    
+    # Get the most recent AIMessage (the supervisor's decision)
+    for msg in reversed(messages):
+        if isinstance(msg, AIMessage) and not msg.tool_calls:
+            # This is a supervisor decision message (not a tool call)
+            # Clean the content to extract only the summary
+            cleaned_content = _clean_supervisor_content(msg.content)
+            
+            # Only add if there's meaningful content
+            if cleaned_content and len(cleaned_content) > 10:
+                decision_entry = {
+                    'content': cleaned_content,
+                    'timestamp': datetime.now().isoformat()
+                }
+                
+                # Append to history
+                history = state.get('supervisor_decision_history', [])
+                if history is None:
+                    history = []
+                history.append(decision_entry)
+                
+                # Get stream writer to emit custom event for real-time streaming
+                try:
+                    writer = get_stream_writer()
+                    if writer:
+                        # Emit custom event with all data needed for status update
+                        writer({
+                            'type': 'supervisor_decision',
+                            'decision': decision_entry,
+                            'investigation_tasks': state.get('investigation_tasks'),
+                            'investigation_objective': state.get('investigation_objective'),
+                            'status_tracker_ts': state.get('status_tracker_ts'),
+                            'supervisor_decision_history': history
+                        })
+                        print("\n" + "="*60)
+                        print("CUSTOM STREAM EVENT EMITTED")
+                        print("="*60)
+                        print(f"Type: supervisor_decision")
+                        print(f"Decision: {cleaned_content[:200]}...")
+                        print("="*60 + "\n")
+                except Exception as e:
+                    print(f"Warning: Could not emit custom stream event: {e}")
+                
+                print("\n" + "="*60)
+                print("SUPERVISOR DECISION CAPTURED")
+                print("="*60)
+                print(f"Original: {msg.content[:200]}...")
+                print(f"Cleaned: {cleaned_content[:200]}...")
+                print(f"Timestamp: {decision_entry['timestamp']}")
+                print(f"Total decisions: {len(history)}")
+                print("="*60 + "\n")
+                
+                # Mark update needed
+                return {
+                    'supervisor_decision_history': history,
+                    'status_update_needed': True
+                }
+    
+    # No supervisor decision found in this iteration
     return state
 
 
@@ -288,7 +409,7 @@ Remember: Be objective, you aren't here to make a stance because although you ha
         prompt=get_supervisor_prompt,  # Use dynamic prompt function
         parallel_tool_calls=False,  # Enforce sequential execution as requested
         pre_model_hook=pre_model_hook,  # Task progress tracking and injection
-        # post_model_hook=post_model_hook,  # Structured evaluation (temporarily disabling)
+        post_model_hook=post_model_supervisor_capture,  # Capture supervisor decisions for status tracking
         state_schema=OverallState,  # Using unified state schema
         add_handoff_back_messages=True,  # Preserve handoff context
         output_mode="full_history",  # Maintain complete conversation history

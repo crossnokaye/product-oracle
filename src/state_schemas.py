@@ -89,6 +89,11 @@ class OverallState(TypedDict):
     user_feedback: Optional[str]
     approval_history: Optional[List[str]]
     approval_status: Optional[str]
+    
+    # ===== Slack Status Tracker Keys =====
+    status_tracker_ts: Optional[str]  # Timestamp of the status tracker message in Slack
+    supervisor_decision_history: Optional[List[Dict[str, str]]]  # [{content: "...", timestamp: "..."}]
+    status_update_needed: Optional[bool]  # Flag to trigger status update in investigation_runner
 
 
 

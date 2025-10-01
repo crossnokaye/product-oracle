@@ -712,6 +712,145 @@ def format_investigation_summary(
     return blocks
 
 
+def format_status_tracker(result: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """
+    Format the investigation status tracker with task progress and supervisor decisions.
+    
+    This creates a single message that updates throughout the investigation showing:
+    - Task progress with checkboxes
+    - Supervisor decision history
+    - Last updated timestamp
+    
+    Args:
+        result: Current state including tasks and decision history
+        
+    Returns:
+        List of Slack blocks for status message
+    """
+    from datetime import datetime
+    
+    blocks = [
+        {
+            "type": "header",
+            "text": {
+                "type": "plain_text",
+                "text": "🔍 Investigation Status",
+                "emoji": True
+            }
+        }
+    ]
+    
+    # Task Progress Section
+    investigation_tasks = result.get('investigation_tasks', [])
+    investigation_objective = result.get('investigation_objective', '')
+    
+    if investigation_tasks:
+        completed_count = sum(1 for t in investigation_tasks if t.get('completed', False))
+        total_tasks = len(investigation_tasks)
+        
+        # Progress header
+        blocks.append({
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": f"*📋 Task Progress* ({completed_count}/{total_tasks} completed)"
+            }
+        })
+        
+        # Task list
+        task_lines = []
+        for task in sorted(investigation_tasks, key=lambda x: x['priority']):
+            status_icon = "✅" if task.get('completed', False) else "⬜"
+            task_line = f"{status_icon} *Task {task['id']}* [{task['agent'].upper()}]: {task['description']}"
+            task_lines.append(task_line)
+        
+        blocks.append({
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": "\n".join(task_lines)
+            }
+        })
+        
+        blocks.append({"type": "divider"})
+    
+    # Supervisor Decisions Section
+    decision_history = result.get('supervisor_decision_history', [])
+    
+    if decision_history:
+        blocks.append({
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": "*📊 Supervisor Decisions*"
+            }
+        })
+        
+        # Format each decision with timestamp
+        decision_lines = []
+        for decision in decision_history:
+            content = decision.get('content', '')
+            timestamp = decision.get('timestamp', '')
+            
+            # Parse timestamp for display
+            try:
+                dt = datetime.fromisoformat(timestamp)
+                time_str = dt.strftime("%H:%M:%S")
+            except:
+                time_str = "unknown time"
+            
+            decision_lines.append(f"• `[{time_str}]` {content}")
+        
+        # Split into multiple blocks if needed (each block max ~3000 chars)
+        decision_text = "\n\n".join(decision_lines)
+        if len(decision_text) > 2500:
+            # Split into chunks
+            chunks = []
+            current_chunk = []
+            current_length = 0
+            
+            for line in decision_lines:
+                if current_length + len(line) > 2500:
+                    chunks.append("\n\n".join(current_chunk))
+                    current_chunk = [line]
+                    current_length = len(line)
+                else:
+                    current_chunk.append(line)
+                    current_length += len(line)
+            
+            if current_chunk:
+                chunks.append("\n\n".join(current_chunk))
+            
+            for chunk in chunks:
+                blocks.append({
+                    "type": "section",
+                    "text": {
+                        "type": "mrkdwn",
+                        "text": chunk
+                    }
+                })
+        else:
+            blocks.append({
+                "type": "section",
+                "text": {
+                    "type": "mrkdwn",
+                    "text": decision_text
+                }
+            })
+    
+    # Footer with last updated time
+    blocks.append({"type": "divider"})
+    blocks.append({
+        "type": "context",
+        "elements": [{
+            "type": "mrkdwn",
+            "text": f"_Last updated: {datetime.now().strftime('%H:%M:%S UTC')}_"
+        }]
+    })
+    
+    return blocks
+
+
 def _get_emoji_font_name():
     """Get the name of the emoji font if available, otherwise return standard font."""
     global _EMOJI_FONT_AVAILABLE

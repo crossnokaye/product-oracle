@@ -142,23 +142,115 @@ class InvestigationRunner:
                 text="🚀 Investigation started. Analyzing your query..."
             )
             
-            # Run investigation loop with interrupt handling
+            # Run investigation loop with streaming for real-time updates
             investigation_complete = False
             iteration_count = 0
+            
+            # Get app_client once for status updates
+            app_client = getattr(say, 'client', None) or getattr(say, '_client', None)
+            if app_client is None:
+                import inspect
+                if hasattr(say, '__self__') and hasattr(say.__self__, 'client'):
+                    app_client = say.__self__.client
+                elif hasattr(say, 'im_self') and hasattr(say.im_self, 'client'):
+                    app_client = say.im_self.client
+            
             while not investigation_complete:
                 try:
                     iteration_count += 1
                     DebugLogger.log("INVESTIGATION", thread_ts, f"📊 GRAPH EXECUTION - Iteration {iteration_count}", 
                                   {"state_type": type(state).__name__}, lg_thread_id)
                     
-                    # Execute graph with native async invocation
-                    DebugLogger.log("INVESTIGATION", thread_ts, "Invoking graph (async)...", lg_thread_id=lg_thread_id)
-                    result = await self.graph.ainvoke(state, config)
-                    DebugLogger.log("INVESTIGATION", thread_ts, "Graph invocation completed", 
-                                  {"has_interrupt": "__interrupt__" in result}, lg_thread_id)
+                    # Execute graph with streaming for real-time updates
+                    DebugLogger.log("INVESTIGATION", thread_ts, "Starting graph stream (async)...", lg_thread_id=lg_thread_id)
+                    
+                    # Use streaming with custom events for real-time updates
+                    result = None
+                    async for chunk in self.graph.astream(
+                        state, 
+                        config,
+                        stream_mode=["updates", "custom"],  # Listen to both state updates AND custom events
+                        subgraphs=True                      # Include subgraph (supervisor) updates
+                    ):
+                        # Debug: Log the chunk structure to understand the format
+                        logger.info(f"DEBUG: Received chunk type: {type(chunk)}, length: {len(chunk) if isinstance(chunk, tuple) else 'N/A'}")
+                        logger.info(f"DEBUG: Chunk content: {chunk}")
+                        
+                        # When using both subgraphs=True and multiple stream modes,
+                        # the format can vary. Let's handle it safely.
+                        try:
+                            # Try the documented format: (namespace, (stream_mode, data))
+                            if len(chunk) == 2:
+                                namespace, stream_data = chunk
+                                if isinstance(stream_data, tuple) and len(stream_data) == 2:
+                                    stream_mode, data = stream_data
+                                else:
+                                    # stream_data is not a tuple, treat it as data directly
+                                    stream_mode = "unknown"
+                                    data = stream_data
+                                    logger.warning(f"Unexpected stream_data format: {type(stream_data)}")
+                            elif len(chunk) == 3:
+                                # Alternative format: (namespace, stream_mode, data)
+                                namespace, stream_mode, data = chunk
+                            else:
+                                logger.error(f"Unexpected chunk format with {len(chunk)} elements")
+                                continue
+                        except Exception as unpack_error:
+                            logger.error(f"Error unpacking chunk: {unpack_error}, chunk: {chunk}")
+                            continue
+                        
+                        if stream_mode == "custom":
+                            # Custom event from hook - process immediately for real-time updates!
+                            logger.info(f"Received custom stream event: {data.get('type')}")
+                            
+                            if data.get('type') == 'supervisor_decision':
+                                # Accumulate decision in result
+                                if result is None:
+                                    result = dict(state) if isinstance(state, dict) else {}
+                                
+                                # Update with custom event data
+                                result['supervisor_decision_history'] = data.get('supervisor_decision_history', [])
+                                result['investigation_tasks'] = data.get('investigation_tasks')
+                                result['investigation_objective'] = data.get('investigation_objective')
+                                result['status_tracker_ts'] = data.get('status_tracker_ts')
+                                
+                                # Update status tracker immediately with real-time data!
+                                try:
+                                    await self._update_status_tracker(
+                                        thread_ts=thread_ts,
+                                        channel=channel,
+                                        result=result,
+                                        say=say,
+                                        app_client=app_client
+                                    )
+                                    logger.info(f"Real-time status tracker update triggered by custom event")
+                                except Exception as e:
+                                    logger.error(f"Error updating status tracker from custom event: {str(e)}")
+                                    # Continue investigation even if status update fails
+                        
+                        elif stream_mode == "updates":
+                            # Normal state updates - accumulate as before
+                            # data is already the updates dict when stream_mode is "updates"
+                            updates = data
+                            
+                            # Log the chunk for debugging
+                            logger.debug(f"Stream chunk from namespace {namespace}: {list(updates.keys()) if isinstance(updates, dict) else type(updates)}")
+                            
+                            # Accumulate state
+                            if result is None:
+                                result = dict(state) if isinstance(state, dict) else {}
+                            
+                            # Merge updates into accumulated result
+                            if isinstance(updates, dict):
+                                for key, value in updates.items():
+                                    result[key] = value
+                    
+                    # Stream completed - result now contains final state
+                    DebugLogger.log("INVESTIGATION", thread_ts, "Graph stream completed", 
+                                  {"has_interrupt": "__interrupt__" in result if result else False}, lg_thread_id)
                     
                     # Check for interrupts
-                    if "__interrupt__" in result and result["__interrupt__"]:
+                    if result and "__interrupt__" in result and result["__interrupt__"]:
                         interrupt_data = result["__interrupt__"][0]
                         DebugLogger.log_interrupt_data(thread_ts, interrupt_data)
                         logger.info(f"Interrupt detected for thread {thread_ts}")
@@ -182,20 +274,20 @@ class InvestigationRunner:
                         DebugLogger.log_state_transition(thread_ts, "INTERRUPTED", "RESUMING", "user_input")
                     else:
                         # Check if investigation is actually complete
-                        if result.get("investigation_complete") or result.get("final_report"):
+                        if result and (result.get("investigation_complete") or result.get("final_report")):
                             investigation_complete = True
                             logger.info(f"Investigation complete for thread {thread_ts}")
                         else:
                             # Check for specific completion indicators
-                            if result.get("approval_status") == "approved":
+                            if result and result.get("approval_status") == "approved":
                                 investigation_complete = True
                                 logger.info(f"Investigation approved and complete for thread {thread_ts}")
                             else:
                                 # Continue with the current state
-                                state = result
+                                state = result if result else state
                                 
                         # If complete, post the final report
-                        if investigation_complete:
+                        if investigation_complete and result:
                             await self._post_final_report(thread_ts, channel, result, say)
                         
                 except Exception as e:
@@ -324,6 +416,88 @@ class InvestigationRunner:
         self.thread_manager.mark_waiting_for_input(thread_ts)
         
         logger.info(f"Posted interrupt message to thread {thread_ts}")
+    
+    async def _update_status_tracker(self, thread_ts: str, channel: str, result: Dict[str, Any], say, app_client):
+        """
+        Create or update the investigation status tracker message.
+        
+        Args:
+            thread_ts: Slack thread timestamp
+            channel: Slack channel ID
+            result: Current state from graph
+            say: Slack say function
+            app_client: Slack app client for chat.update
+        """
+        status_tracker_ts = result.get('status_tracker_ts')
+        
+        if not status_tracker_ts:
+            # First time - create the message
+            logger.info(f"Creating new status tracker for thread {thread_ts}")
+            status_tracker_ts = await self._create_status_tracker(
+                thread_ts, channel, result, say
+            )
+            # Store the timestamp for future updates
+            result['status_tracker_ts'] = status_tracker_ts
+        else:
+            # Update existing message
+            logger.info(f"Updating existing status tracker for thread {thread_ts}")
+            await self._update_existing_status_tracker(
+                status_tracker_ts, channel, result, app_client
+            )
+    
+    async def _create_status_tracker(self, thread_ts: str, channel: str, result: Dict[str, Any], say) -> str:
+        """
+        Create the initial status tracker message.
+        
+        Args:
+            thread_ts: Slack thread timestamp
+            channel: Slack channel ID
+            result: Current state from graph
+            say: Slack say function
+            
+        Returns:
+            Timestamp of the created message
+        """
+        from src.slack_formatters import format_status_tracker
+        
+        blocks = format_status_tracker(result)
+        
+        response = await say(
+            thread_ts=thread_ts,
+            blocks=blocks,
+            text="Investigation Status"
+        )
+        
+        # Return the timestamp of the posted message
+        logger.info(f"Created status tracker message with ts: {response['ts']}")
+        return response['ts']
+    
+    async def _update_existing_status_tracker(self, status_tracker_ts: str, channel: str, result: Dict[str, Any], app_client):
+        """
+        Update the existing status tracker message.
+        
+        Args:
+            status_tracker_ts: Timestamp of the status tracker message
+            channel: Slack channel ID
+            result: Current state from graph
+            app_client: Slack app client for chat.update
+        """
+        from src.slack_formatters import format_status_tracker
+        
+        blocks = format_status_tracker(result)
+        
+        try:
+            # Use chat.update to modify the existing message
+            await app_client.chat_update(
+                channel=channel,
+                ts=status_tracker_ts,
+                blocks=blocks,
+                text="Investigation Status"
+            )
+            logger.info(f"Successfully updated status tracker message {status_tracker_ts}")
+        except Exception as e:
+            logger.error(f"Error updating status tracker message: {str(e)}")
+            # Don't raise - continue investigation even if status update fails
     
     async def _post_progress_update(self, thread_ts: str, agent_name: str, status: str, say):
         """
