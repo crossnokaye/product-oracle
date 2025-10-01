@@ -396,6 +396,78 @@ format_agent_update(agent_name, status)   # Progress updates
 - **Context**: Metadata and guidance text
 - **Truncation**: Automatic handling of Slack's 3000 char limit
 
+### LangGraph Streaming Pattern
+
+**Flexible Chunk Unpacking** for handling LangGraph's variable streaming formats with diagnostic logging.
+
+#### Problem Context:
+When using multiple stream modes (`stream_mode=["updates", "custom"]`) with subgraphs (`subgraphs=True`), LangGraph returns chunks in varying formats that must be handled flexibly.
+
+#### Chunk Format Variations:
+```python
+# Format 1: Nested tuple (2 elements)
+chunk = (namespace, (stream_mode, data))
+
+# Format 2: Flat tuple (3 elements)  
+chunk = (namespace, stream_mode, data)
+
+# Format 3: 2 elements with non-tuple stream_data
+chunk = (namespace, data)  # stream_data is not a tuple
+```
+
+#### Flexible Unpacking Implementation:
+```python
+async for chunk in self.graph.astream(
+    state,
+    config,
+    stream_mode=["updates", "custom"],
+    subgraphs=True
+):
+    # Debug logging for inspection
+    logger.info(f"DEBUG: Received chunk type: {type(chunk)}, length: {len(chunk)}")
+    logger.info(f"DEBUG: Chunk content: {chunk}")
+    
+    # Flexible unpacking with error handling
+    try:
+        if len(chunk) == 2:
+            namespace, stream_data = chunk
+            if isinstance(stream_data, tuple) and len(stream_data) == 2:
+                stream_mode, data = stream_data
+            else:
+                # stream_data is not a tuple, treat as data directly
+                stream_mode = "unknown"
+                data = stream_data
+        elif len(chunk) == 3:
+            # Alternative format: flat 3-element tuple
+            namespace, stream_mode, data = chunk
+        else:
+            logger.error(f"Unexpected chunk format with {len(chunk)} elements")
+            continue
+    except Exception as unpack_error:
+        logger.error(f"Error unpacking chunk: {unpack_error}")
+        continue
+    
+    # Process based on stream_mode
+    if stream_mode == "custom":
+        # Handle custom events
+        ...
+    elif stream_mode == "updates":
+        # Handle state updates
+        ...
+```
+
+#### Key Benefits:
+- **Resilient**: Handles multiple chunk formats without failing
+- **Debuggable**: Comprehensive logging shows exact chunk structure
+- **Error Recovery**: Continues processing if individual chunks fail
+- **Production Ready**: Gracefully handles LangGraph format variations
+
+#### When to Use:
+- When combining multiple stream modes in LangGraph
+- When using `subgraphs=True` with streaming
+- Any time chunk format may vary based on execution context
+- Production systems requiring robust streaming reliability
+
 ### PDF Generation Pattern
 
 **ReportLab** integration for professional PDF reports when content exceeds Slack's limits.

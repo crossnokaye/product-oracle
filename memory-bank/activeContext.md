@@ -2,7 +2,10 @@
 
 ## Current Work Focus
 
-### Latest Achievement: Slack Bot Frontend UI ✨ (COMPLETED - September 30, 2025)
+### Latest Achievement: LangGraph Streaming Fix ✨ (COMPLETED - October 1, 2025)
+Successfully resolved critical streaming chunk unpacking error that prevented investigations from executing via the Slack bot interface. The fix implements flexible chunk handling for LangGraph's variable streaming formats.
+
+### Previous Achievement: Slack Bot Frontend UI ✨ (COMPLETED - September 30, 2025)
 Successfully implemented a complete Slack-native frontend interface for Product Oracle v2, enabling natural language investigations through Slack with rich formatting, interrupt handling, and professional PDF report generation.
 
 ### Previous Achievement: Report Subgraph Overhaul ✨ (COMPLETED - August 25, 2025)
@@ -133,6 +136,59 @@ Final report delivered (PDF if large, Slack blocks if small)
 - ✅ Socket Mode connection stable and responsive
 
 **Impact**: PMs can now run comprehensive multi-agent investigations directly from Slack without leaving their workflow. Natural language queries, rich interactive approvals, and professional PDF reports create a seamless user experience.
+
+### LangGraph Streaming Fix Success
+
+#### The Problem Solved
+**Issue**: "too many values to unpack (expected 2)" error when executing investigations via `/investigate` command
+**Root Cause**: When using `stream_mode=["updates", "custom"]` with `subgraphs=True`, LangGraph returns chunks in varying formats depending on context
+**Impact**: All Slack bot investigations failed immediately at graph execution start
+
+#### The Solution Implemented
+**Approach**: Flexible chunk unpacking with diagnostic logging and multiple format handling
+**Discovery**: Chunks can be either 2-element `(namespace, stream_data)` or 3-element `(namespace, stream_mode, data)` tuples
+
+**Technical Implementation**:
+
+1. **Diagnostic Logging**
+   - Added comprehensive logging to inspect actual chunk structure
+   - Logs chunk type, length, and full content before unpacking
+   - Enables rapid debugging of streaming format issues
+
+2. **Flexible Unpacking Logic**
+   ```python
+   # Handle variable chunk formats safely
+   if len(chunk) == 2:
+       namespace, stream_data = chunk
+       if isinstance(stream_data, tuple) and len(stream_data) == 2:
+           stream_mode, data = stream_data
+       else:
+           stream_mode = "unknown"
+           data = stream_data
+   elif len(chunk) == 3:
+       namespace, stream_mode, data = chunk
+   ```
+
+3. **Error Recovery**
+   - Try/catch around unpacking prevents single chunk failures
+   - Continues processing other chunks if one fails
+   - Logs detailed error information for debugging
+
+4. **Multiple Format Support**
+   - Format 1: `(namespace, (stream_mode, data))` - Nested tuple
+   - Format 2: `(namespace, stream_mode, data)` - Flat 3-element
+   - Handles both "updates" and "custom" stream modes correctly
+
+#### Testing Results
+```
+✅ Investigations execute successfully via /investigate
+✅ Both "updates" and "custom" stream modes handled
+✅ Subgraph streaming working properly
+✅ No unpacking errors in production testing
+✅ Diagnostic logging provides clear debugging information
+```
+
+**Impact**: Slack bot investigations now work reliably. The flexible unpacking pattern handles LangGraph's streaming format variations gracefully, enabling production deployment.
 
 ### Previous Achievement: Human-in-the-Loop Slack Integration ✨
 Successfully implemented proper human-in-the-loop handling through Slack messaging, preserving Product Oracle's critical feedback points while bridging the gap between LangGraph's synchronous interrupts and Slack's asynchronous messaging.

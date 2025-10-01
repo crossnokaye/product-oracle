@@ -53,8 +53,8 @@ Product Oracle v2 has achieved substantial progress toward the core vision of an
 - **Approval Subgraph** 🚧: Human validation (~25% complete)
 
 ### ✅ Phase 3: User Interface & Experience (100% Complete)
-**Timeline**: Completed September 30, 2025
-**Status**: **PRODUCTION READY** - Full Slack-native interface implemented
+**Timeline**: Completed September 30, 2025 | **Streaming Fix**: October 1, 2025
+**Status**: **PRODUCTION READY** - Full Slack-native interface with reliable streaming
 
 #### Completed Features:
 - ✅ Slack bot with Socket Mode integration
@@ -129,6 +129,14 @@ Product Oracle v2 has achieved substantial progress toward the core vision of an
 - ✅ Large report file uploads successful
 - ✅ Socket Mode connection stable
 - ✅ Error recovery and fallbacks working
+- ✅ **LangGraph streaming chunk unpacking working reliably**
+
+#### ✅ LangGraph Streaming Fix (Critical Achievement - October 1, 2025)
+**Achievement**: Resolved "too many values to unpack" error that prevented investigations from executing
+**Problem**: LangGraph returns chunks in varying formats when using `stream_mode=["updates", "custom"]` with `subgraphs=True`
+**Solution**: Implemented flexible chunk unpacking with diagnostic logging and multi-format support
+**Testing**: Verified investigations execute successfully via `/investigate` command
+**Impact**: Slack bot now reliably executes investigations without streaming errors
 
 #### ✅ Task Completion Tracking Fix (Latest Achievement)
 **Achievement**: Resolved critical supervisor task completion detection issue
