@@ -408,6 +408,75 @@ class InvestigationRunner:
                                 except Exception as e:
                                     logger.error(f"Error updating status tracker from custom event: {str(e)}")
                                     # Continue investigation even if status update fails
+                            
+                            elif data.get('type') == 'report_progress':
+                                # Report progress event from report subgraph nodes
+                                if result is None:
+                                    result = dict(state) if isinstance(state, dict) else {}
+                                
+                                # Append to report progress history
+                                report_history = result.get('report_progress_history', [])
+                                if report_history is None:
+                                    report_history = []
+                                
+                                progress_entry = {
+                                    'node_name': data.get('node_name', 'unknown'),
+                                    'status': data.get('status', 'Processing...'),
+                                    'timestamp': data.get('timestamp', '')
+                                }
+                                report_history.append(progress_entry)
+                                result['report_progress_history'] = report_history
+                                
+                                # Update status tracker with report progress
+                                try:
+                                    await self._update_status_tracker(
+                                        thread_ts=thread_ts,
+                                        channel=channel,
+                                        result=result,
+                                        say=say,
+                                        app_client=app_client
+                                    )
+                                    logger.info(f"Status tracker updated with report progress: {data.get('status')}")
+                                except Exception as e:
+                                    logger.error(f"Error updating status tracker with report progress: {str(e)}")
+                                    # Continue investigation even if status update fails
+                            
+                            elif data.get('type') == 'agent_progress':
+                                # Agent progress event from agent start/completion
+                                if result is None:
+                                    result = dict(state) if isinstance(state, dict) else {}
+                                
+                                # Append to agent progress history
+                                agent_history = result.get('agent_progress_history', [])
+                                if agent_history is None:
+                                    agent_history = []
+                                
+                                progress_entry = {
+                                    'agent_name': data.get('agent_name', 'unknown'),
+                                    'status': data.get('status', 'Processing...'),
+                                    'timestamp': data.get('timestamp', '')
+                                }
+                                
+                                # Add findings if present (completion event)
+                                if 'findings' in data:
+                                    progress_entry['findings'] = data['findings']
+                                
+                                agent_history.append(progress_entry)
+                                result['agent_progress_history'] = agent_history
+                                
+                                # Update status tracker with agent progress
+                                try:
+                                    await self._update_status_tracker(
+                                        thread_ts=thread_ts,
+                                        channel=channel,
+                                        result=result,
+                                        say=say,
+                                        app_client=app_client
+                                    )
+                                    logger.info(f"Status tracker updated with agent progress: {data.get('agent_name')} - {data.get('status')}")
+                                except Exception as e:
+                                    logger.error(f"Error updating status tracker with agent progress: {str(e)}")
+                                    # Continue investigation even if status update fails
                         
                         elif stream_mode == "updates":
                             # Normal state updates - accumulate as before

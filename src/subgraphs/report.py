@@ -11,6 +11,7 @@ from langchain_core.messages.utils import count_tokens_approximately
 # LangGraph imports
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import Command, Send
+from langgraph.config import get_stream_writer
 
 # LangChain imports
 from langchain_core.messages import AIMessage
@@ -30,6 +31,30 @@ from src.state_schemas import (
 import json
 
 # ========== Helper Functions ==========
+
+def _emit_report_progress(node_name: str, status: str):
+    """
+    Emit a custom stream event for report progress updates.
+    
+    Args:
+        node_name: Name of the report node executing
+        status: Status message describing what's happening
+    """
+    try:
+        from datetime import timezone
+        
+        writer = get_stream_writer()
+        if writer:
+            writer({
+                'type': 'report_progress',
+                'node_name': node_name,
+                'status': status,
+                'timestamp': datetime.datetime.now(timezone.utc).isoformat()
+            })
+            print(f"[REPORT PROGRESS] {node_name}: {status}")
+    except Exception as e:
+        print(f"Warning: Could not emit report progress event: {e}")
+
 
 def write_messages_debug(messages):
     """Write formatted messages data to debug file for inspection."""
@@ -254,6 +279,9 @@ def calculate_investigation_metrics(state: OverallState) -> Dict[str, Any]:
 def generate_insights_by_agent(state: OverallState, llm) -> Command[Literal["generate_cross_platform_patterns"]]:
     """Second node: Organize insights by source agent with citations."""
     
+    # Emit progress update
+    _emit_report_progress("generate_insights_by_agent", "Organizing insights by data source...")
+    
     # Access previous node's output
     # task_mappings = state.get('task_to_insight_mapping', {})
     # tool_call_appendix = state.get('tool_call_appendix', [])
@@ -360,6 +388,9 @@ FINAL VALIDATION: Before generating your response, re-read the conversation hist
 def generate_cross_platform_patterns(state: OverallState, llm) -> Command[Literal["generate_insights_overview"]]:
     """Third node: Identify patterns across multiple data sources with citations."""
     
+    # Emit progress update
+    _emit_report_progress("generate_cross_platform_patterns", "Identifying cross-platform patterns...")
+    
     # Access previous nodes' outputs
     # task_mappings = state.get('task_to_insight_mapping', {})
     insights_by_agent = state.get('insights_by_agent', {})
@@ -447,6 +478,9 @@ FINAL VALIDATION: Before generating your response, re-read the conversation hist
 
 def generate_insights_overview(state: OverallState, llm) -> Command[Literal["generate_recommendations"]]:
     """Fourth node: Synthesize all insights into executive overview with citations."""
+    
+    # Emit progress update
+    _emit_report_progress("generate_insights_overview", "Generating executive synthesis...")
     
     # Access ALL previous nodes' outputs
     # task_mappings = state.get('task_to_insight_mapping', {})
@@ -558,6 +592,9 @@ def generate_recommendations(state: OverallState, llm) -> Command[Literal["gener
     Generate prioritized recommendations based on investigation findings.
     Now enhanced to leverage all previous insight nodes with citations.
     """
+    
+    # Emit progress update
+    _emit_report_progress("generate_recommendations", "Creating strategic recommendations...")
     
     # Extract investigation context
     user_query = state.get('user_query', 'Investigation query not specified')
@@ -687,6 +724,9 @@ def generate_intro(state: OverallState, llm) -> Command[Literal["finalize_report
     Generate executive summary and introduction.
     Now enhanced with complete context from all previous nodes.
     """
+    
+    # Emit progress update
+    _emit_report_progress("generate_intro", "Writing executive introduction...")
     
     # Extract investigation context  
     user_query = state.get('user_query', 'Investigation query not specified')
@@ -855,6 +895,51 @@ FINAL VALIDATION: Before generating your response, re-read the conversation hist
     )
 
 
+def format_task_progress_for_pdf(task_progress: str) -> str:
+    """
+    Format task progress with proper spacing for PDF rendering.
+    
+    Adds double blank lines after:
+    - Section headers (User's Query, Objective, Tasks, Progress)
+    - Task items (those starting with ✅ or ⬜)
+    - Separator lines (---)
+    
+    This ensures proper paragraph breaks when markdown is converted to PDF.
+    Many PDF converters require double newlines (\n\n) for proper spacing.
+    
+    Args:
+        task_progress: Raw task progress content from state
+        
+    Returns:
+        Formatted task progress with proper spacing for PDF
+    """
+    if not task_progress:
+        return ""
+    
+    lines = task_progress.split('\n')
+    formatted_lines = []
+    
+    for i, line in enumerate(lines):
+        formatted_lines.append(line)
+        
+        # Add DOUBLE blank lines after section headers
+        if any(header in line for header in ['**User\'s Query**:', '**Objective**:', '**Tasks**:', '**Progress**:']):
+            formatted_lines.append('')  # First blank line
+            formatted_lines.append('')  # Second blank line for paragraph break
+        
+        # Add DOUBLE blank lines after task items (those starting with ✅ or ⬜)
+        elif line.strip().startswith(('✅', '⬜')):
+            formatted_lines.append('')  # First blank line
+            formatted_lines.append('')  # Second blank line for paragraph break
+        
+        # Add DOUBLE blank lines after separator lines
+        elif line.strip() == '---':
+            formatted_lines.append('')  # First blank line
+            formatted_lines.append('')  # Second blank line for paragraph break
+    
+    return '\n'.join(formatted_lines)
+
+
 def format_tool_appendix(appendix: List[Dict]) -> str:
     """Format tool calls as readable appendix with citations."""
     if not appendix:
@@ -896,6 +981,89 @@ def format_tool_appendix(appendix: List[Dict]) -> str:
         lines.append("")
         lines.append("---")
         lines.append("")
+    
+    return "\n".join(lines)
+
+
+def format_messages_debug(messages) -> str:
+    """Format message history as readable markdown for transparency in final report."""
+    if not messages:
+        return "No message history available."
+    
+    lines = ["### Investigation Message History"]
+    lines.append("")
+    lines.append("*Complete decision log showing the AI's reasoning and data gathering process:*")
+    lines.append("")
+    
+    for i, msg in enumerate(messages, 1):
+        lines.append(f"#### Message {i}")
+        lines.append("")
+        
+        # Extract message type
+        msg_type = msg.__class__.__name__ if hasattr(msg, '__class__') else "Unknown"
+        lines.append(f"**Type**: {msg_type}")
+        
+        # Extract agent name if available
+        if hasattr(msg, 'name') and msg.name:
+            lines.append(f"**Agent**: {msg.name}")
+        
+        # Extract and format content
+        content = ""
+        if hasattr(msg, 'content'):
+            if isinstance(msg.content, str):
+                content = msg.content
+            elif isinstance(msg.content, list):
+                # Handle structured content (like tool calls mixed with text)
+                content_parts = []
+                for part in msg.content:
+                    if isinstance(part, dict):
+                        if part.get('type') == 'text':
+                            content_parts.append(part.get('text', ''))
+                        elif part.get('type') == 'tool_use':
+                            content_parts.append(f"[TOOL_USE: {part.get('name', 'unknown')}]")
+                    else:
+                        content_parts.append(str(part))
+                content = " ".join(content_parts)
+            else:
+                content = str(msg.content)
+        
+        lines.append("")
+        lines.append("**Content**:")
+        lines.append("```")
+        # Truncate very long content to keep report manageable
+        if len(content) > 2000:
+            # lines.append(content[:2000] + "\n...(truncated)")
+            pass
+        else:
+            lines.append(content)
+        lines.append("```")
+        lines.append("")
+        
+        # Extract tool calls if available
+        if hasattr(msg, 'tool_calls') and msg.tool_calls:
+            lines.append("**Tool Calls**:")
+            for tool_call in msg.tool_calls:
+                tool_name = tool_call.get('name', 'unknown')
+                tool_args = tool_call.get('args', {})
+                lines.append(f"- Tool: `{tool_name}`")
+                if tool_args:
+                    # Format args in a readable way
+                    args_str = ", ".join([f"{k}={v}" for k, v in list(tool_args.items())[:3]])  # Show first 3 args
+                    if len(tool_args) > 3:
+                        args_str += ", ..."
+                    lines.append(f"  - Args: {args_str}")
+            lines.append("")
+        
+        # Extract tool call ID for ToolMessages
+        if hasattr(msg, 'tool_call_id') and msg.tool_call_id:
+            lines.append(f"**Tool Call ID**: {msg.tool_call_id}")
+            lines.append("")
+        
+        lines.append("---")
+        lines.append("")
+    
+    lines.append(f"**Total Messages**: {len(messages)}")
+    lines.append("")
     
     return "\n".join(lines)
 
@@ -943,6 +1111,9 @@ def finalize_report(state: OverallState) -> dict:
     Enhanced for the sequential report generation with citations.
     """
     
+    # Emit progress update
+    _emit_report_progress("finalize_report", "Compiling final report...")
+    
     print("\n" + "="*60)
     print("FINALIZING INVESTIGATION REPORT WITH APPENDIX")
     print("="*60)
@@ -961,7 +1132,11 @@ def finalize_report(state: OverallState) -> dict:
     investigation_objective = state.get('investigation_objective', '')
     tool_call_appendix = state.get('tool_call_appendix', [])
     date = state.get('date', '')
-    task_progress_tracker = state.get('task_progress_content', [])
+    
+    # Format task progress with proper spacing for PDF rendering
+    task_progress_tracker = format_task_progress_for_pdf(
+        state.get('task_progress_content', '')
+    )
     
     # Generate investigation journey visualization
     # task_journey_lines = ["## Investigation Journey", ""]
@@ -998,8 +1173,9 @@ def finalize_report(state: OverallState) -> dict:
         if hasattr(msg, 'content'):
             total_tokens += count_tokens_approximately(str(msg.content))
     
-    # Format the tool call appendix
+    # Format the tool call appendix and messages debug log
     appendix_section = format_tool_appendix(tool_call_appendix)
+    messages_debug_section = format_messages_debug(messages)
     
     # Create structured report with professional formatting
     report_sections = [
@@ -1041,6 +1217,19 @@ def finalize_report(state: OverallState) -> dict:
         "",
         "---",
         "",
+        # Transparency appendices
+        "## Appendix A: Investigation Decision Log",
+        "",
+        messages_debug_section,
+        "",
+        "---",
+        "",
+        "## Appendix B: Tool Call Reference",
+        "",
+        appendix_section,
+        "",
+        "---",
+        "",
         "*This report was generated by Product Oracle v2 using sequential analysis with full data transparency.*",
     ]
     
@@ -1052,7 +1241,8 @@ def finalize_report(state: OverallState) -> dict:
     print(f"  - Decomposed Insights: {'✅' if decomposed_insights else '❌'}")
     print(f"  - Recommendations: {'✅' if recommendations else '❌'}")
     print(f"  - Task Journey: {'✅' if investigation_tasks else '❌'}")
-    print(f"  - Data Appendix: {'✅' if tool_call_appendix else '❌'}")
+    print(f"  - Messages Debug Log: {'✅' if messages else '❌'}")
+    print(f"  - Tool Call Appendix: {'✅' if tool_call_appendix else '❌'}")
     print(f"Total report length: {len(compiled_report)} characters")
     print("="*60 + "\n")
     

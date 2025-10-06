@@ -93,6 +93,8 @@ class OverallState(TypedDict):
     # ===== Slack Status Tracker Keys =====
     status_tracker_ts: Optional[str]  # Timestamp of the status tracker message in Slack
     supervisor_decision_history: Optional[List[Dict[str, str]]]  # [{content: "...", timestamp: "..."}]
+    report_progress_history: Optional[List[Dict[str, str]]]  # [{node_name: "...", status: "...", timestamp: "..."}]
+    agent_progress_history: Optional[List[Dict[str, str]]]  # [{agent_name: "...", status: "...", findings: "...", timestamp: "..."}]
     status_update_needed: Optional[bool]  # Flag to trigger status update in investigation_runner
 
 

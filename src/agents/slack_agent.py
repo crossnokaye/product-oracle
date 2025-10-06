@@ -5,11 +5,13 @@ internal feedback, project updates, and company culture insights.
 """
 
 from typing import Annotated, TypedDict, Dict, List, Optional, Any
+from datetime import datetime, timezone
 from langchain_core.messages import AnyMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import create_react_agent
 from langchain_core.messages.utils import count_tokens_approximately
+from langgraph.config import get_stream_writer
 from pydantic import BaseModel, Field
 
 # Import state schemas
@@ -17,6 +19,71 @@ from src.state_schemas import OverallState, AgentTaskCompletion, ToolOutputSumma
 
 # Import MCP tools configuration from centralized location
 from src.mcp_servers.slack_mcp import setup_mcp_tools
+
+
+# ========== Agent Progress Tracking ==========
+
+AGENT_NAME = "slack"
+
+def _emit_agent_start(state: Dict[str, Any]):
+    """Emit agent start event (only once per agent run)."""
+    try:
+        agent_history = state.get('agent_progress_history', [])
+        if agent_history is None:
+            agent_history = []
+        
+        has_start_event = any(
+            entry.get('agent_name') == AGENT_NAME and 'findings' not in entry
+            for entry in agent_history
+        )
+        
+        if not has_start_event:
+            writer = get_stream_writer()
+            if writer:
+                writer({
+                    'type': 'agent_progress',
+                    'agent_name': AGENT_NAME,
+                    'status': f'Reviewing {AGENT_NAME.capitalize()} data',
+                    'timestamp': datetime.now(timezone.utc).isoformat()
+                })
+                print(f"[{AGENT_NAME.upper()}] Emitted start event")
+    except Exception as e:
+        print(f"Warning: Could not emit agent start event: {e}")
+
+
+def _emit_agent_completion(state: Dict[str, Any]):
+    """Emit agent completion event with findings summary."""
+    try:
+        structured_response = state.get('structured_response')
+        if not structured_response:
+            return
+        
+        if hasattr(structured_response, 'model_dump'):
+            agent_completion = structured_response.model_dump()
+        elif hasattr(structured_response, 'dict'):
+            agent_completion = structured_response.dict()
+        else:
+            agent_completion = structured_response
+        
+        findings_summary = agent_completion.get('findings_summary', '')
+        
+        if findings_summary:
+            truncated_findings = findings_summary[:200] + "..." if len(findings_summary) > 200 else findings_summary
+        else:
+            truncated_findings = "Investigation completed"
+        
+        writer = get_stream_writer()
+        if writer:
+            writer({
+                'type': 'agent_progress',
+                'agent_name': AGENT_NAME,
+                'status': f'Done reviewing {AGENT_NAME.capitalize()} data',
+                'findings': truncated_findings,
+                'timestamp': datetime.now(timezone.utc).isoformat()
+            })
+            print(f"[{AGENT_NAME.upper()}] Emitted completion event with findings")
+    except Exception as e:
+        print(f"Warning: Could not emit agent completion event: {e}")
 
 
 # ========== Memory Management Configuration ==========
@@ -38,6 +105,7 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
         # First time ever - initialize with this agent
         state["tool_call_count"] = {AGENT_NAME: 0}
         print(f"[{AGENT_NAME}] Initializing tool_call_count: {state['tool_call_count']}")
+        _emit_agent_start(state)
     else:
         # Check if a different agent was running (auto-reset detection)
         current_agent_key = list(state["tool_call_count"].keys())[0]
@@ -45,6 +113,7 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
             # Different agent was running - reset counter for this agent
             state["tool_call_count"] = {AGENT_NAME: 0}
             print(f"[{AGENT_NAME}] Detected agent switch from '{current_agent_key}' - resetting tool_call_count: {state['tool_call_count']}")
+            _emit_agent_start(state)
     
     if not messages:
         return state
@@ -261,13 +330,21 @@ async def build_slack_agent(llm=None):
     # Load MCP tools for Slack
     mcp_tools = await setup_mcp_tools()
 
+    # Post-model hook for completion events
+    def post_model_completion_hook(state: Dict[str, Any], config: RunnableConfig) -> Dict[str, Any]:
+        """Emit agent completion event after model generates structured response."""
+        _emit_agent_completion(state)
+        return state
+
     # Create the agent
     agent = create_react_agent(
         model=llm,
         tools=mcp_tools,
         state_schema=OverallState,
-        # Custom memory management hook for large tool outputs
+        # Custom memory management hook for large tool outputs + start event
         pre_model_hook=custom_memory_management_hook,
+        # Completion event hook
+        post_model_hook=post_model_completion_hook,
         # Slack-specific prompt
         prompt=create_agent_prompt(),
         # Structured output for data validation
@@ -313,12 +390,19 @@ def build_slack_supervisor_compatible_agent():
         else:
             print("[Slack Agent] WARNING: No MCP tools loaded - agent will have limited functionality")
         
+        # Post-model hook for completion events
+        def post_model_completion_hook(state: Dict[str, Any], config: RunnableConfig) -> Dict[str, Any]:
+            """Emit agent completion event after model generates structured response."""
+            _emit_agent_completion(state)
+            return state
+        
         # Create the agent with loaded tools
         agent = create_react_agent(
             model=llm,
             tools=mcp_tools,  # Use the synchronously loaded tools
             state_schema=OverallState,
             pre_model_hook=custom_memory_management_hook,
+            post_model_hook=post_model_completion_hook,
             prompt=create_agent_prompt(),
             response_format=AgentTaskCompletion,
             name="slack_agent",

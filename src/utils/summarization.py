@@ -27,7 +27,7 @@ async def summarize_large_content(
     Returns:
         Concatenated summaries of all chunks
     """
-    CHUNK_SIZE = 19500
+    CHUNK_SIZE = 49500
     MAX_CHUNKS = 5  # Safety limit to prevent infinite loops
     
     if len(content) <= CHUNK_SIZE:

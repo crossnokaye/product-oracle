@@ -855,6 +855,93 @@ def format_status_tracker(result: Dict[str, Any]) -> List[Dict[str, Any]]:
                     "text": decision_text
                 }
             })
+        
+        blocks.append({"type": "divider"})
+    
+    # Agent Activity Section
+    agent_progress = result.get('agent_progress_history', [])
+    
+    if agent_progress:
+        blocks.append({
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": "*🤖 Agent Activity*"
+            }
+        })
+        
+        # Format each agent activity with timestamp
+        activity_lines = []
+        for entry in agent_progress:
+            agent_name = entry.get('agent_name', 'unknown')
+            status = entry.get('status', '')
+            timestamp = entry.get('timestamp', '')
+            findings = entry.get('findings', '')  # Only present on completion
+            
+            # Parse timestamp for display
+            try:
+                dt = datetime.fromisoformat(timestamp)
+                time_str = dt.strftime("%H:%M:%S")
+            except:
+                time_str = "unknown time"
+            
+            # Build activity line
+            activity_line = f"• `[{time_str}]` {status}"
+            
+            # Add findings if present (completion event)
+            if findings:
+                activity_line += f"\n  _Findings: {findings}_"
+            
+            activity_lines.append(activity_line)
+        
+        # Display activity updates
+        activity_text = "\n\n".join(activity_lines)
+        blocks.append({
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": activity_text
+            }
+        })
+        
+        blocks.append({"type": "divider"})
+    
+    # Report Progress Section
+    report_progress = result.get('report_progress_history', [])
+    
+    if report_progress:
+        blocks.append({
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": "*📝 Report Generation*"
+            }
+        })
+        
+        # Format each progress entry with timestamp
+        progress_lines = []
+        for entry in report_progress:
+            status = entry.get('status', '')
+            timestamp = entry.get('timestamp', '')
+            
+            # Parse timestamp for display
+            try:
+                dt = datetime.fromisoformat(timestamp)
+                time_str = dt.strftime("%H:%M:%S")
+            except:
+                time_str = "unknown time"
+            
+            progress_lines.append(f"• `[{time_str}]` {status}")
+        
+        # Display progress updates
+        progress_text = "\n".join(progress_lines)
+        blocks.append({
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": progress_text
+            }
+        })
     
     # Footer with last updated time
     blocks.append({"type": "divider"})
@@ -1228,21 +1315,21 @@ def _create_file_upload_summary(result: Dict[str, Any]) -> str:
     objective = result.get("investigation_objective", "")
     agents_used = result.get("selected_agents", [])
     
-    summary_parts = ["📊 **Investigation Complete - Full Report Attached**"]
+    summary_parts = [""]
     
-    if objective:
-        summary_parts.append(f"**Objective:** {objective}")
+    # if objective:
+    #     # summary_parts.append(f"**Objective:** {objective}")
     
-    if agents_used:
-        data_sources = ", ".join([agent.upper() for agent in agents_used])
-        summary_parts.append(f"**Data Sources:** {data_sources}")
+    # if agents_used:
+    #     data_sources = ", ".join([agent.upper() for agent in agents_used])
+    #     # summary_parts.append(f"**Data Sources:** {data_sources}")
     
-    # Add key highlights if available
-    intro = result.get("intro", "")
-    if intro and len(intro) > 100:
-        # Extract first sentence or first 200 chars as preview
-        preview = intro.split('.')[0] if '.' in intro else intro[:200]
-        summary_parts.append(f"**Key Finding:** {preview}...")
+    # # Add key highlights if available
+    # intro = result.get("intro", "")
+    # if intro and len(intro) > 100:
+    #     # Extract first sentence or first 200 chars as preview
+    #     preview = intro.split('.')[0] if '.' in intro else intro[:200]
+    #     summary_parts.append(f"**Key Finding:** {preview}...")
     
     summary_parts.append("📁 *Download the attached PDF for the complete report with detailed insights, recommendations, and data appendix.*")
     
