@@ -175,11 +175,29 @@ def format_context_questions(interrupt_value: Dict[str, Any]) -> List[Dict[str, 
         })
     
     blocks.append({"type": "divider"})
+    
+    # Add quick reply button
+    blocks.append({
+        "type": "actions",
+        "elements": [
+            {
+                "type": "button",
+                "text": {
+                    "type": "plain_text",
+                    "text": "⏭️ Skip Questions",
+                    "emoji": True
+                },
+                "value": "skip_questions",
+                "action_id": "skip_questions_button"
+            }
+        ]
+    })
+    
     blocks.append({
         "type": "context",
         "elements": [{
             "type": "mrkdwn",
-            "text": "_💡 Reply in this thread to provide additional context, or say 'skip' to proceed without it_"
+            "text": "_💡 Click the button above to skip, or reply in the thread to provide additional context_"
         }]
     })
     

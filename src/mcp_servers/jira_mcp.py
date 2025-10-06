@@ -71,22 +71,51 @@ async def setup_mcp_tools() -> List[StructuredTool]:
     """
     Configure MCP client and retrieve tools for Jira/Atlassian operations.
     
-    This function initializes the Atlassian MCP server using the SSE transport
-    and returns a list of sync-compatible wrapped tools.
+    This function initializes the Atlassian MCP server using API Token authentication
+    via Docker container, which is suitable for autonomous applications.
     
     Returns:
         List[StructuredTool]: List of sync-compatible MCP tools for Jira operations
     """
     
-    # Configure MCP client with Atlassian server
-    # Using SSE (Server-Sent Events) transport as specified
+    # Get Jira credentials from environment
+    jira_url = os.getenv("JIRA_URL")
+    jira_username = os.getenv("JIRA_USERNAME")
+    jira_api_token = os.getenv("JIRA_API_TOKEN")
+    
+    # Validate required environment variables
+    if not all([jira_url, jira_username, jira_api_token]):
+        missing = []
+        if not jira_url:
+            missing.append("JIRA_URL")
+        if not jira_username:
+            missing.append("JIRA_USERNAME")
+        if not jira_api_token:
+            missing.append("JIRA_API_TOKEN")
+        print(f"[Jira MCP] ERROR: Missing required environment variables: {', '.join(missing)}")
+        return []
+    
+    # Configure MCP client with Atlassian server using Docker
+    # This uses API Token authentication instead of OAuth 2.0
     client = MultiServerMCPClient(
         {
             "atlassian": {
-                "command": "npx",
-                "args": ["-y", "mcp-remote", "https://mcp.atlassian.com/v1/sse"],
+                "command": "docker",
+                "args": [
+                    "run",
+                    "--rm",
+                    "-i",
+                    "-e", "JIRA_URL",
+                    "-e", "JIRA_USERNAME",
+                    "-e", "JIRA_API_TOKEN",
+                    "ghcr.io/sooperset/mcp-atlassian:latest"
+                ],
                 "transport": "stdio",
-                # Atlassian MCP uses SSE and doesn't require authentication tokens in env
+                "env": {
+                    "JIRA_URL": jira_url,
+                    "JIRA_USERNAME": jira_username,
+                    "JIRA_API_TOKEN": jira_api_token,
+                }
             }
         }
     )

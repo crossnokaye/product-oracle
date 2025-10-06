@@ -150,7 +150,7 @@ def pre_model_task_update(state: Dict[str, Any], config: RunnableConfig) -> Dict
 
 # ========== Supervisor Decision Capture Hook ==========
 
-def _clean_supervisor_content(content: str) -> str:
+def _clean_supervisor_content(content) -> str:
     """
     Clean supervisor decision content to extract only the summary text.
     
@@ -159,14 +159,47 @@ def _clean_supervisor_content(content: str) -> str:
     - JSON code blocks
     - "FINAL ANSWER" sections
     - Internal formatting markers
+    - Tool call metadata (e.g., 'name': 'tool_name', 'type': 'tool_use')
+    
+    Handles various content types:
+    - String: normal processing
+    - List: join items or extract text
+    - None/empty: return empty string
     
     Args:
-        content: Raw supervisor message content
+        content: Raw supervisor message content (string, list, or other)
         
     Returns:
         Cleaned summary text
     """
     import re
+    
+    # Handle None or empty content
+    if not content:
+        return ""
+    
+    # Convert list to string
+    if isinstance(content, list):
+        # If list contains dicts with 'text' or 'content' keys, extract those
+        text_parts = []
+        for item in content:
+            if isinstance(item, dict):
+                text_parts.append(item.get('text', item.get('content', str(item))))
+            else:
+                text_parts.append(str(item))
+        content = ' '.join(text_parts)
+    
+    # Convert to string if not already
+    if not isinstance(content, str):
+        content = str(content)
+    
+    # Remove tool call metadata patterns - ENHANCED to catch more variations
+    # Pattern 1: , 'name': 'tool_name', 'type': 'tool_use'} (with or without closing brace)
+    content = re.sub(r",\s*['\"]name['\"]\s*:\s*['\"][^'\"]+['\"]\s*,\s*['\"]type['\"]\s*:\s*['\"]tool_use['\"][\s\}]*", '', content)
+    # Pattern 2: [TOOL_USE: tool_name]
+    content = re.sub(r'\[TOOL_USE:\s*[^\]]+\]', '', content)
+    # Pattern 3: Tool Calls: followed by any structure
+    content = re.sub(r'Tool Calls?:\s*[\s\S]*?(?=\n\n|\Z)', '', content)
     
     # Split by markdown headers (##) and take only the first part
     parts = content.split('##')
@@ -185,6 +218,77 @@ def _clean_supervisor_content(content: str) -> str:
     return summary.strip()
 
 
+def _get_message_agent(msg: AnyMessage) -> Optional[str]:
+    """
+    Extract agent name from a message.
+    
+    Checks multiple possible locations:
+    - msg.name (standard LangChain location)
+    - msg.additional_kwargs.get('agent')
+    - msg.response_metadata.get('agent')
+    
+    Args:
+        msg: Message to extract agent from
+        
+    Returns:
+        Agent name or None
+    """
+    # Check name field first
+    if hasattr(msg, 'name') and msg.name:
+        return msg.name
+    
+    # Check additional_kwargs
+    if hasattr(msg, 'additional_kwargs'):
+        agent = msg.additional_kwargs.get('agent')
+        if agent:
+            return agent
+    
+    # Check response_metadata
+    if hasattr(msg, 'response_metadata'):
+        agent = msg.response_metadata.get('agent')
+        if agent:
+            return agent
+    
+    return None
+
+
+def _should_include_in_history(msg: AnyMessage, approval_index: int, msg_index: int) -> bool:
+    """
+    Determine if a message should be included in supervisor decision history.
+    
+    Include messages that:
+    1. Occur AFTER "Investigation plan approved" message
+    2. Are NOT ToolMessage types
+    3. Have agent name of "supervisor" OR no agent specified (None)
+    
+    Args:
+        msg: Message to evaluate
+        approval_index: Index of "Investigation plan approved" message
+        msg_index: Current message index
+        
+    Returns:
+        True if message should be included
+    """
+    from langchain_core.messages import ToolMessage
+    
+    # Must be after approval message
+    if msg_index <= approval_index:
+        return False
+    
+    # Exclude ToolMessages
+    if isinstance(msg, ToolMessage):
+        return False
+    
+    # Get agent name
+    agent = _get_message_agent(msg)
+    
+    # Include if agent is "supervisor" or None
+    if agent is None or agent == "supervisor":
+        return True
+    
+    return False
+
+
 def post_model_supervisor_capture(state: Dict[str, Any], config: RunnableConfig) -> Dict[str, Any]:
     """
     Post-model hook to capture supervisor decisions for status tracking.
@@ -193,9 +297,10 @@ def post_model_supervisor_capture(state: Dict[str, Any], config: RunnableConfig)
     This hook:
     1. Extracts the most recent AIMessage (supervisor's decision)
     2. Cleans the content to remove JSON/formatting markers
-    3. Emits custom stream event for real-time updates
-    4. Appends to supervisor_decision_history with timestamp
-    5. Sets status_update_needed flag for investigation_runner
+    3. Finds qualifying messages from conversation history to add transparency
+    4. Emits custom stream event for real-time updates
+    5. Appends to supervisor_decision_history with timestamp
+    6. Sets status_update_needed flag for investigation_runner
     
     Args:
         state: Current state with messages
@@ -204,66 +309,97 @@ def post_model_supervisor_capture(state: Dict[str, Any], config: RunnableConfig)
     Returns:
         Updated state with decision captured
     """
+    from langchain_core.messages import ToolMessage
+    
     messages = state.get('messages', [])
+    history = state.get('supervisor_decision_history', [])
+    if history is None:
+        history = []
     
-    # Get the most recent AIMessage (the supervisor's decision)
-    for msg in reversed(messages):
-        if isinstance(msg, AIMessage) and not msg.tool_calls:
-            # This is a supervisor decision message (not a tool call)
-            # Clean the content to extract only the summary
-            cleaned_content = _clean_supervisor_content(msg.content)
+    # Find the "Investigation plan approved" message index
+    approval_index = -1
+    for i, msg in enumerate(messages):
+        if isinstance(msg, AIMessage) and "Investigation plan approved" in msg.content:
+            approval_index = i
+            break
+    
+    # If we found the approval message, collect qualifying messages after it
+    # that haven't been added yet
+    new_entries = []
+    
+    if approval_index >= 0:
+        # Track what content we've already added to avoid duplicates
+        existing_content = {entry['content'] for entry in history}
+        
+        # Debug: log how many messages we're scanning
+        print(f"\n[DEBUG] Scanning {len(messages)} total messages, approval at index {approval_index}")
+        
+        for i, msg in enumerate(messages):
+            # Debug: log each message evaluation
+            should_include = _should_include_in_history(msg, approval_index, i)
+            agent = _get_message_agent(msg)
+            print(f"[DEBUG] Message {i}: type={type(msg).__name__}, agent={agent}, should_include={should_include}, content_preview={msg.content[:50] if hasattr(msg, 'content') and msg.content else 'None'}...")
             
-            # Only add if there's meaningful content
-            if cleaned_content and len(cleaned_content) > 10:
-                decision_entry = {
-                    'content': cleaned_content,
-                    'timestamp': datetime.now().isoformat()
-                }
-                
-                # Append to history
-                history = state.get('supervisor_decision_history', [])
-                if history is None:
-                    history = []
-                history.append(decision_entry)
-                
-                # Get stream writer to emit custom event for real-time streaming
-                try:
-                    writer = get_stream_writer()
-                    if writer:
-                        # Emit custom event with all data needed for status update
-                        writer({
-                            'type': 'supervisor_decision',
-                            'decision': decision_entry,
-                            'investigation_tasks': state.get('investigation_tasks'),
-                            'investigation_objective': state.get('investigation_objective'),
-                            'status_tracker_ts': state.get('status_tracker_ts'),
-                            'supervisor_decision_history': history
-                        })
-                        print("\n" + "="*60)
-                        print("CUSTOM STREAM EVENT EMITTED")
-                        print("="*60)
-                        print(f"Type: supervisor_decision")
-                        print(f"Decision: {cleaned_content[:200]}...")
-                        print("="*60 + "\n")
-                except Exception as e:
-                    print(f"Warning: Could not emit custom stream event: {e}")
-                
-                print("\n" + "="*60)
-                print("SUPERVISOR DECISION CAPTURED")
-                print("="*60)
-                print(f"Original: {msg.content[:200]}...")
-                print(f"Cleaned: {cleaned_content[:200]}...")
-                print(f"Timestamp: {decision_entry['timestamp']}")
-                print(f"Total decisions: {len(history)}")
-                print("="*60 + "\n")
-                
-                # Mark update needed
-                return {
-                    'supervisor_decision_history': history,
-                    'status_update_needed': True
-                }
+            if should_include:
+                # Clean the content
+                if hasattr(msg, 'content') and msg.content:
+                    cleaned_content = _clean_supervisor_content(msg.content)
+                    
+                    # Only add if meaningful and not already in history
+                    if cleaned_content and len(cleaned_content) > 10 and cleaned_content not in existing_content:
+                        decision_entry = {
+                            'content': cleaned_content,
+                            'timestamp': datetime.now().isoformat()
+                        }
+                        new_entries.append(decision_entry)
+                        existing_content.add(cleaned_content)
+                        print(f"[DEBUG] ✓ Added message {i} to history: {cleaned_content[:80]}...")
+                    else:
+                        print(f"[DEBUG] ✗ Skipped message {i}: cleaned_len={len(cleaned_content) if cleaned_content else 0}, duplicate={cleaned_content in existing_content if cleaned_content else False}")
     
-    # No supervisor decision found in this iteration
+    # Add new entries to history
+    if new_entries:
+        history.extend(new_entries)
+        
+        print("\n" + "="*60)
+        print("TRANSPARENCY MESSAGES CAPTURED")
+        print("="*60)
+        print(f"New messages added: {len(new_entries)}")
+        for entry in new_entries:
+            print(f"  - {entry['content'][:100]}...")
+        print(f"Total history entries: {len(history)}")
+        print("="*60 + "\n")
+    
+    # Emit custom stream event for real-time updates
+    if new_entries or len(history) > 0:
+        try:
+            writer = get_stream_writer()
+            if writer:
+                # Emit custom event with all data needed for status update
+                writer({
+                    'type': 'supervisor_decision',
+                    'decision': new_entries[-1] if new_entries else None,
+                    'investigation_tasks': state.get('investigation_tasks'),
+                    'investigation_objective': state.get('investigation_objective'),
+                    'status_tracker_ts': state.get('status_tracker_ts'),
+                    'supervisor_decision_history': history
+                })
+                print("\n" + "="*60)
+                print("CUSTOM STREAM EVENT EMITTED")
+                print("="*60)
+                print(f"Type: supervisor_decision")
+                print(f"History entries: {len(history)}")
+                print("="*60 + "\n")
+        except Exception as e:
+            print(f"Warning: Could not emit custom stream event: {e}")
+        
+        # Mark update needed and return updated history
+        return {
+            'supervisor_decision_history': history,
+            'status_update_needed': True
+        }
+    
+    # No new entries to add
     return state
 
 

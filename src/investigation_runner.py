@@ -27,6 +27,184 @@ from src.utils.debug_logger import DebugLogger
 logger = logging.getLogger(__name__)
 
 
+# ========== Global Message Capture Functions ==========
+
+def _clean_message_content(content) -> str:
+    """
+    Clean message content to extract only the summary text.
+    Reuses the same logic as supervisor.py for consistency.
+    
+    Removes:
+    - Markdown headers (##)
+    - JSON code blocks
+    - Tool call metadata
+    
+    Args:
+        content: Raw message content (string, list, or other)
+        
+    Returns:
+        Cleaned summary text
+    """
+    import re
+    
+    # Handle None or empty content
+    if not content:
+        return ""
+    
+    # Convert list to string
+    if isinstance(content, list):
+        text_parts = []
+        for item in content:
+            if isinstance(item, dict):
+                text_parts.append(item.get('text', item.get('content', str(item))))
+            else:
+                text_parts.append(str(item))
+        content = ' '.join(text_parts)
+    
+    # Convert to string if not already
+    if not isinstance(content, str):
+        content = str(content)
+    
+    # Remove tool call metadata patterns
+    content = re.sub(r",\s*['\"]name['\"]\s*:\s*['\"][^'\"]+['\"]\s*,\s*['\"]type['\"]\s*:\s*['\"]tool_use['\"][\s\}]*", '', content)
+    content = re.sub(r'\[TOOL_USE:\s*[^\]]+\]', '', content)
+    content = re.sub(r'Tool Calls?:\s*[\s\S]*?(?=\n\n|\Z)', '', content)
+    
+    # Split by markdown headers and take first part
+    parts = content.split('##')
+    summary = parts[0].strip()
+    
+    # Remove markdown code blocks
+    summary = re.sub(r'```[a-z]*\n.*?\n```', '', summary, flags=re.DOTALL)
+    summary = re.sub(r'```.*?```', '', summary, flags=re.DOTALL)
+    
+    # Remove JSON blocks
+    summary = re.sub(r'\{[^}]*\}', '', summary, flags=re.DOTALL)
+    
+    # Clean up extra whitespace
+    summary = ' '.join(summary.split())
+    
+    return summary.strip()
+
+
+def _get_message_agent(msg) -> Optional[str]:
+    """Extract agent name from a message."""
+    # Check name field first
+    if hasattr(msg, 'name') and msg.name:
+        return msg.name
+    
+    # Check additional_kwargs
+    if hasattr(msg, 'additional_kwargs'):
+        agent = msg.additional_kwargs.get('agent')
+        if agent:
+            return agent
+    
+    # Check response_metadata
+    if hasattr(msg, 'response_metadata'):
+        agent = msg.response_metadata.get('agent')
+        if agent:
+            return agent
+    
+    return None
+
+
+def _should_include_message(msg, approval_index: int, msg_index: int) -> bool:
+    """
+    Determine if a message should be included in transparency history.
+    
+    Include messages that:
+    1. Occur AFTER "Investigation plan approved" message
+    2. Are NOT ToolMessage types
+    3. Have agent name of "supervisor" OR no agent specified (None)
+    """
+    from langchain_core.messages import ToolMessage
+    
+    # Must be after approval message
+    if msg_index <= approval_index:
+        return False
+    
+    # Exclude ToolMessages
+    if isinstance(msg, ToolMessage):
+        return False
+    
+    # Get agent name
+    agent = _get_message_agent(msg)
+    
+    # Include if agent is "supervisor" or None (catches Report messages!)
+    if agent is None or agent == "supervisor":
+        return True
+    
+    return False
+
+
+def _capture_transparency_messages(result: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Capture ALL qualifying messages from the investigation for transparency.
+    
+    This runs at the global level (not just in Supervisor) to catch messages
+    from all subgraphs including Report.
+    
+    Args:
+        result: Current accumulated state with messages
+        
+    Returns:
+        Updated result with captured messages in supervisor_decision_history
+    """
+    from langchain_core.messages import AIMessage
+    
+    messages = result.get('messages', [])
+    history = result.get('supervisor_decision_history', [])
+    if history is None:
+        history = []
+    
+    # Find the "Investigation plan approved" message index
+    approval_index = -1
+    for i, msg in enumerate(messages):
+        if isinstance(msg, AIMessage) and "Investigation plan approved" in msg.content:
+            approval_index = i
+            break
+    
+    # If no approval message found, nothing to capture
+    if approval_index < 0:
+        return result
+    
+    # Track existing content to avoid duplicates
+    existing_content = {entry['content'] for entry in history}
+    new_entries = []
+    
+    logger.info(f"[GLOBAL CAPTURE] Scanning {len(messages)} messages, approval at index {approval_index}")
+    
+    for i, msg in enumerate(messages):
+        should_include = _should_include_message(msg, approval_index, i)
+        agent = _get_message_agent(msg)
+        
+        logger.debug(f"[GLOBAL CAPTURE] Message {i}: type={type(msg).__name__}, agent={agent}, should_include={should_include}")
+        
+        if should_include:
+            if hasattr(msg, 'content') and msg.content:
+                cleaned_content = _clean_message_content(msg.content)
+                
+                # Only add if meaningful and not duplicate
+                if cleaned_content and len(cleaned_content) > 10 and cleaned_content not in existing_content:
+                    decision_entry = {
+                        'content': cleaned_content,
+                        'timestamp': datetime.now(timezone.utc).isoformat()
+                    }
+                    new_entries.append(decision_entry)
+                    existing_content.add(cleaned_content)
+                    logger.info(f"[GLOBAL CAPTURE] ✓ Captured message {i}: {cleaned_content[:80]}...")
+    
+    # Add new entries to history
+    if new_entries:
+        history.extend(new_entries)
+        result['supervisor_decision_history'] = history
+        result['status_update_needed'] = True
+        
+        logger.info(f"[GLOBAL CAPTURE] Added {len(new_entries)} new transparency messages. Total: {len(history)}")
+    
+    return result
+
+
 class InvestigationRunner:
     """
     Manages the execution of Product Oracle investigations through Slack.
@@ -212,7 +390,10 @@ class InvestigationRunner:
                                 result['supervisor_decision_history'] = data.get('supervisor_decision_history', [])
                                 result['investigation_tasks'] = data.get('investigation_tasks')
                                 result['investigation_objective'] = data.get('investigation_objective')
-                                result['status_tracker_ts'] = data.get('status_tracker_ts')
+                                # DON'T overwrite status_tracker_ts if it already exists
+                                # Only set it if it's in the data AND we don't have one yet
+                                if 'status_tracker_ts' in data and not result.get('status_tracker_ts'):
+                                    result['status_tracker_ts'] = data['status_tracker_ts']
                                 
                                 # Update status tracker immediately with real-time data!
                                 try:
@@ -248,6 +429,24 @@ class InvestigationRunner:
                     # Stream completed - result now contains final state
                     DebugLogger.log("INVESTIGATION", thread_ts, "Graph stream completed", 
                                   {"has_interrupt": "__interrupt__" in result if result else False}, lg_thread_id)
+                    
+                    # GLOBAL MESSAGE CAPTURE - Capture ALL qualifying messages including from Report
+                    if result:
+                        result = _capture_transparency_messages(result)
+                        
+                        # If we captured new messages and need status update, do it now
+                        if result.get('status_update_needed'):
+                            try:
+                                await self._update_status_tracker(
+                                    thread_ts=thread_ts,
+                                    channel=channel,
+                                    result=result,
+                                    say=say,
+                                    app_client=app_client
+                                )
+                                logger.info(f"Status tracker updated with global message capture")
+                            except Exception as e:
+                                logger.error(f"Error updating status tracker after global capture: {str(e)}")
                     
                     # Check for interrupts
                     if result and "__interrupt__" in result and result["__interrupt__"]:

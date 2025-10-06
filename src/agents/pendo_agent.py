@@ -92,60 +92,22 @@ async def custom_memory_management_hook(state: Dict[str, Any], config: RunnableC
             for msg in context_messages[:-1]  # Exclude the tool message itself
         ])
         
-        # Get or create LLM instance
-        from src.llm_factory import create_llm
-        llm = create_llm(model_name="claude-sonnet-4-20250514")
+        # Use chunked summarization utility
+        from src.utils.summarization import summarize_large_content
         
-        # Create structured summarization prompt
-        summary_prompt = f"""You are analyzing a large tool output that needs to be condensed while preserving ALL critical information for a product analytics investigation.
-
-⚠️ SUMMARIZATION CONSTRAINT: Preserve ALL factual data exactly as provided. DO NOT add interpretations, generate missing metrics, or infer business impacts not explicitly stated in the tool output. Your summary must be a faithful condensation of the actual data retrieved, not an analysis with added conclusions.
-
-FORBIDDEN: Creating percentages, dollar amounts, user counts, or trend statements not present in the original tool output.
-REQUIRED: Maintain complete factual accuracy while condensing content.        
-
-CONTEXT (Last few messages):
-{context_str}
-
-TOOL OUTPUT TO SUMMARIZE:
-Tool Name: {last_message.name if hasattr(last_message, 'name') else 'Unknown'}
-Original Token Count: {token_count}
-
-{content}
-
-TASK:
-Generate a comprehensive summary that integrates all important information into well-structured text, plus extract critical data separately.
-
-FORMAT YOUR RESPONSE AS:
-1. content_summary: Write a detailed summary that naturally incorporates:
-   - Key findings and insights from Pendo analytics data
-   - Important pages, features, and user behaviors mentioned
-   - Critical metrics, conversion rates, and engagement numbers
-   - User segments and adoption patterns
-   - Product usage trends and anomalies identified
-
-2. critical_data: Extract only the most essential metrics, page IDs, feature names, dates, and numerical data that must be preserved for citations
-
-Target: Less than 2000 tokens while maintaining complete data integrity.
-IMPORTANT: MAKE SURE THAT YOU KEEP NAMES ATTACHED TO THEIR CORESSPONDING IDs, OTHERWISE WE WILL NEVER KNOW WHICH ID AND CORRESPONDING METRICS ARE ATTACHED TO WHAT SPECIFIC PAGE OR FEATURE.
-"""
-
-        # Get structured summary using the Pydantic model
-        structured_llm = llm.with_structured_output(ToolOutputSummary)
-        summary_result = await structured_llm.ainvoke(summary_prompt)
-        
-        # Format the structured output into a readable summary
-        formatted_summary = f"""[SUMMARIZED: {token_count} → ~{count_tokens_approximately(summary_result.content_summary)} tokens]
-
-{summary_result.content_summary}
-
-{f"Critical Data: {summary_result.critical_data}" if summary_result.critical_data else ""}"""
+        tool_name = last_message.name if hasattr(last_message, 'name') else 'Unknown'
+        formatted_summary = await summarize_large_content(
+            content=content,
+            context_str=context_str,
+            tool_name=tool_name,
+            agent_type="pendo"
+        )
         
         # Modify the content of the existing message in-place to avoid duplicate tool_call_id
         # This preserves the original ToolMessage structure while updating its content
         last_message.content = formatted_summary
         
-        # Return the state with the modified message (no need to replace the message)
+        # Return the state with the modified message
         return state
         
     except Exception as e:

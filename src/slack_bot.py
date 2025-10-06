@@ -233,6 +233,51 @@ async def handle_regenerate_plan_button(ack, body, say):
         )
 
 
+@app.action("skip_questions_button")
+async def handle_skip_questions_button(ack, body, say):
+    """
+    Handle the 'Skip Questions' button click.
+    """
+    # Acknowledge the action immediately
+    await ack()
+    
+    # Extract thread timestamp
+    message = body.get('message', {})
+    thread_ts = message.get('thread_ts') or message.get('ts')
+    
+    logger.info(f"⏭️ Skip Questions button clicked for thread {thread_ts}")
+    
+    # Check if thread is waiting for input
+    if thread_manager.is_waiting_for_input(thread_ts):
+        try:
+            # Provide the skip text to the thread manager
+            await thread_manager.provide_user_input(
+                thread_ts=thread_ts,
+                user_input="skip"
+            )
+            
+            logger.info(f"Questions skipped for thread {thread_ts}")
+            
+            # Acknowledge receipt
+            await say(
+                thread_ts=thread_ts,
+                text="⏭️ Skipping questions. Proceeding with investigation planning..."
+            )
+            
+        except Exception as e:
+            logger.error(f"Error processing skip questions: {str(e)}")
+            await say(
+                thread_ts=thread_ts,
+                text="❌ Error processing your request. Please try replying with 'skip' in the thread."
+            )
+    else:
+        logger.warning(f"Thread {thread_ts} not waiting for input when skip button clicked")
+        await say(
+            thread_ts=thread_ts,
+            text="⚠️ This investigation is not currently waiting for input. Please start a new investigation."
+        )
+
+
 @app.event("message")
 async def handle_thread_message(event, say):
     """

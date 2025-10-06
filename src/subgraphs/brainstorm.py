@@ -143,6 +143,33 @@ Provide structured assessment with:
 - **Recommended Strategy**: Optimal agent combinations for superior insights
 - **Enhancement Questions**: Specific questions to improve investigation quality when needed
 
+## REQUIRED OUTPUT FORMAT
+
+Your response must match this exact JSON structure:
+
+**Example 1: Context Sufficient**
+```json
+{
+  "context_sufficient": true,
+  "missing_context": [],
+  "clarifying_questions": []
+}
+```
+
+**Example 2: Context Insufficient**
+```json
+{
+  "context_sufficient": false,
+  "missing_context": ["timeframe", "user segment"],
+  "clarifying_questions": [
+    "What timeframe should we analyze for this investigation?",
+    "Are there specific user segments or cohorts to focus on?"
+  ]
+}
+```
+
+### CUSTOM INSTRUCTIONS
+- **IF YOU RECIEVE THE WORDS "SKIP" OR 'SKIP QUESTIONS' OR ANY INDICATION THAT THE USER WANTS TO SKIP ADDITIONAL QUESTIONS, PLEASE MARK CONTEXT AS SUFFICIENT AND PROCEED. PLEASE DO NOT WASTE THE USER'S TIME AND SEND THEM INTO A NEVERENDING QUESTION LOOP. TAKE NOTE OF HOW MANY ROUNDS OF QUESTIONS HAVE BEEN ASKED OF THE USER IN THE MESSAGES HISTORY, IF IT IS MORE THAN 2 ROUNDS PLEASE MARK CONTEXT AS SUFFICIENT AND PROCEED.**
 """
 
     user_content = f"""
