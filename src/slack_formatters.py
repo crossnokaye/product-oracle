@@ -12,7 +12,7 @@ from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib.colors import HexColor
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, HRFlowable
 from reportlab.platypus.tableofcontents import TableOfContents
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -314,84 +314,26 @@ def format_plan_approval(interrupt_value: Dict[str, Any]) -> List[Dict[str, Any]
 
 def format_report_review(interrupt_value: Dict[str, Any]) -> List[Dict[str, Any]]:
     """
-    Format report review interrupt - handles large reports intelligently.
+    Format report review interrupt - ALWAYS uses PDF upload.
     
     Args:
         interrupt_value: Dictionary containing report content and metadata
         
     Returns:
-        List of Slack blocks or special file upload structure
+        Special file upload structure for PDF generation
     """
     final_report = interrupt_value.get("final_report", "")
     message = interrupt_value.get("message", "")
     
-    # Check if report is too large for blocks
-    if len(final_report) > 6000:  # Same threshold as file upload logic
-        # Return special structure indicating file upload needed
-        return [{
-            "type": "special_file_upload",
-            "data": {
-                "report_content": final_report,
-                "title": "Investigation Report Review",
-                "message": message or "📊 **Investigation Complete - Report Ready for Review**"
-            }
-        }]
-    
-    # Small report - format as blocks
-    blocks = [
-        {
-            "type": "header",
-            "text": {
-                "type": "plain_text",
-                "text": "📊 Investigation Report Review",
-                "emoji": True
-            }
-        },
-        {
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": message if message else "*Please review the investigation report:*"
-            }
-        },
-        {"type": "divider"}
-    ]
-    
-    # Add truncated report content
-    if final_report:
-        # Extract summary from beginning of report
-        report_lines = final_report.split('\n')
-        summary_lines = []
-        char_count = 0
-        
-        for line in report_lines[:20]:  # Max 20 lines
-            if char_count + len(line) > 1500:  # Leave room for other content
-                break
-            summary_lines.append(line)
-            char_count += len(line)
-        
-        summary = '\n'.join(summary_lines)
-        if len(final_report) > len(summary):
-            summary += "\n\n*... (full report available after approval) ...*"
-        
-        blocks.append({
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": summary
-            }
-        })
-    
-    blocks.append({"type": "divider"})
-    blocks.append({
-        "type": "context",
-        "elements": [{
-            "type": "mrkdwn",
-            "text": "_✅ Reply 'approve' to proceed or provide feedback for revisions_"
-        }]
-    })
-    
-    return blocks
+    # ALWAYS return special structure indicating file upload needed
+    return [{
+        "type": "special_file_upload",
+        "data": {
+            "report_content": final_report,
+            "title": "Investigation Report Review",
+            "message": message or "📊 **Investigation Complete - Report Ready for Review**"
+        }
+    }]
 
 
 def format_agent_update(agent_name: str, status: str) -> List[Dict[str, Any]]:
@@ -449,172 +391,6 @@ def format_progress_update(message: str) -> List[Dict[str, Any]]:
             ]
         }
     ]
-
-
-def format_final_report(result: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """
-    Format the final investigation report with rich formatting.
-    
-    Args:
-        result: Final result from the graph
-        
-    Returns:
-        List of Slack blocks
-    """
-    # Extract report sections
-    final_report = result.get("final_report", "No report generated")
-    intro = result.get("intro", "")
-    recommendations = result.get("recommendations", "")
-    agents_used = result.get("selected_agents", [])
-    investigation_objective = result.get("investigation_objective", "")
-    agent_insights = result.get("agent_insights", "")
-    
-    blocks = [
-        {
-            "type": "header",
-            "text": {
-                "type": "plain_text",
-                "text": "📊 Investigation Complete",
-                "emoji": True
-            }
-        }
-    ]
-    
-    # Add investigation objective if available
-    if investigation_objective:
-        blocks.append({
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": f"*Objective:* {investigation_objective}"
-            }
-        })
-    
-    blocks.append({"type": "divider"})
-    
-    # Executive Summary
-    if intro:
-        blocks.append({
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": "*📝 Executive Summary*"
-            }
-        })
-        blocks.append({
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": _truncate_text(intro, 2000)
-            }
-        })
-        blocks.append({"type": "divider"})
-    
-    # Main Report
-    if isinstance(final_report, list) and final_report:
-        report_text = final_report[0] if final_report else ""
-    else:
-        report_text = str(final_report) if final_report else ""
-    
-    if report_text and report_text != "No report generated":
-        blocks.append({
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": "*🔍 Key Findings*"
-            }
-        })
-        
-        # Split long reports into multiple blocks
-        if len(report_text) > 2000:
-            chunks = [report_text[i:i+2000] for i in range(0, len(report_text), 2000)]
-            for i, chunk in enumerate(chunks[:3]):  # Max 3 chunks
-                blocks.append({
-                    "type": "section",
-                    "text": {
-                        "type": "mrkdwn",
-                        "text": chunk
-                    }
-                })
-        else:
-            blocks.append({
-                "type": "section",
-                "text": {
-                    "type": "mrkdwn",
-                    "text": report_text
-                }
-            })
-        blocks.append({"type": "divider"})
-    
-    # Agent Insights
-    if agent_insights:
-        blocks.append({
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": "*🤖 Agent Insights*"
-            }
-        })
-        blocks.append({
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": _truncate_text(agent_insights, 2000)
-            }
-        })
-        blocks.append({"type": "divider"})
-    
-    # Recommendations
-    if recommendations:
-        blocks.append({
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": "*💡 Recommendations*"
-            }
-        })
-        
-        # Parse recommendations if it's a string
-        rec_text = str(recommendations) if recommendations else ""
-        
-        # Try to format as bullet points if not already
-        if rec_text and not rec_text.startswith("•"):
-            # Split by newlines or periods to create bullet points
-            lines = [line.strip() for line in rec_text.split('\n') if line.strip()]
-            if len(lines) > 1:
-                rec_text = "\n".join([f"• {line}" for line in lines[:5]])  # Max 5 recommendations
-        
-        blocks.append({
-            "type": "section",
-            "text": {
-                "type": "mrkdwn",
-                "text": _truncate_text(rec_text, 2000)
-            }
-        })
-        blocks.append({"type": "divider"})
-    
-    # Metadata footer
-    metadata_parts = []
-    
-    if agents_used:
-        agents_text = ", ".join([f"`{agent}`" for agent in agents_used])
-        metadata_parts.append(f"*Data sources:* {agents_text}")
-    
-    if result.get("investigation_complete"):
-        metadata_parts.append("*Status:* ✅ Complete")
-    
-    if metadata_parts:
-        blocks.append({
-            "type": "context",
-            "elements": [
-                {
-                    "type": "mrkdwn",
-                    "text": " | ".join(metadata_parts)
-                }
-            ]
-        })
-    
-    return blocks
 
 
 def format_error_message(error: str) -> List[Dict[str, Any]]:
@@ -1199,6 +975,26 @@ def _parse_markdown_to_elements(markdown_text: str):
                 current_paragraph = []
             text = _process_inline_formatting(line, emoji_font_available)
             elements.append(Paragraph(text, body_style))
+        
+        # Handle horizontal rules (---) - render as visual lines
+        elif line.strip() == '---':
+            # Finish current paragraph if any
+            if current_paragraph:
+                text = ' '.join(current_paragraph)
+                text = _process_inline_formatting(text, emoji_font_available)
+                elements.append(Paragraph(text, body_style))
+                current_paragraph = []
+            
+            # Add a visual horizontal rule using ReportLab
+            elements.append(Spacer(1, 12))  # Space before line
+            elements.append(HRFlowable(
+                width="100%",
+                thickness=1,
+                color=HexColor('#cbd5e0'),  # Light gray
+                spaceBefore=6,
+                spaceAfter=6
+            ))
+            elements.append(Spacer(1, 12))  # Space after line
             
         # Handle empty lines
         elif line == '':
@@ -1336,29 +1132,6 @@ def _create_file_upload_summary(result: Dict[str, Any]) -> str:
     return "\n\n".join(summary_parts)
 
 
-def should_upload_as_file(result: Dict[str, Any]) -> bool:
-    """
-    Determine if report should be uploaded as file based on size.
-    
-    Args:
-        result: Investigation result
-        
-    Returns:
-        bool: True if should upload as file, False if can use blocks
-    """
-    # Extract the full report content
-    final_report = result.get("final_report", "")
-    
-    if isinstance(final_report, list) and final_report:
-        report_text = final_report[0]
-    else:
-        report_text = str(final_report)
-    
-    # Check if report exceeds reasonable size for Slack blocks
-    # Conservative threshold accounting for block formatting overhead
-    return len(report_text) > 6000  # Much lower than the 8776 that failed
-
-
 async def format_final_report_with_file_upload(
     app_client,
     channel: str,
@@ -1366,7 +1139,7 @@ async def format_final_report_with_file_upload(
     result: Dict[str, Any]
 ) -> Dict[str, Any]:
     """
-    Format final report, using file upload for large reports.
+    Format final report as PDF - ALWAYS uploads as file regardless of size.
     
     Args:
         app_client: Slack app client
@@ -1375,54 +1148,34 @@ async def format_final_report_with_file_upload(
         result: Investigation result
         
     Returns:
-        Dict containing either blocks or upload status
+        Dict containing upload status
+        
+    Raises:
+        Exception: If PDF upload fails
     """
-    try:
-        if should_upload_as_file(result):
-            logger.info("Report is large - uploading as file attachment")
-            
-            # Extract the full report content
-            final_report = result.get("final_report", "")
-            if isinstance(final_report, list) and final_report:
-                report_content = final_report[0]
-            else:
-                report_content = str(final_report)
-            
-            # Upload as file
-            upload_success = await upload_report_as_file(
-                app_client=app_client,
-                channel=channel,
-                thread_ts=thread_ts,
-                report_content=report_content,
-                result=result
-            )
-            
-            if upload_success:
-                return {
-                    "upload_success": True,
-                    "message": "Report uploaded as file attachment"
-                }
-            else:
-                # Fall back to truncated blocks if upload fails
-                logger.warning("File upload failed, falling back to truncated blocks")
-                return {
-                    "upload_success": False,
-                    "blocks": format_final_report(result),
-                    "fallback_message": "⚠️ Report was too large for file upload. Showing truncated version above."
-                }
-        else:
-            # Use regular block formatting for smaller reports
-            logger.info("Report is small enough for blocks - using regular formatting")
-            return {
-                "upload_success": False,
-                "blocks": format_final_report(result)
-            }
-            
-    except Exception as e:
-        logger.error(f"Error in format_final_report_with_file_upload: {str(e)}")
-        # Emergency fallback to basic blocks
+    logger.info("Uploading report as PDF file attachment")
+    
+    # Extract the full report content
+    final_report = result.get("final_report", "")
+    if isinstance(final_report, list) and final_report:
+        report_content = final_report[0]
+    else:
+        report_content = str(final_report)
+    
+    # Upload as file - raise exception if it fails
+    upload_success = await upload_report_as_file(
+        app_client=app_client,
+        channel=channel,
+        thread_ts=thread_ts,
+        report_content=report_content,
+        result=result
+    )
+    
+    if upload_success:
         return {
-            "upload_success": False,
-            "blocks": format_final_report(result),
-            "error": f"Error processing report: {str(e)}"
+            "upload_success": True,
+            "message": "Report uploaded as file attachment"
         }
+    else:
+        # Raise error - no fallback
+        raise Exception("Failed to upload report PDF to Slack")

@@ -156,7 +156,7 @@ def write_final_report_debug(final_report):
 def format_task_progress_for_pdf(task_progress: str) -> str:
     """
     Format task progress with proper spacing for PDF rendering.
-    Adds double blank lines after sections for proper paragraph breaks.
+    Ensures tasks and their findings (→ lines) are on separate lines with proper spacing.
     """
     if not task_progress:
         return ""
@@ -165,22 +165,53 @@ def format_task_progress_for_pdf(task_progress: str) -> str:
     formatted_lines = []
     
     for i, line in enumerate(lines):
-        formatted_lines.append(line)
+        stripped = line.strip()
         
-        # Add double blank lines after section headers
+        # Section headers - add with extra spacing
         if any(header in line for header in ['**User\'s Query**:', '**Objective**:', '**Tasks**:', '**Progress**:']):
+            formatted_lines.append(line)
+            # formatted_lines.append('')
             formatted_lines.append('')
-            formatted_lines.append('')
+            continue
         
-        # Add double blank lines after task items
-        elif line.strip().startswith(('✅', '⬜')):
-            formatted_lines.append('')
-            formatted_lines.append('')
+        # Task lines (✅ or ⬜) - check if finding is on same line
+        if stripped.startswith(('✅', '⬜')):
+            # Check if there's a → on the same line
+            if '→' in line:
+                # Split at the arrow
+                parts = line.split('→', 1)
+                task_part = parts[0].rstrip()
+                finding_part = '→ ' + parts[1].strip() if len(parts) > 1 else ''
+                
+                # Add task line
+                formatted_lines.append(task_part)
+                formatted_lines.append('')
+                
+                # Add finding line if present
+                if finding_part:
+                    formatted_lines.append(finding_part)
+                    formatted_lines.append('')
+            else:
+                # No arrow on this line, add normally
+                formatted_lines.append(line)
+                formatted_lines.append('')
+            continue
         
-        # Add double blank lines after separator lines
-        elif line.strip() == '---':
+        # Finding lines that start with → (might be on their own line already)
+        if stripped.startswith('→'):
+            formatted_lines.append(line)
+            formatted_lines.append('')
+            continue
+        
+        # Separator lines
+        if stripped == '---':
+            formatted_lines.append(line)
             formatted_lines.append('')
             formatted_lines.append('')
+            continue
+        
+        # Regular lines
+        formatted_lines.append(line)
     
     return '\n'.join(formatted_lines)
 
@@ -226,10 +257,7 @@ def format_messages_debug(messages) -> str:
         lines.append("")
         lines.append("**Content**:")
         lines.append("```")
-        if len(content) > 2000:
-            pass  # Skip very long content
-        else:
-            lines.append(content)
+        lines.append(content)  # Show all content, no truncation
         lines.append("```")
         lines.append("")
         
@@ -240,15 +268,18 @@ def format_messages_debug(messages) -> str:
                 tool_args = tool_call.get('args', {})
                 lines.append(f"- Tool: `{tool_name}`")
                 if tool_args:
-                    args_str = ", ".join([f"{k}={v}" for k, v in list(tool_args.items())[:3]])
-                    if len(tool_args) > 3:
-                        args_str += ", ..."
+                    args_str = ", ".join([f"{k}={v}" for k, v in tool_args.items()])
                     lines.append(f"  - Args: {args_str}")
             lines.append("")
         
         if hasattr(msg, 'tool_call_id') and msg.tool_call_id:
             lines.append(f"**Tool Call ID**: {msg.tool_call_id}")
             lines.append("")
+        
+        if msg_type == "ToolMessage":
+            if hasattr(msg, 'name') and msg.name:
+                lines.append(f"**Tool Name**: {msg.name}")
+                lines.append("")
         
         lines.append("---")
         lines.append("")
@@ -317,13 +348,16 @@ def generate_report(state: OverallState, llm) -> Command[Literal["finalize_repor
 ## REPORT STRUCTURE REQUIREMENTS
 
 ### MANDATORY SECTIONS:
-1. **Executive Summary**
+2. **Title**
+    - A simple title for the investigation report.
+
+2. **Executive Summary**
    - High-level summary of key findings so that a Product manager at a quick glance can see what the short findings are. Think of an abstract in an academic paper. We aren't going into the greatest details because that is the purpose of the main content of the investigation report. We are just giving a quick glance for someone who just needs a quick summary of the findings. Should be roughly 2-4 sentences. The rest of the details is saved for the main content of the investigation report.
 
-2. **Investigation Report (main content)**
+3. **Investigation Report (main content)**
     - Go into as much depth and detail as possible using only the data available in the complete messages log as the single source of truth. Be tactical with the information you use and only use it if it is useful and relevant. You may find a lot of useless information so make sure you are only providing what is most important. This sections can be split however you want. Make sure to be clear where each source of data you use comes from (slack, hubspot, jira, pendo, etc.). Use quotations from actual messages history data and raw data to support your findings as much as possible. Channel your investigator energy and deliver a great report to answer the user's query!
 
-3. **Recommendations** 
+4. **Recommendations** 
    - Prioritized action items/Next Steps
    - CUSTOM INSTRUCTIONS: Make sure to keep your recommendations concise, honest, and realistic. Understand that while you are assiting the user in their request, that you don't come across as overreactive in your recommendations and that you keep them tempered. Your job isn't to tell them what to do, you are to recommend based on your findings. If you find common patterns or details across the data that aren't immedietely recognizeable, say them! We want the recommendations to be as smart as possible while minimizing the drama associated with them.
 
@@ -366,8 +400,6 @@ Follow these formatting conventions for consistency:
 
 **Sections:**
 - Separate major sections with blank lines
-- Use `---` horizontal rules sparingly for major transitions
-
 ---
 
 ## CRITICAL CONSTRAINTS
@@ -410,7 +442,9 @@ Follow these formatting conventions for consistency:
 You must return a JSON object with exactly 3 fields:
 
 {{
-  "executive_summary": "High-level C-suite overview covering key findings, metrics, strategic implications, and confidence assessment...",
+  "title": "Title of the report",
+
+  "executive_summary": "High-level C-suite summary covering key findings, metrics, strategic implications, and confidence assessment...",
   
   "investigation_report": "Main content of your investigation report.",
   
@@ -517,6 +551,7 @@ CUSTOM INSTRUCTIONS:
     return Command(
         update={
             "messages": [AIMessage(content="Comprehensive investigation report generated successfully.")],
+            "title": report_output.title,
             "executive_summary": report_output.executive_summary,
             "investigation_report": report_output.investigation_report,
             "recommendations": report_output.recommendations,
@@ -541,6 +576,7 @@ def finalize_report(state: OverallState) -> dict:
     print("="*60)
     
     # Extract generated report sections
+    title = state.get("title", "Investigation Report")
     executive_summary = state.get("executive_summary", "")
     investigation_report = state.get("investigation_report", "")
     recommendations = state.get("recommendations", "")
@@ -571,22 +607,25 @@ def finalize_report(state: OverallState) -> dict:
     
     # Create structured report with professional formatting
     report_sections = [
+        # Report Title
+        f"# {title}",
+        "",
+        "---"
+        "",
         # Executive Summary
         "# Executive Summary",
         "",
         executive_summary,
         "",
-        "---",
+        "---"
         "",
         # Task Progress Tracker
         task_progress_tracker,
         "",
-        "---",
         "",
         # Main Investigation Report
         investigation_report,
         "",
-        "---",
         "",
         # Recommendations
         recommendations,
@@ -613,7 +652,7 @@ def finalize_report(state: OverallState) -> dict:
         "",
         "---",
         "",
-        "*This report was generated by Product Oracle v2 using simplified single-pass report generation with full data transparency.*",
+        "*This report was generated by Product Oracle v2 :)*",
     ]
     
     # Join sections with proper spacing
