@@ -40,7 +40,7 @@ def create_llm(
         llm = create_llm()
 
         # Override model
-        llm = create_llm(model_name="claude-sonnet-4-20250514")
+        llm = create_llm(model_name="claude-sonnet-4-5-20250929")
 
         # Pass additional options
         llm = create_llm(max_tokens=4096, streaming=True)
@@ -60,7 +60,7 @@ def create_llm(
             )
         else:
             # Default Anthropic model
-            model_name = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+            model_name = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
             # model_name = "gpt-5-mini-2025-08-07"
     # Map common model names to Bedrock equivalents if needed
     if is_aws and not model_name.startswith("anthropic."):
@@ -70,7 +70,8 @@ def create_llm(
     config: Dict[str, Any] = {
         "model": model_name,
         "temperature": temperature,
-        **kwargs,  # Pass through any additional arguments
+        "max_tokens": 8000,  # Default max tokens for comprehensive responses
+        **kwargs,  # Pass through any additional arguments (can override max_tokens)
     }
 
     if is_aws:
@@ -127,7 +128,7 @@ def map_to_bedrock_model(model_name: str) -> str:
         # Claude 3.5 Sonnet
         "claude-3.5-sonnet": "anthropic.claude-3-5-sonnet-20241022-v2:0",
         "claude-3-5-sonnet-20241022": "anthropic.claude-3-5-sonnet-20241022-v2:0",
-        "claude-sonnet-4-20250514": "anthropic.claude-3-5-sonnet-20241022-v2:0",  # Map Sonnet 4 to 3.5
+        "claude-sonnet-4-5-20250929": "anthropic.claude-3-5-sonnet-20241022-v2:0",  # Map Sonnet 4 to 3.5
         # Claude 3 Opus
         "claude-3-opus": "anthropic.claude-3-opus-20240229-v1:0",
         "claude-3-opus-20240229": "anthropic.claude-3-opus-20240229-v1:0",

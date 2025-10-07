@@ -67,6 +67,10 @@ class OverallState(TypedDict):
     recommendations: Optional[str]
     final_report: Optional[List[str]]
     
+    # ===== Simplified Report Keys =====
+    executive_summary: Optional[str]  # For simplified report generation
+    investigation_report: Optional[str]  # For simplified report generation
+    
     # ===== Report Overhaul Keys =====
     # tool_call_appendix: Annotated[List[Dict[str, Any]], lambda x, y: x + y]  # Reducer to append
     
@@ -348,4 +352,22 @@ class IntroductionOutput(BaseModel):
     
     key_insights: Dict[str, Any] = Field(
         description="Consolidated insights containing executive_bullets, key_metrics, investigation_scope, and confidence_statement"
+    )
+
+
+# ========== Simplified Report Generation Model ==========
+
+class SimplifiedReportOutput(BaseModel):
+    """Structured output for simplified single-pass report generation with flexible sections"""
+    
+    executive_summary: str = Field(
+        description="Comprehensive 2-4 paragraph executive summary covering key findings, metrics, and strategic implications. MANDATORY section that provides C-suite level overview."
+    )
+    
+    investigation_report: str = Field(
+        description="Complete investigation report in markdown format. Structure flexibly based on investigation needs - may include: Key Findings, Insights by Data Source, Cross-Platform Patterns, Detailed Analysis, etc. Should be comprehensive and detailed with no length constraints."
+    )
+    
+    recommendations: str = Field(
+        description="Strategic recommendations and next steps in markdown format. MANDATORY section including prioritized actions, strategic initiatives, and concrete next steps with supporting evidence from investigation."
     )

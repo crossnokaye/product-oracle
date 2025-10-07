@@ -30,7 +30,7 @@ from src.state_schemas import OverallState
 # Import subgraph builders
 from src.subgraphs.brainstorm import build_brainstorm_subgraph
 from src.subgraphs.supervisor import build_supervisor_subgraph
-from src.subgraphs.report import build_report_subgraph
+from src.subgraphs.report_simple import build_report_subgraph  # Using simplified report generation
 from src.subgraphs.approval import build_approval_subgraph
 
 # Load environment variables
