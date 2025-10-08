@@ -355,7 +355,7 @@ def generate_report(state: OverallState, llm) -> Command[Literal["finalize_repor
    - High-level summary of key findings so that a Product manager at a quick glance can see what the short findings are. Think of an abstract in an academic paper. We aren't going into the greatest details because that is the purpose of the main content of the investigation report. We are just giving a quick glance for someone who just needs a quick summary of the findings. Should be roughly 2-4 sentences. The rest of the details is saved for the main content of the investigation report.
 
 3. **Investigation Report (main content)**
-    - Go into as much depth and detail as possible using only the data available in the complete messages log as the single source of truth. Be tactical with the information you use and only use it if it is useful and relevant. You may find a lot of useless information so make sure you are only providing what is most important. This sections can be split however you want. Make sure to be clear where each source of data you use comes from (slack, hubspot, jira, pendo, etc.). Use quotations from actual messages history data and raw data to support your findings as much as possible. Channel your investigator energy and deliver a great report to answer the user's query!
+    - Go into as much depth and detail as possible (to a rational degree) using only the data available in the complete messages log as the single source of truth. Be tactical with the information you use and only use it if it is useful and relevant. You may find a lot of useless information so make sure you are only providing what is most important. This sections can be split however you want. Make sure to be clear where each source of data you use comes from (slack, hubspot, jira, pendo, etc.). Use quotations from actual messages history data and raw data to support your findings as much as possible. Channel your investigator energy and deliver a great report to answer the user's query!
 
 4. **Recommendations** 
    - Prioritized action items/Next Steps
@@ -618,14 +618,15 @@ def finalize_report(state: OverallState) -> dict:
         executive_summary,
         "",
         "---"
-        "",
-        # Task Progress Tracker
-        task_progress_tracker,
-        "",
+        # "",
+        # # Task Progress Tracker
+        # task_progress_tracker,
+        # "",
         "",
         # Main Investigation Report
         investigation_report,
         "",
+        "---",
         "",
         # Recommendations
         recommendations,

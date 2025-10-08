@@ -260,7 +260,7 @@ async def build_pendo_agent(llm=None):
     if llm is None:
         from src.llm_factory import create_llm
 
-        llm = create_llm(model_name="claude-sonnet-4-20250514")
+        llm = create_llm(model_name="claude-sonnet-4-5-20250929")
 
     # Load MCP tools for Pendo
     mcp_tools = await setup_mcp_tools()
@@ -306,7 +306,7 @@ def build_pendo_supervisor_compatible_agent():
         from langgraph.prebuilt import create_react_agent
         
         # Initialize the LLM model
-        llm = create_llm(model_name="claude-sonnet-4-20250514")
+        llm = create_llm(model_name="claude-sonnet-4-5-20250929")
         
         # Load MCP tools synchronously (handles async context internally)
         print("[Pendo Agent] Loading MCP tools synchronously...")

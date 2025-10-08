@@ -325,7 +325,7 @@ async def build_slack_agent(llm=None):
     if llm is None:
         from src.llm_factory import create_llm
 
-        llm = create_llm(model_name="claude-sonnet-4-20250514")
+        llm = create_llm(model_name="claude-sonnet-4-5-20250929")
 
     # Load MCP tools for Slack
     mcp_tools = await setup_mcp_tools()
@@ -379,7 +379,7 @@ def build_slack_supervisor_compatible_agent():
         from langgraph.prebuilt import create_react_agent
         
         # Initialize the LLM model
-        llm = create_llm(model_name="claude-sonnet-4-20250514")
+        llm = create_llm(model_name="claude-sonnet-4-5-20250929")
         
         # Load MCP tools synchronously (handles async context internally)
         print("[Slack Agent] Loading MCP tools synchronously...")
