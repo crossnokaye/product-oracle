@@ -424,7 +424,7 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         from src.agents.hubspot_agent import build_hubspot_supervisor_compatible_agent
         from src.agents.jira_agent import build_jira_supervisor_compatible_agent
         from src.agents.slack_agent import build_slack_supervisor_compatible_agent
-        from src.agents.pendo_agent import build_pendo_supervisor_compatible_agent
+        # from src.agents.pendo_agent import build_pendo_supervisor_compatible_agent
 
         # Build the HubSpot agent - this function calls asyncio.run() internally
         # so it must be called from outside any active event loop
@@ -448,14 +448,16 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         if hasattr(slack_agent, "compile"):
             slack_agent = slack_agent.compile()
 
-        # Build the Pendo agent - also calls asyncio.run() internally
-        pendo_agent = build_pendo_supervisor_compatible_agent()
-        
-        # Compile if needed
-        if hasattr(pendo_agent, "compile"):
-            pendo_agent = pendo_agent.compile()
 
-        agents = [hubspot_agent, jira_agent, slack_agent, pendo_agent]
+        # DISABLED
+        # Build the Pendo agent - also calls asyncio.run() internally
+        # pendo_agent = build_pendo_supervisor_compatible_agent()
+        #DISABLED
+        # Compile if needed
+        # if hasattr(pendo_agent, "compile"):
+        #     pendo_agent = pendo_agent.compile()
+
+        agents = [hubspot_agent, jira_agent, slack_agent]
 
     except ImportError as e:
         print(f"Warning: Agent import failed: {e}")
@@ -496,7 +498,6 @@ Product Oracle specializes in cross-platform data analysis to answer complex pro
 - **hubspot**: Customer data, sales pipeline, support tickets
 - **slack**: Team communications, project discussions
 - **jira**: Development workflow, bug reports, features
-- **pendo**: User behavior analytics, product usage
 
 ## YOUR ROLE:
 Use the TASK PROGRESS section above to guide decisions. Execute agents sequentially based on incomplete tasks, prioritizing by task priority. Build upon previous findings and ensure comprehensive coverage of the investigation objective.
@@ -524,7 +525,7 @@ TRANSPARENCY RULE: Every statement in your summary must trace directly to explic
 
 ## STRUCTURED OUTPUT REQUIREMENTS:
 Your response must include:
-- `next_agent`: Which agent to call next (hubspot/slack/jira/pendo) or null if complete
+- `next_agent`: Which agent to call next (hubspot/slack/jira) or null if complete
 - `current_task_ids`: List of task IDs the selected agent should work on
 - `investigation_complete`: Boolean - true only when all tasks are complete or objectives met
 - `summary`: Current understanding based on all agent findings

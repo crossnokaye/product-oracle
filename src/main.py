@@ -142,29 +142,7 @@ async def initialize_agents():
         dict: Dictionary of initialized agents
     """
 
-    # TODO: These imports will work once the agent implementations are complete
-    # For now, agents are initialized within the supervisor subgraph
-    # When MCP servers are implemented, uncomment and update these imports:
-
-    # from src.agents.hubspot_agent import build_hubspot_agent
-    # from src.agents.slack_agent import build_slack_agent
-    # from src.agents.jira_agent import build_jira_agent
-    # from src.agents.pendo_agent import build_pendo_agent
-
-    # hubspot_agent = await build_hubspot_agent(llm=llm)
-    # slack_agent = await build_slack_agent(llm=llm)
-    # jira_agent = await build_jira_agent(llm=llm)
-    # pendo_agent = await build_pendo_agent(llm=llm)
-
-    # return {
-    #     "hubspot": hubspot_agent,
-    #     "slack": slack_agent,
-    #     "jira": jira_agent,
-    #     "pendo": pendo_agent
-    # }
-
-    # Temporary return until MCP implementation is complete
-    return {"hubspot": None, "slack": None, "jira": None, "pendo": None}
+    return {"hubspot": None, "slack": None, "jira": None}
 
 
 # ========== State Initialization Node ==========
@@ -235,7 +213,7 @@ def initialize_resources(state: OverallState) -> dict:
             print("[Initialize] Added context message to messages")
     # Check and add data sources if missing
     if not state.get('data_sources'):
-        updates['data_sources'] = ["hubspot", "slack", "jira", "pendo"]
+        updates['data_sources'] = ["hubspot", "slack", "jira"]
         print("[Initialize] Added default data sources to state")
     
     # Ensure other critical fields have defaults
@@ -340,7 +318,7 @@ async def main():
         "date": None,
         "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
         "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
-        "data_sources": ["hubspot", "slack", "jira", "pendo"],
+        "data_sources": ["hubspot", "slack", "jira"],
         "revision_feedback": None,
         "revision_count": 0,
         "intro": None,
@@ -432,7 +410,7 @@ async def run_investigation(query: str):
         # Load actual content from resource files
         "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
         "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
-        "data_sources": ["hubspot", "slack", "jira", "pendo"],
+        "data_sources": ["hubspot", "slack", "jira"],
         "revision_feedback": None,
         "revision_count": 0,
         "intro": None,
@@ -498,7 +476,7 @@ async def stream_investigation(query: str):
         # Load actual content from resource files
         "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
         "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
-        "data_sources": ["hubspot", "slack", "jira", "pendo"],
+        "data_sources": ["hubspot", "slack", "jira"],
         "revision_feedback": None,
         "revision_count": 0,
         "intro": None,

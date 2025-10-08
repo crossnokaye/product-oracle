@@ -352,7 +352,6 @@ def format_agent_update(agent_name: str, status: str) -> List[Dict[str, Any]]:
         "hubspot": "📊",
         "slack": "💬",
         "jira": "🎯",
-        "pendo": "📈"
     }
     
     emoji = agent_emojis.get(agent_name.lower(), "🤖")

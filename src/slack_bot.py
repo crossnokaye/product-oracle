@@ -403,7 +403,7 @@ async def update_home_tab(client, event):
                         "elements": [
                             {
                                 "type": "mrkdwn",
-                                "text": "Product Oracle uses AI to analyze data from HubSpot, Slack, Jira, and Pendo"
+                                "text": "Product Oracle uses AI to analyze data from HubSpot, Slack, Jira, and Google Drive"
                             }
                         ]
                     }

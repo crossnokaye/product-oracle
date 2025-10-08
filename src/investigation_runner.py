@@ -261,7 +261,7 @@ class InvestigationRunner:
             # Load actual content from resource files
             "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
             "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
-            "data_sources": ["hubspot", "slack", "jira", "pendo"],
+            "data_sources": ["hubspot", "slack", "jira"],
             "revision_feedback": None,
             "revision_count": 0,
             "intro": None,

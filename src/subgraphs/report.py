@@ -313,7 +313,7 @@ REQUIRED:
 ## DATE: {date}
 
 ## REQUIREMENTS:
-1. Group insights by agent (hubspot, slack, jira, pendo)
+1. Group insights by agent (hubspot, slack, jira)
 2. Note how different agents' findings relate or conflict
 
 ## REQUIRED OUTPUT FORMAT:

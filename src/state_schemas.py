@@ -130,7 +130,7 @@ class InvestigationTask(BaseModel):
     description: str = Field(
         description="Clear, actionable description of what needs to be investigated"
     )
-    agent: Literal["hubspot", "slack", "jira", "pendo"] = Field(
+    agent: Literal["hubspot", "slack", "jira"] = Field(
         description="Primary agent responsible for this task"
     )
     priority: int = Field(
@@ -149,7 +149,7 @@ class InvestigationPlan(BaseModel):
         max_items=10,
         description="List of specific tasks to complete the investigation"
     )
-    selected_agents: List[Literal["hubspot", "slack", "jira", "pendo"]] = Field(
+    selected_agents: List[Literal["hubspot", "slack", "jira"]] = Field(
         description="Agents selected for investigation (derived from tasks)"
     )
 
@@ -180,7 +180,7 @@ class UserFeedbackInterpretation(BaseModel):
     )
     agents_to_add: List[str] = Field(
         default=[],
-        description="Any additional agents/data sources user wants to include (hubspot, slack, jira, pendo)",
+        description="Any additional agents/data sources user wants to include (hubspot, slack, jira)",
     )
     agents_to_remove: List[str] = Field(
         default=[], description="Any agents/data sources user wants to exclude"
@@ -197,7 +197,7 @@ class SupervisorDecision(BaseModel):
     """Structured output for supervisor decision-making and orchestration"""
 
     next_agent: Optional[str] = Field(
-        None, description="Next agent to call (hubspot, slack, jira, pendo)"
+        None, description="Next agent to call (hubspot, slack, jira)"
     )
     current_task_ids: List[int] = Field(
         default=[],

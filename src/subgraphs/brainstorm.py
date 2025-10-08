@@ -88,19 +88,9 @@ def context_checker(
 - **Key Projects**: Focus on ATLAS (ID: 10049) and UX (ID: 10039) for most queries
 - **Best Use**: Development progress, project health assessment, sprint performance analysis
 
-### Pendo Agent (Product Analytics & User Behavior)
-- **Tools**: Analytics suite for usage patterns, feature adoption, engagement metrics
-- **Key Metrics**: Page views, feature usage, retention, Product Engagement Score (PES), NPS
-- **Specialization**: User behavior analysis, feature performance, adoption tracking
-- **Best Use**: Feature performance evaluation, user engagement analysis, adoption metrics
-
 ## OPTIMAL INVESTIGATION STRATEGIES
 
 ### Cross-Agent Intelligence Patterns
-- **Customer Journey**: HubSpot (feedback) + Pendo (usage) + Slack (internal response)
-- **Feature Impact**: Pendo (adoption) + Jira (development) + Slack (team discussions)
-- **Project Health**: Jira (progress) + Slack (team sentiment) + HubSpot (customer impact)
-- **User Experience**: Pendo (behavior) + HubSpot (support tickets) + Jira (bug reports)
 
 ### Technical Capabilities
 - **Sequential Learning**: Each agent receives context from previous investigations
@@ -297,7 +287,7 @@ You must generate a structured investigation plan with:
 Each task must be:
 - **Specific**: Clear what needs to be investigated
 - **Actionable**: Agents can directly execute the task
-- **Assigned**: Specify which agent (hubspot, slack, jira, or pendo) should handle it
+- **Assigned**: Specify which agent (hubspot, slack, jira) should handle it
 - **Prioritized**: Order tasks by importance (1=highest priority)
 
 ## REQUIRED OUTPUT STRUCTURE
@@ -308,7 +298,7 @@ You MUST generate your response with exactly these three fields:
 2. **tasks**: A list of 1-6 task objects, where each task contains:
    - **id**: Task number starting from 1 (integer)
    - **description**: Specific description of what needs to be investigated (string)
-   - **agent**: Which agent should handle this task - must be one of: "hubspot", "slack", "jira", or "pendo" (string)
+   - **agent**: Which agent should handle this task - must be one of: "hubspot", "slack", "jira" (string)
    - **priority**: Task priority where 1 is highest priority (integer from 1-6)
 3. **selected_agents**: List of unique agent names used across all tasks (list of strings)
 
@@ -324,8 +314,8 @@ You MUST generate your response with exactly these three fields:
         }}}},
         {{{{
             "id": 2,
-            "description": "Review feature usage patterns and user activity metrics during Q4",
-            "agent": "pendo",
+            "description": "Check ATLAS product roadmap for related issues",
+            "agent": "jira",
             "priority": 2
         }}}},
         {{{{
@@ -335,7 +325,7 @@ You MUST generate your response with exactly these three fields:
             "priority": 3
         }}}}
     ],
-    "selected_agents": ["hubspot", "pendo", "slack"]
+    "selected_agents": ["hubspot", "jira", "slack"]
 }}}}
 
 ## SPECIALIZED AGENT CAPABILITIES
@@ -351,10 +341,6 @@ You MUST generate your response with exactly these three fields:
 ### Jira Agent (Development & Project Intelligence)
 - Issue tracking, sprint analysis, development workflow
 - Best for: Development progress, project health, sprint performance
-
-### Pendo Agent (Product Analytics & User Behavior)
-- Usage patterns, feature adoption, engagement metrics
-- Best for: User behavior, feature performance, adoption metrics
 
 ## CROSS-DATA INTELLIGENCE PATTERNS
 
