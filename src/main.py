@@ -213,7 +213,7 @@ def initialize_resources(state: OverallState) -> dict:
             print("[Initialize] Added context message to messages")
     # Check and add data sources if missing
     if not state.get('data_sources'):
-        updates['data_sources'] = ["hubspot", "slack", "jira"]
+        updates['data_sources'] = ["hubspot", "slack", "jira", "gdrive"]
         print("[Initialize] Added default data sources to state")
     
     # Ensure other critical fields have defaults
@@ -318,7 +318,7 @@ async def main():
         "date": None,
         "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
         "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
-        "data_sources": ["hubspot", "slack", "jira"],
+        "data_sources": ["hubspot", "slack", "jira", "gdrive"],
         "revision_feedback": None,
         "revision_count": 0,
         "intro": None,
@@ -410,7 +410,7 @@ async def run_investigation(query: str):
         # Load actual content from resource files
         "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
         "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
-        "data_sources": ["hubspot", "slack", "jira"],
+        "data_sources": ["hubspot", "slack", "jira", "gdrive"],
         "revision_feedback": None,
         "revision_count": 0,
         "intro": None,
@@ -476,7 +476,7 @@ async def stream_investigation(query: str):
         # Load actual content from resource files
         "product_context_summary": PRODUCT_CONTEXT_SUMMARY,
         "product_manager_context_summary": PRODUCT_MANAGER_CONTEXT_SUMMARY,
-        "data_sources": ["hubspot", "slack", "jira"],
+        "data_sources": ["hubspot", "slack", "jira", "gdrive"],
         "revision_feedback": None,
         "revision_count": 0,
         "intro": None,

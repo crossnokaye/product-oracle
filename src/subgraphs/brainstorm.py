@@ -88,6 +88,13 @@ def context_checker(
 - **Key Projects**: Focus on ATLAS (ID: 10049) and UX (ID: 10039) for most queries
 - **Best Use**: Development progress, project health assessment, sprint performance analysis
 
+### Gdrive Agent (Internal Documentation & Qualitative Research)
+- **Tools**: Google Drive document search and reading
+- **Key Strength**: Internal documentation on ATLAS and other resources, qualitative research, project and team goals, strategic company information, interview information, etc.
+- **Specialization**: Strategic context, customer motivations, research findings
+- **Best Use**: Understanding "why" behind decisions, customer pain points, qualitative research, as well as context on what atlas is and the doucmentation and strategy behind CrossnoKaye company.
+
+
 ## OPTIMAL INVESTIGATION STRATEGIES
 
 ### Cross-Agent Intelligence Patterns
@@ -287,7 +294,7 @@ You must generate a structured investigation plan with:
 Each task must be:
 - **Specific**: Clear what needs to be investigated
 - **Actionable**: Agents can directly execute the task
-- **Assigned**: Specify which agent (hubspot, slack, jira) should handle it
+- **Assigned**: Specify which agent (hubspot, slack, jira, gdrive) should handle it
 - **Prioritized**: Order tasks by importance (1=highest priority)
 
 ## REQUIRED OUTPUT STRUCTURE
@@ -298,7 +305,7 @@ You MUST generate your response with exactly these three fields:
 2. **tasks**: A list of 1-6 task objects, where each task contains:
    - **id**: Task number starting from 1 (integer)
    - **description**: Specific description of what needs to be investigated (string)
-   - **agent**: Which agent should handle this task - must be one of: "hubspot", "slack", "jira" (string)
+   - **agent**: Which agent should handle this task - must be one of: "hubspot", "slack", "jira", "gdrive" (string)
    - **priority**: Task priority where 1 is highest priority (integer from 1-6)
 3. **selected_agents**: List of unique agent names used across all tasks (list of strings)
 
@@ -341,6 +348,14 @@ You MUST generate your response with exactly these three fields:
 ### Jira Agent (Development & Project Intelligence)
 - Issue tracking, sprint analysis, development workflow
 - Best for: Development progress, project health, sprint performance
+
+### Gdrive Agent (Internal Documentation & Qualitative Research)
+- **Specialization**: Qualitative insights from Google Drive documents
+- **Data Access**: Internal product context documentation, strategic company documentation/plans, meeting notes, stakeholder interviews, research synthesis, general company documenation about CrossnoKaye.
+- **Key Strength**: Provides the "why" behind the "what" - customer motivations, company strategic rationale, general product/company context, as well as what internal teams are doing and about them.
+- **Best for**: Understanding general internal company and product documentation as well as team documentation, customer pain points, strategic context, research findings, qualitative themes
+- **Complements**: Use gdrive when you need qualitative context to explain quantitative data from other agents or find more indepth information about the company, its internal organizations, its products, and research to contextualize and answer user queries or complimentary information from other agents.
+
 
 ## CROSS-DATA INTELLIGENCE PATTERNS
 

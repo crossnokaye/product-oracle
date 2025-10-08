@@ -424,6 +424,7 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         from src.agents.hubspot_agent import build_hubspot_supervisor_compatible_agent
         from src.agents.jira_agent import build_jira_supervisor_compatible_agent
         from src.agents.slack_agent import build_slack_supervisor_compatible_agent
+        from src.agents.gdrive_agent import build_gdrive_supervisor_compatible_agent
         # from src.agents.pendo_agent import build_pendo_supervisor_compatible_agent
 
         # Build the HubSpot agent - this function calls asyncio.run() internally
@@ -448,6 +449,12 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         if hasattr(slack_agent, "compile"):
             slack_agent = slack_agent.compile()
 
+        # Build the Google Drive agent - also calls asyncio.run() internally
+        gdrive_agent = build_gdrive_supervisor_compatible_agent()
+        
+        # Compile if needed
+        if hasattr(gdrive_agent, "compile"):
+            gdrive_agent = gdrive_agent.compile()
 
         # DISABLED
         # Build the Pendo agent - also calls asyncio.run() internally
@@ -457,7 +464,7 @@ def build_supervisor_subgraph(llm, checkpointer=None):
         # if hasattr(pendo_agent, "compile"):
         #     pendo_agent = pendo_agent.compile()
 
-        agents = [hubspot_agent, jira_agent, slack_agent]
+        agents = [hubspot_agent, jira_agent, slack_agent, gdrive_agent]
 
     except ImportError as e:
         print(f"Warning: Agent import failed: {e}")
@@ -498,12 +505,19 @@ Product Oracle specializes in cross-platform data analysis to answer complex pro
 - **hubspot**: Customer data, sales pipeline, support tickets
 - **slack**: Team communications, project discussions
 - **jira**: Development workflow, bug reports, features
+- **gdrive**: Internal Google Drive documents, meeting notes, qualitative research, stakeholder interviews
 
 ## YOUR ROLE:
 Use the TASK PROGRESS section above to guide decisions. Execute agents sequentially based on incomplete tasks, prioritizing by task priority. Build upon previous findings and ensure comprehensive coverage of the investigation objective.
 
-## YOUR ROLE:
-Use the TASK PROGRESS section above to guide decisions. Execute agents sequentially based on incomplete tasks, prioritizing by task priority. Build upon previous findings and ensure comprehensive coverage of the investigation objective.
+## AGENT SELECTION STRATEGY:
+When selecting the next agent, consider:
+- **hubspot**: Best for quantitative customer data, ticket volumes, CRM metrics
+- **slack**: Best for team discussions, real-time feedback, internal communication patterns
+- **jira**: Best for development status, technical implementation, sprint progress
+- **gdrive**: Best for qualitative insights, meeting notes, research findings, stakeholder perspectives, strategic context
+
+Use gdrive when you need "why" behind the "what" - customer motivations, strategic rationale, or detailed research findings.
 
 ## 🚨 SUPERVISOR CONSTRAINTS:
 ⚠️ CRITICAL: Base ALL decisions and summaries EXCLUSIVELY on findings explicitly reported by agents in the conversation history. DO NOT:
@@ -525,7 +539,7 @@ TRANSPARENCY RULE: Every statement in your summary must trace directly to explic
 
 ## STRUCTURED OUTPUT REQUIREMENTS:
 Your response must include:
-- `next_agent`: Which agent to call next (hubspot/slack/jira) or null if complete
+- `next_agent`: Which agent to call next (hubspot/slack/jira/gdrive) or null if complete
 - `current_task_ids`: List of task IDs the selected agent should work on
 - `investigation_complete`: Boolean - true only when all tasks are complete or objectives met
 - `summary`: Current understanding based on all agent findings

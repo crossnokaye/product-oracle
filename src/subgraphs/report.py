@@ -313,7 +313,7 @@ REQUIRED:
 ## DATE: {date}
 
 ## REQUIREMENTS:
-1. Group insights by agent (hubspot, slack, jira)
+1. Group insights by agent (hubspot, slack, jira, gdrive)
 2. Note how different agents' findings relate or conflict
 
 ## REQUIRED OUTPUT FORMAT:
@@ -816,7 +816,7 @@ You must return a JSON object with this exact structure:
             "revenue_at_risk": "$2.3M",
             "cross_platform_correlation": "0.78"
         }},
-        "investigation_scope": "Comprehensive analysis across HubSpot, Slack, Jira, and Pendo platforms examining customer engagement, support patterns, development velocity, and user experience metrics",
+        "investigation_scope": "Comprehensive analysis across HubSpot, Slack, Jira, and Gdrive platforms examining customer engagement, support patterns, development velocity, and user experience metrics",
         "confidence_statement": "High confidence (85%) in findings based on strong cross-platform correlations and comprehensive data coverage"
     }}
 }}

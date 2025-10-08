@@ -130,7 +130,7 @@ class InvestigationTask(BaseModel):
     description: str = Field(
         description="Clear, actionable description of what needs to be investigated"
     )
-    agent: Literal["hubspot", "slack", "jira"] = Field(
+    agent: Literal["hubspot", "slack", "jira", "gdrive"] = Field(
         description="Primary agent responsible for this task"
     )
     priority: int = Field(
@@ -149,7 +149,7 @@ class InvestigationPlan(BaseModel):
         max_items=10,
         description="List of specific tasks to complete the investigation"
     )
-    selected_agents: List[Literal["hubspot", "slack", "jira"]] = Field(
+    selected_agents: List[Literal["hubspot", "slack", "jira", "gdrive"]] = Field(
         description="Agents selected for investigation (derived from tasks)"
     )
 
