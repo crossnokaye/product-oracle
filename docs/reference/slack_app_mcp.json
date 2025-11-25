@@ -1,0 +1,70 @@
+{
+    "display_information": {
+        "name": "slack-mcp",
+        "description": "Slack MCP to be used by the Product Oracle",
+        "background_color": "#00a100"
+    },
+    "features": {
+        "bot_user": {
+            "display_name": "slack-mcp",
+            "always_online": false
+        }
+    },
+    "oauth_config": {
+        "scopes": {
+            "user": [
+                "channels:history",
+                "channels:read",
+                "groups:history",
+                "groups:read",
+                "im:history",
+                "im:read",
+                "mpim:history",
+                "mpim:read",
+                "search:read",
+                "users:read",
+                "admin.analytics:read",
+                "admin.app_activities:read",
+                "admin.barriers:read",
+                "admin.apps:read",
+                "admin.conversations:read",
+                "admin.invites:read",
+                "admin.roles:read",
+                "users.profile:read",
+                "usergroups:read",
+                "team:read",
+                "search:read.im",
+                "search:read.mpim",
+                "files:write"
+            ],
+            "bot": [
+                "app_mentions:read",
+                "bookmarks:read",
+                "calls:read",
+                "canvases:read",
+                "channels:history",
+                "channels:read",
+                "conversations.connect:read",
+                "dnd:read",
+                "files:read",
+                "emoji:read",
+                "groups:history",
+                "groups:read",
+                "links:read",
+                "im:read",
+                "im:history",
+                "users.profile:read",
+                "usergroups:read",
+                "remote_files:read",
+                "lists:read",
+                "users:read",
+                "team:read"
+            ]
+        }
+    },
+    "settings": {
+        "org_deploy_enabled": false,
+        "socket_mode_enabled": false,
+        "token_rotation_enabled": false
+    }
+}

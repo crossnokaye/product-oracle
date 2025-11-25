@@ -1,0 +1,79 @@
+{
+    "display_information": {
+        "name": "Product Oracle (BETA)",
+        "description": "(BETA) AI-powered product investigation assistant that gathers insights from HubSpot, Slack, Jira, and Pendo",
+        "background_color": "#1ca621",
+        "long_description": "(BETA) Product Oracle helps product managers conduct comprehensive investigations across business systems. Ask natural language questions and get structured insights with cross-platform analysis."
+    },
+    "features": {
+        "app_home": {
+            "home_tab_enabled": true,
+            "messages_tab_enabled": true,
+            "messages_tab_read_only_enabled": false
+        },
+        "bot_user": {
+            "display_name": "Product Oracle (BETA)",
+            "always_online": true
+        }
+    },
+    "oauth_config": {
+        "scopes": {
+            "user": [
+                "channels:history",
+                "channels:read",
+                "chat:write",
+                "files:write",
+                "groups:history",
+                "im:history"
+            ],
+            "bot": [
+                "app_mentions:read",
+                "assistant:write",
+                "canvases:read",
+                "channels:history",
+                "channels:read",
+                "chat:write",
+                "chat:write.customize",
+                "chat:write.public",
+                "files:write",
+                "groups:history",
+                "groups:read",
+                "im:history",
+                "im:read",
+                "im:write",
+                "mpim:history",
+                "mpim:read",
+                "mpim:write",
+                "reactions:read",
+                "reactions:write",
+                "files:read"
+            ]
+        }
+    },
+    "settings": {
+        "event_subscriptions": {
+            "user_events": [
+                "message.channels",
+                "message.groups",
+                "message.im"
+            ],
+            "bot_events": [
+                "app_home_opened",
+                "app_mention",
+                "assistant_thread_context_changed",
+                "assistant_thread_started",
+                "message.channels",
+                "message.groups",
+                "message.im",
+                "message.mpim"
+            ]
+        },
+        "interactivity": {
+            "is_enabled": true,
+            "request_url": "https://your-domain.com/slack/events"
+        },
+        "org_deploy_enabled": false,
+        "socket_mode_enabled": true,
+        "token_rotation_enabled": false
+    }
+}

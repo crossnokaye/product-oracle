@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+#resources
+resources/langchain-master
+resources/langgraph
+resources/mcp-atlassian-main
+gcp-oauth.keys.json
+gdrive-service-account.json
+.gdrive-server-credentials.json
+
+tests/
+
+acceptance_criteria.md
